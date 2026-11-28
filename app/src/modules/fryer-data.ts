@@ -1,4 +1,4 @@
-import { EXTRA_DISHES } from './fryer-extra-recipes';
+import { EXTRA_DISHES } from './fryer-extra-recipes.ts';
 // Air Fryer catalogue. Base settings were authored for COSORI TurboBlaze 6 l; the UI clamps temperature to the selected device.
 // `s` are the moments (fraction of the total time) at which to shake or turn the food.
 export const FRYER_PREHEAT_SECONDS = 180;
