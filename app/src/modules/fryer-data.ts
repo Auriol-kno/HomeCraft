@@ -1,4 +1,5 @@
-// Air Fryer cheat sheet for the COSORI TurboBlaze 6 l (30–230 °C, 9 modes).
+import { EXTRA_DISHES } from './fryer-extra-recipes';
+// Air Fryer catalogue. Base settings were authored for COSORI TurboBlaze 6 l; the UI clamps temperature to the selected device.
 // `s` are the moments (fraction of the total time) at which to shake or turn the food.
 export const FRYER_PREHEAT_SECONDS = 180;
 export type ModeId = 'PREHEAT' | 'AIRFRY' | 'ROAST' | 'BROIL' | 'FROZEN' | 'BAKE' | 'REHEAT' | 'DRY' | 'PROOF';
@@ -26,7 +27,7 @@ export interface Dish {
 }
 const dish = (id: string, n: string, c: string, m: ModeId, t: number, min: number, pre: boolean, s: number[], act: string, a: string, f: string, core: number | null, st: string[], tip = ''): Dish => ({ id, n, c, m, t, min, pre, s, act, a, f, core, st, tip });
 
-export const DISHES: Dish[] = [
+const BASE_DISHES: Dish[] = [
   dish('frytki', 'Frytki domowe', 'Ziemniaki', 'AIRFRY', 200, 20, true, [.4, .75], 'Potrząśnij kosz', '600–800 g', '1 łyżka oleju', null,
     ['Pokrój ziemniaki w słupki ok. 1 cm.', 'Namocz 30 min w zimnej wodzie, potem dokładnie osusz ręcznikiem.', 'Wymieszaj z olejem, wsyp do rozgrzanego kosza.', 'Potrząśnij 2 razy w trakcie. Sól dopiero po wyjęciu.'],
     'Osuszenie to połowa sukcesu. Mokre frytki parują zamiast się rumienić.'),
@@ -99,6 +100,7 @@ export const DISHES: Dish[] = [
     ['Ułóż kawałki obok siebie.', 'Gotowe, gdy ser bulgocze.'], 'Spód znowu jest chrupiący, nie miękki jak z mikrofali.'),
   dish('odgrz-frytki', 'Odgrzewane frytki', 'Odgrzewanie', 'REHEAT', 190, 4, false, [.5], 'Potrząśnij kosz', 'porcja', 'kropla oleju', null, ['Wsyp frytki, potrząśnij w połowie.']),
 ];
+export const DISHES: Dish[] = [...BASE_DISHES, ...EXTRA_DISHES];
 export const FRYER_CATEGORIES = ['Wszystkie', 'Ziemniaki', 'Drób', 'Mięso', 'Ryby', 'Warzywa', 'Mrożonki', 'Przekąski', 'Desery i wypieki', 'Odgrzewanie'];
 
 export const SAFE_TEMPS: [string, string][] = [
