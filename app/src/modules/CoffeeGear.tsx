@@ -16,6 +16,7 @@ function save(update: (s: GearState) => GearState) {
   try { localStorage.setItem(GEAR_KEY, JSON.stringify(cached)); }
   catch { window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: t('Nie udało się zapisać. Zmiana działa do zamknięcia aplikacji.') })); }
   listeners.forEach(l => l());
+  window.dispatchEvent(new Event('homecraft:gear'));
 }
 if (typeof window !== 'undefined') window.addEventListener('storage', e => { if (e.key === GEAR_KEY || e.key === null) { cached = read(); listeners.forEach(l => l()); } });
 export const useGear = () => useSyncExternalStore(subscribe, get, get);

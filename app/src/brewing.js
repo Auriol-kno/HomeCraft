@@ -1,4 +1,5 @@
 import { translate, currentLanguage, setText, setHTML, setAttr } from './i18n';
+import { gearById, parseGear, GEAR_KEY } from './modules/coffee-gear-data';
 import { M, ORDER, DEF } from './recipes';
 const HIST_MAX=100;
 import { loadStore, saveStore, addCoffee, findById, recent, touch, summarize, bestEntry, loadPhotos, savePhoto, makeThumb } from './coffees';
@@ -141,6 +142,10 @@ function buildPresets(){
   setHTML($('presets'),m.presets.map((x,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===pi)+'"><span>'+x.n+'</span><small>'+(x.sl||('1:'+num(x.r)))+'</small></button>').join(''));
 }
 /* ---------- grinder ---------- */
+const selectedGear=()=>{try{return parseGear(localStorage.getItem(GEAR_KEY));}catch{return parseGear(null);}};
+const selectedGrinder=()=>gearById(selectedGear().grinder);
+const selectedMachine=()=>gearById(selectedGear().machine);
+const gearSummary=()=> 'Młynek: '+(selectedGrinder()?.name||'Nie wybrano')+(S.method==='espresso'?' · Ekspres: '+(selectedMachine()?.name||'Nie wybrano'):'');
 const G=()=>(S.grinder==='lelit'&&S.method==='espresso')?'lelit':'kpro';
 const lFiner=(d,st)=>clamp(S.lelit.fineLower?d-st:d+st,1,10);
 const lCoarser=(d,st)=>clamp(S.lelit.fineLower?d+st:d-st,1,10);
@@ -196,6 +201,7 @@ const SCENES={espresso:'sEspresso',aeropress:'sAero',v60:'sV60',french:'sFrench'
 function buildAll(){
   document.querySelectorAll('#tabs button').forEach(b=>{const selected=b.dataset.m===S.method;b.setAttribute('aria-selected',selected?'true':'false');b.tabIndex=selected?0:-1;});
   buildPresets(); buildSliders(); grinderUi(); annaUi(); renderHomeCoffee();
+  setText($('guideCtaSub'),gearSummary());
   $('preRow').hidden=S.method!=='espresso';
   $('coldNote').hidden=!!M[S.method].temp;
   $('mokaNote').hidden=S.method!=='moka';
@@ -815,7 +821,7 @@ const ICON=k=>'<svg aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 function prepSteps(d){
   const p=d.p, t=p.temp;
   return {
-    espresso:['Przełącznik trybu na <b>kawę</b>, zbiornik z wodą pełny.','Kolba wpięta w grupę, żeby się nagrzała razem z ekspresem.','Gdy gotowy: przepłucz grupę 2–3 s (PUMP), wytrzyj sitko do sucha.','Postaw filiżankę na wadze i wytaruj.'],
+    espresso:['Przygotuj ekspres zgodnie z instrukcją i sprawdź dopływ wody.','Kolba wpięta w grupę, żeby się nagrzała razem z ekspresem.','Gdy ekspres jest gotowy, przepłucz grupę zgodnie z instrukcją i wytrzyj sitko.','Postaw filiżankę na wadze i wytaruj.'],
     aeropress:['Zagotuj wodę i odczekaj do ok. '+t+' °C.','Włóż filtr papierowy do sitka i przepłucz go gorącą wodą.',(S.pidx.aeropress===1?'Złóż AeroPress odwrócony, tłokiem na dół.':'Postaw AeroPress na kubku.'),'Postaw całość na wadze i wytaruj.'],
     v60:['Zagotuj wodę i odczekaj do ok. '+t+' °C.','Złóż filtr na szwie, włóż do V60 i przepłucz gorącą wodą.','Wylej wodę z serwera.','Postaw serwer z dripperem na wadze i wytaruj.'],
     french:['Zagotuj wodę i odczekaj do ok. '+t+' °C.','Przelej dzbanek gorącą wodą, żeby go nagrzać, potem ją wylej.','Postaw dzbanek na wadze i wytaruj.'],
@@ -824,29 +830,16 @@ function prepSteps(d){
   }[d.k];
 }
 function grindStep(d){
-  const p=d.p;
-  if(G()==='lelit'){
-    const L=S.lelit, est=r1(L.time*L.rate);
-    return '<div class="g-pair"><div class="g-big"><small>POKRĘTŁO PRZY ▲</small><b>'+f1(L.dial)+'</b><span>Lelit William</span></div>'
-      +'<div class="g-big"><small>CZAS · 2 DAWKI</small><b>'+f1(L.time)+'</b><span>s ≈ '+num(est)+' g</span></div></div>'
-      +'<ol class="g-list">'
-      +'<li><b class="n">1</b><span>Włącz młynek. Jeśli zmieniasz pokrętło, rób to <b>tylko w trakcie mielenia</b>.</span></li>'
-      +'<li><b class="n">2</b><span>Sprawdź czas na ekranie: „−” dwa razy pokazuje 2 dawki. Powinno być <b>'+f1(L.time)+' s</b>.</span></li>'
-      +'<li><b class="n">3</b><span>Przyłóż kolbę i naciśnij przycisk <b>2× w ciągu 2 s</b>. Gdy pojawi się „OK”, zdejmij kolbę.</span></li>'
-      +'<li><b class="n">4</b><span>Zważ: cel <b>'+num(p.dose)+' g ±0,3</b>. Brakuje? Dosyp przyciskiem na górze.</span></li></ol>'
-      +(Math.abs(est-p.dose)>0.4?'<div class="g-warn">Czas daje ok. '+num(est)+' g, a dawka to '+num(p.dose)+' g. Ustaw '+num(r1(clamp(p.dose/L.rate,2,20)))+' s albo skalibruj w Parametrach.</div>':'');
-  }
-  return (S.grinder==='lelit'&&d.k!=='espresso'?'<div class="g-warn">Lelit William jest tylko do espresso. Tę kawę mielisz na K-Pro.</div>':'')
-    +'<div class="g-big"><small>1ZPRESSO K-PRO</small><b>'+gtxt(p.grind)+'</b><span>'+kParts(p.grind)+' · '+grindName(p.grind)+'</span></div>'
-    +'<ol class="g-list">'
-    +'<li><b class="n">1</b><span>Ustaw tarczę na <b>'+Math.floor(Math.round(p.grind*10)/10)+'</b> i dokręć <b>'+(Math.round(p.grind*10)%10)+' klik.</b> w stronę grubszego mielenia.</span></li>'
-    +'<li><b class="n">2</b><span>Odważ <b>'+num(p.dose)+' g</b> ziaren i wsyp do młynka.</span></li>'
-    +'<li><b class="n">3</b><span>Mielenie równym tempem, do końca, aż młynek zacznie kręcić się lekko.</span></li></ol>';
+  const g=selectedGrinder(), p=d.p;
+  const grades={espresso:'drobno',aeropress:'średnio drobno',v60:'średnio',french:'grubo',moka:'średnio drobno',turkish:'bardzo drobno'};
+  return '<div class="g-big"><small>'+(g?.name||'Nie wybrano młynka')+'</small><b>'+num(p.dose)+' g</b><span>'+grades[d.k]+'</span></div>'
+    +'<ol class="g-list"><li><b class="n">1</b><span>Odważ '+num(p.dose)+' g ziaren.</span></li><li><b class="n">2</b><span>Ustaw grubość odpowiednią do metody i instrukcji swojego młynka.</span></li><li><b class="n">3</b><span>Zmiel kawę i sprawdź masę dawki.</span></li></ol>'
+    +(!g?'<p class="g-note">Wybierz młynek w Ustawieniach lub Mój sprzęt.</p>':'');
 }
 function bedStep(d){
   const p=d.p;
   return {
-    espresso:['Rozbij grudki igłą (WDT) i wyrównaj kawę w sitku 57 mm.','Ubij poziomo, mocno i równo. Wytrzyj brzeg kolby.','Wepnij kolbę i od razu przejdź dalej. Włącz <b>PUMP</b> i w tej samej chwili Start.'],
+    espresso:['Rozbij grudki igłą (WDT) i wyrównaj kawę w sitku odpowiednim do ekspresu.','Ubij poziomo, mocno i równo. Wytrzyj brzeg kolby.','Wepnij kolbę i od razu przejdź dalej. Rozpocznij ekstrakcję i w tej samej chwili naciśnij Start.'],
     aeropress:['Wsyp '+num(p.dose)+' g kawy do komory.','Wytaruj wagę. Przygotuj '+d.water+' g wody.'],
     v60:['Wsyp '+num(p.dose)+' g kawy do filtra i potrząśnij, żeby się wyrównała.','Zrób dołek palcem na środku. Wytaruj wagę.'],
     french:['Wsyp '+num(p.dose)+' g kawy do dzbanka.','Wytaruj wagę. Tłok połóż obok.'],
@@ -856,14 +849,14 @@ function bedStep(d){
 }
 function guideSteps(){
   const d=model();
-  const ms=d.isE?milkSteps():null;
+  const ms=d.isE&&selectedMachine()?.id==='lelit-anna'?milkSteps():null;
   const L=[
     {id:'pick',t:'Co parzysz?',h:()=>'<div class="g-choice" id="gMethods">'+ORDER.map(k=>'<button type="button" data-gm="'+k+'" aria-pressed="'+(k===S.method)+'">'+ICON(k)+mname(k).toUpperCase()+'</button>').join('')+'</div>'
        +'<div class="g-choice" id="gPresets">'+d.m.presets.map((x,i)=>'<button type="button" data-gp="'+i+'" aria-pressed="'+(i===S.pidx[S.method])+'">'+x.n+'</button>').join('')+'</div>'
-       +(S.method==='espresso'?'<div class="label" style="margin:4px 0 0">MŁYNEK</div><div class="g-choice" id="gGrinders"><button type="button" data-gg="kpro" aria-pressed="'+(G()==='kpro')+'">1ZPRESSO K-PRO</button><button type="button" data-gg="lelit" aria-pressed="'+(G()==='lelit')+'">LELIT WILLIAM</button></div>':'')
+       +'<p class="g-note">'+gearSummary()+'</p>'
        +(S.method==='espresso'?'<div class="label" style="margin:4px 0 0">NAPÓJ</div><div class="g-choice" id="gMilk">'+Object.keys(MILK).map(k=>'<button type="button" data-gmk="'+k+'" aria-pressed="'+(S.milk===k)+'">'+MILK[k].n.toUpperCase()+'</button>').join('')+'</div>':'')
        +'<p class="g-note">'+num(d.p.dose)+' g kawy · 1:'+num(d.p.ratio)+' · '+(d.isE?'napój ':'woda ')+num(d.water)+((d.k==='turkish'||d.k==='moka')?' ml':' g')+(d.m.temp?' · '+d.p.temp+' °C':'')+'. Zmienisz to w Parametrach.</p>'},
-    {id:'prep',t:'Przygotuj sprzęt',h:()=>(d.isE?'<div class="g-big"><small>LELIT ANNA · PID</small><b>'+d.p.temp+' °C</b><span id="gWarm">'+warmLine()+'</span></div>'+(warmState().on?'':'<button type="button" class="btn main" id="gWarmGo" style="width:100%">WŁĄCZYŁEM EKSPRES</button>'):'')+'<ol class="g-list">'+prepSteps(d).map((x,i)=>'<li><b class="n">'+(i+1)+'</b><span>'+x+'</span></li>').join('')+'</ol>'},
+    {id:'prep',t:'Przygotuj sprzęt',h:()=>(d.isE?'<div class="g-big"><small>'+(selectedMachine()?.name||'Nie wybrano ekspresu')+'</small><b>'+d.p.temp+' °C</b><span>Temperatura docelowa, jeśli model umożliwia regulację.</span></div>':'')+'<ol class="g-list">'+prepSteps(d).map((x,i)=>'<li><b class="n">'+(i+1)+'</b><span>'+x+'</span></li>').join('')+'</ol>'},
     {id:'grind',t:'Zmiel kawę',h:()=>grindStep(d)},
     {id:'bed',t:d.isE?'Rozprowadź i ubij':'Wsyp kawę',h:()=>'<ol class="g-list">'+bedStep(d).map((x,i)=>'<li><b class="n">'+(i+1)+'</b><span>'+x+'</span></li>').join('')+'</ol>'},
     {id:'brew',t:'Parzenie',h:()=>'<div class="g-live"><small id="gPh">GOTOWY</small><b id="gT">0</b><span id="gNow"></span></div>'
@@ -925,7 +918,6 @@ $('gBody').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.gm){ if(b.dataset.gm!==S.method){stopRun(); el=0; S.method=b.dataset.gm; R.stars=0; R.taste=null; R.body=null; persist(); buildAll();} renderGuide(); }
   else if(b.dataset.gp!=null){ const i=+b.dataset.gp; S.pidx[S.method]=i; S.params[S.method].ratio=M[S.method].presets[i].r; if(M[S.method].presets[i].d) S.params[S.method].dose=M[S.method].presets[i].d; persist(); buildAll(); renderGuide(); }
-  else if(b.dataset.gg){ S.grinder=b.dataset.gg; persist(); buildAll(); renderGuide(); }
   else if(b.dataset.gmk){ S.milk=b.dataset.gmk; persist(); annaUi(); renderGuide(); }
   else if(b.id==='gWarmGo'){ S.warm=Date.now(); persist(); warmUi(); renderGuide(); toast('Licznik rozgrzewania: '+WARM_MIN+' min'); }
   else if(b.id==='gRun'){ $('mainBtn').click(); guideLive(model()); }
@@ -934,6 +926,8 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('guide').hidden
 
 (function(){let h='';for(let i=0;i<=8;i++){const a=Math.PI*(1-i/8),c=Math.cos(a),n=Math.sin(a);h+='<line x1="'+(70+40*c).toFixed(1)+'" y1="'+(72-40*n).toFixed(1)+'" x2="'+(70+(i%2?44:46)*c).toFixed(1)+'" y2="'+(72-(i%2?44:46)*n).toFixed(1)+'"/>';}setHTML($('bTicksG'),h);})();
 window.addEventListener('crema:preferences',()=>{buildAll();renderHist();renderCoffees();renderCoffeePick();servUi();if(!$('guide').hidden)renderGuide();});
+window.addEventListener('homecraft:gear',()=>{buildAll();if(!$('guide').hidden)renderGuide();});
+window.addEventListener('storage',e=>{if(e.key===GEAR_KEY||e.key===null){buildAll();if(!$('guide').hidden)renderGuide();}});
 alertsUi();
 buildAll(); renderHist(); renderCoffees(); renderCoffeePick(); servUi(); requestAnimationFrame(frame);
 function finishBrew(){stopRun(); countShot(); renderRating(); clearTint(); $('ratePrompt').hidden=true; update(); navigate('rating');}
