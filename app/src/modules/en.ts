@@ -124,7 +124,7 @@ const en: Record<string, string> = {
   // modules and navigation
   'Air Fryer': 'Air Fryer', 'Dom': 'Home', 'Dania': 'Dishes', 'Timery': 'Timers', 'Tryby': 'Modes', 'Zasady używania': 'How to use', 'Menu Air Fryer': 'Air Fryer menu', 'Menu Thermomix': 'Thermomix menu', 'Aktywny timer': 'Active timer', 'Jajka': 'Eggs', 'Gotowanie': 'Cooking', 'Miarki': 'Measures',
   'Nawigacja Air Fryer': 'Air Fryer navigation', 'Nawigacja Dom': 'Home navigation', 'Dział aplikacji': 'App section', 'Timery kuchenne': 'Kitchen timers',
-  'COSORI TURBOBLAZE 6 L': 'COSORI TURBOBLAZE 6 L', 'Ściąga Air Fryer': 'Air Fryer cheat sheet', 'TIMERY': 'TIMERS', 'Czas na potrząśnięcie': 'Time to shake', 'ZASADY': 'HOW TO USE',
+  'COSORI TURBOBLAZE 6 L': 'COSORI TURBOBLAZE 6 L', 'TIMERY': 'TIMERS', 'Czas na potrząśnięcie': 'Time to shake', 'ZASADY': 'HOW TO USE',
   'TRYBY': 'MODES', 'Tryby i zasady': 'Modes and rules', 'POMOC W DOMU': 'HOME HELP', 'Idealne jajko': 'The perfect egg', 'Czasy gotowania': 'Cooking times', 'Miarki i temperatury': 'Measures and temperatures',
   // timers
   'Nazwa (np. Frytki)': 'Name (e.g. Fries)', 'Nazwa timera': 'Timer name', 'Minuty': 'Minutes', 'Sekundy': 'Seconds', 'Uruchom timer': 'Start timer',
@@ -140,7 +140,7 @@ const en: Record<string, string> = {
   'Ustaw na urządzeniu': 'Set on the appliance', 'Tryb': 'Mode', 'Temp.': 'Temp.', 'Czas': 'Time', 'Ilość (kosz 6 l)': 'Amount (6 l basket)', 'Tłuszcz': 'Fat', 'W trakcie': 'During', 'W środku': 'Inside',
   'Najpierw PREHEAT (ok. 3 min), potem ': 'First PREHEAT (about 3 min), then ', 'Krok po kroku': 'Step by step', 'Start timera': 'Start timer', 'z przypomnieniem': 'with a reminder', 'Najpierw timer rozgrzewania 3 min': 'Preheat timer first (3 min)',
   'Bezpieczna temperatura w środku': 'Safe internal temperature', 'Drób (pierś, udka, skrzydełka)': 'Poultry (breast, thighs, wings)', 'Mięso mielone': 'Minced meat', 'Wieprzowina (schab, karkówka)': 'Pork (loin, neck)', 'Ryby': 'Fish',
-  'Wołowina: krwisty / średni / wysmażony': 'Beef: rare / medium / well done', 'Zasady, które zawsze działają': 'Rules that always work', 'dań w ściądze': 'dishes in the sheet',
+  'Wołowina: krwisty / średni / wysmażony': 'Beef: rare / medium / well done', 'Zasady, które zawsze działają': 'Rules that always work',
   'Kosz wypełniaj maks. do połowy przy frytkach i warzywach': 'Fill the basket at most halfway for fries and vegetables', 'Przepis z piekarnika? Obniż temperaturę i skróć czas': 'Oven recipe? Lower the temperature and shorten the time',
   'Olej w sprayu lub pędzlem, nie lej': 'Spray or brush the oil, do not pour', 'Nie wkładaj papieru do pustego kosza w czasie grzania': 'Never put paper in an empty basket while it heats',
   'Ziemniaki': 'Potatoes', 'Drób': 'Poultry', 'Mięso': 'Meat', 'Warzywa': 'Vegetables', 'Mrożonki': 'Frozen', 'Przekąski': 'Snacks', 'Desery i wypieki': 'Desserts and baking', 'Odgrzewanie': 'Reheating',
