@@ -11,7 +11,7 @@ HomeCraft to polskojęzyczna, instalowalna PWA dla iPhone'a, napisana w React 19
 - Repozytorium: https://github.com/Auriol-kno/HomeCraft
 - Produkcja GitHub Pages: https://auriol-kno.github.io/HomeCraft/
 - Produkcja Vercel: https://home-craft-omega.vercel.app/
-- Podgląd gałęzi `demo-homecraft`: https://home-craft-git-demo-homecraft-kno-flow.vercel.app/
+- `main` jest jedyną gałęzią docelową i źródłem prawdy. Historyczna gałąź `demo-homecraft` jest wycofana z procesu.
 
 ## Aktualny produkt
 
@@ -54,11 +54,11 @@ Zatwierdzona makieta: `docs/editorial/concept-editorial.png`. Dokument historycz
 
 ## Zasady pracy i gałęzie
 
-1. `main` jest produkcją. Nie scalaj do `main`, nie publikuj ręcznie i nie zmieniaj Vercel bez wyraźnego polecenia **„scal do main”**.
-2. Przed nową funkcją zsynchronizuj `demo-homecraft` z `main`.
-3. Utwórz `feature/<krótka-nazwa>` od aktualnego `demo-homecraft` i otwórz PR do `demo-homecraft`.
-4. Polecenie **„scal”** oznacza scalenie zaakceptowanego PR do `demo-homecraft`. Nie oznacza produkcji.
-5. Polecenie **„scal do main”** oznacza PR `demo-homecraft → main`, sprawdzenie konfliktów i CI, scalenie oraz kontrolę automatycznego wdrożenia.
+1. `main` jest jedyną gałęzią docelową, produkcją i źródłem prawdy.
+2. Każdą gałąź `feature/<krótka-nazwa>` twórz od aktualnego `main`, a PR otwieraj bezpośrednio do `main`.
+3. Gałąź `demo-homecraft` jest wycofana: nie synchronizuj jej, nie twórz od niej gałęzi i nie otwieraj do niej PR.
+4. Polecenie **„scal”**, **„scal do main”** lub **„scal jako główną aplikację”** oznacza: sprawdź zielone CI, scal zaakceptowany PR do `main` i skontroluj automatyczne wdrożenie GitHub Pages oraz Vercel.
+5. Bez polecenia scalania nie scalaj PR i nie zmieniaj ustawień Vercel.
 6. Nie nadpisuj cudzych zmian ani plików wygenerowanych. Główne `index.html`, `assets/` i `sw.js` tworzy workflow publikacyjny.
 
 ## Dane użytkownika
@@ -141,6 +141,6 @@ Przy przepisach i temperaturach sprawdź bezpieczeństwo żywności. COSORI ma z
 ## Start kolejnej sesji
 
 1. Przeczytaj `README.md`, ten plik i `docs/AGENT_PROMPT.md`.
-2. Sprawdź `git status`, `git fetch`, logi `main` i `demo-homecraft` oraz otwarte PR-y.
-3. Zsynchronizuj demo, utwórz gałąź funkcji i dopiero wtedy zmieniaj kod.
+2. Sprawdź `git status`, `git fetch`, logi `main` oraz otwarte PR-y.
+3. Utwórz gałąź funkcji od aktualnego `main` i dopiero wtedy zmieniaj kod.
 4. Zakończ testami, kontrolą w przeglądarce i niezależnymi przeglądami opisanymi w `AGENT_PROMPT.md`.
