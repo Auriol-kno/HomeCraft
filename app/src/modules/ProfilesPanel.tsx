@@ -33,7 +33,7 @@ function Panel() {
   const enter = (e: KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { e.preventDefault(); save(name); } };
   return <fieldset className="profile-settings">
     <legend>{t('Profil użytkownika')}</legend>
-    <p className="subtle">{t('Zapisz wszystkie ustawienia aplikacji (wygląd, język, parametry parzenia, alerty, Mój sprzęt) jako profil i przełączaj się między nimi. Historia i dane kuchni są wspólne.')}</p>
+    <p className="subtle">{t('Zapisz wszystkie ustawienia aplikacji (wygląd, język, parametry parzenia, alerty, Mój sprzęt, Air Fryer) jako profil i przełączaj się między nimi. Historia i dane kuchni są wspólne.')}</p>
     {active && <p className="hc-profile-active">{t('Aktywny profil')}: <b>{active.name}</b></p>}
     <label htmlFor="profileName">{t('Nazwa nowego profilu')}</label>
     <div className="hc-profile-new">

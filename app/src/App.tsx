@@ -16,6 +16,7 @@ import { startLocalization, t } from './i18n';
 import './modules/modules.css';
 import { t as tm } from './modules/en';
 import { FryerModule, fryerTabs, type FryerTab } from './modules/FryerModule';
+import { FryerSettingsPanel } from './modules/FryerDeviceSettings';
 import { HomeModule, homeTabs, usefulTabs, thermomixViews, type HomeTab, type ThermomixView } from './modules/HomeModule';
 import { ShoppingModule, SHOP_ICON, shopTabs, type ShopTab } from './modules/ShoppingModule';
 import { TeaScreen } from './modules/TeaScreen';
@@ -75,12 +76,13 @@ export function App() {
   const notify=(value:BrewStatus)=>{const stamp=`${value.running}/${value.method}/${Math.floor(value.seconds)}`;if(stamp!==lastStatus.current){lastStatus.current=stamp;setStatus(value);}};
   engine.current=initBrewing(navigate,notify);
   const stopLocalization=startLocalization();
-  const sync=()=>{const p=readPreferences();(document.getElementById('appTheme') as HTMLSelectElement).value=p.theme;(document.getElementById('appMode') as HTMLSelectElement).value=p.mode;(document.getElementById('appDensity') as HTMLSelectElement).value=p.density;(document.getElementById('appLanguage') as HTMLSelectElement).value=p.language;setLanguage(p.language);};
+  const sync=()=>{const p=readPreferences();(document.getElementById('appTheme') as HTMLSelectElement).value=p.theme;(document.getElementById('appMode') as HTMLSelectElement).value=p.mode;(document.getElementById('appDensity') as HTMLSelectElement).value=p.density;document.querySelectorAll<HTMLButtonElement>('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===p.language)));setLanguage(p.language);};
   const settings=document.getElementById('settingsDialog')!;
-  const preferenceChange=(event:Event)=>{const el=event.target as HTMLSelectElement;const fields:Record<string,keyof Preferences>={appTheme:'theme',appMode:'mode',appDensity:'density',appLanguage:'language'};const field=fields[el.id];if(field)savePreferences({...readPreferences(),[field]:el.value});};
-  sync();settings.addEventListener('change',preferenceChange);window.addEventListener('crema:preferences',sync);
+  const preferenceChange=(event:Event)=>{const el=event.target as HTMLSelectElement;const fields:Record<string,keyof Preferences>={appTheme:'theme',appMode:'mode',appDensity:'density'};const field=fields[el.id];if(field)savePreferences({...readPreferences(),[field]:el.value});};
+  const preferenceClick=(event:Event)=>{const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-language]');if(button?.dataset.language==='pl'||button?.dataset.language==='en')savePreferences({...readPreferences(),language:button.dataset.language});};
+  sync();settings.addEventListener('change',preferenceChange);settings.addEventListener('click',preferenceClick);window.addEventListener('crema:preferences',sync);
   const change=()=>{const h=parseHash();setModule(h.module);if(h.module==='fryer')setFryerTab(h.fryer);else if(h.module==='dom'){setHomeTab(h.dom);setThermomixView(h.thermomix);}else if(h.module==='shop')setShopTab(h.shop);else if(h.module==='plan')setPlanTab(h.plan);else setScreen(initialScreen());};window.addEventListener('hashchange',change);
-  return ()=>{window.removeEventListener('hashchange',change);settings.removeEventListener('change',preferenceChange);window.removeEventListener('crema:preferences',sync);stopLocalization();};
+  return ()=>{window.removeEventListener('hashchange',change);settings.removeEventListener('change',preferenceChange);settings.removeEventListener('click',preferenceClick);window.removeEventListener('crema:preferences',sync);stopLocalization();};
  },[navigate]);
  useEffect(()=>{
   // Keep Start/Stop and Reset reachable while the extraction preview pushes them off screen.
@@ -171,6 +173,7 @@ export function App() {
   </div>
   <BrewingPanel html={overlays}/>
   <ProfilesPanel/>
+  <FryerSettingsPanel/>
   <KitchenAlarm/><Toaster/>
  </div>
 }

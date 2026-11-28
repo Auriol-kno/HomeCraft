@@ -20,9 +20,9 @@ for(const d of DISHES){const before=JSON.stringify(d),p=dishTimeline(d);assert.e
 assert(taskUses({lane:'stove',resources:['hands']},'hands'));
 assert(!taskUses({lane:'stove',resources:['hands']},'oven'));
 assert.deepEqual(timelineBounds([]),{start:0,end:0,minutes:0});
-console.log('PASS: read-only timeline for 600 recipes and 37 Air Fryer dishes, shared resources and exact reminders');
+console.log('PASS: read-only timeline for 600 recipes and 57 Air Fryer dishes, shared resources and exact reminders');
 
-const ribs=dishTimeline(DISHES.find(d=>d.id==='zeberka'));assert.equal(timelineBounds(ribs).minutes,34);assert.equal(ribs[1].fryer.temp,230);assert.equal(ribs[1].min,4);
+const ribs=dishTimeline(DISHES.find(d=>d.id==='zeberka'));assert.equal(timelineBounds(ribs).minutes,34);assert.equal(ribs[1].fryer.temp,230);assert.equal(ribs[1].min,4);assert.equal(dishTimeline(DISHES.find(d=>d.id==='zeberka'),200)[1].fryer.temp,200,'timeline respects appliance maximum');
 assert.equal(timelineEvents(dishTimeline(DISHES.find(d=>d.id==='frytki-mroz')))[0].minute,7.5);
 
 const legacy={id:'keep',total:60,endAt:Date.now()+60000};const safe=normalizeTimers([legacy]);assert.equal(safe[0].id,'keep');assert.deepEqual(safe[0].marks,[]);assert.deepEqual(safe[0].fired,[]);assert.equal(legacy.marks,undefined);

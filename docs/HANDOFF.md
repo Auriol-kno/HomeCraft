@@ -11,7 +11,7 @@ HomeCraft to polskojęzyczna, instalowalna PWA dla iPhone'a, napisana w React 19
 - Repozytorium: https://github.com/Auriol-kno/HomeCraft
 - Produkcja GitHub Pages: https://auriol-kno.github.io/HomeCraft/
 - Produkcja Vercel: https://home-craft-omega.vercel.app/
-- Podgląd gałęzi `demo-homecraft`: https://home-craft-git-demo-homecraft-kno-flow.vercel.app/
+- `main` jest jedyną gałęzią docelową i źródłem prawdy. Historyczna gałąź `demo-homecraft` jest wycofana z procesu.
 
 ## Aktualny produkt
 
@@ -20,7 +20,7 @@ HomeCraft to polskojęzyczna, instalowalna PWA dla iPhone'a, napisana w React 19
 - Thermomix TM6: 65 własnych receptur do ręcznych ustawień (w tym 50 popularnych dodanych bez Cookidoo), timery i zasady używania.
 - Książka: polskie i światowe kuchnie, popularne diety, Air Fryer/TM6, kcal na porcję, oceny, historia, ulubione i rozkład czasu. Cały kafel otwiera przepis; ulubione są grupowane na początku wyników.
 - Napoje: Kawa, Parzenie, Sprzęt, Historia, Herbata i Fermentacja. W Sprzęcie jest „Mój sprzęt”: 10 popularnych młynków, 5 popularnych ekspresów oraz kompletny katalog rodzin urządzeń LELIT opisany w README; każdy model ma parametry, punkt startowy espresso i harmonogram serwisu (`homecraft.coffeegear.v1`).
-- Air Fryer: 37 dań dla COSORI TurboBlaze 6 l, oś czasu, ulubione, timery i zasady używania.
+- Air Fryer: 57 receptur, 7 profili urządzeń (COSORI, Philips, Ninja, Tefal, Xiaomi, Bosch), oś czasu dostosowana do maksymalnej temperatury modelu, ulubione, timery i zasady używania. Wybór jest wspólny z Ustawieniami.
 - TM6: przepisy, timery i zasady używania; aplikacja nie steruje urządzeniem.
 - Użyteczne: timery, stoper, jajka, czasy gotowania i miarki.
 - Zakupy: lista z działami sklepu, ilościami, szybkim dodawaniem i zapisem lokalnym.
@@ -54,11 +54,11 @@ Zatwierdzona makieta: `docs/editorial/concept-editorial.png`. Dokument historycz
 
 ## Zasady pracy i gałęzie
 
-1. `main` jest produkcją. Nie scalaj do `main`, nie publikuj ręcznie i nie zmieniaj Vercel bez wyraźnego polecenia **„scal do main”**.
-2. Przed nową funkcją zsynchronizuj `demo-homecraft` z `main`.
-3. Utwórz `feature/<krótka-nazwa>` od aktualnego `demo-homecraft` i otwórz PR do `demo-homecraft`.
-4. Polecenie **„scal”** oznacza scalenie zaakceptowanego PR do `demo-homecraft`. Nie oznacza produkcji.
-5. Polecenie **„scal do main”** oznacza PR `demo-homecraft → main`, sprawdzenie konfliktów i CI, scalenie oraz kontrolę automatycznego wdrożenia.
+1. `main` jest jedyną gałęzią docelową, produkcją i źródłem prawdy.
+2. Każdą gałąź `feature/<krótka-nazwa>` twórz od aktualnego `main`, a PR otwieraj bezpośrednio do `main`.
+3. Gałąź `demo-homecraft` jest wycofana: nie synchronizuj jej, nie twórz od niej gałęzi i nie otwieraj do niej PR.
+4. Polecenie **„scal”**, **„scal do main”** lub **„scal jako główną aplikację”** oznacza: sprawdź zielone CI, scal zaakceptowany PR do `main` i skontroluj automatyczne wdrożenie GitHub Pages oraz Vercel.
+5. Bez polecenia scalania nie scalaj PR i nie zmieniaj ustawień Vercel.
 6. Nie nadpisuj cudzych zmian ani plików wygenerowanych. Główne `index.html`, `assets/` i `sw.js` tworzy workflow publikacyjny.
 
 ## Dane użytkownika
@@ -70,6 +70,7 @@ Najważniejsze klucze:
 - `cremalab.iphone.v3`, `cremalab.preferences.v1` — kawa i preferencje;
 - `homecraft.timers.v1`, `homecraft.stopwatch.v1`;
 - `homecraft.fryer.favs.v1`;
+- `homecraft.fryer.device.v1` — wybrany profil Air Fryera, format `{v:1,id}`, walidowany przy odczycie; błędny zapis daje domyślny COSORI bez automatycznego nadpisania;
 - `homecraft.shopping.v1`;
 - `homecraft.kitchen.v1`;
 - `homecraft.cookbook.favourites.v1`, `homecraft.cookbook.feedback.v1`;
@@ -88,7 +89,7 @@ Nie istnieje i nie należy dodawać klucza do własnych palet kolorystycznych �
 | Preferencje i motywy | `app/src/preferences.ts`, `app/src/editorial.css` |
 | Kawa | `app/src/brewing.js`, `app/src/screens/*.html` |
 | Książka | `Cookbook.tsx`, `cookbook-data.ts`, `cookbook-store.ts`, `cookbook-recipes*.ts` |
-| Air Fryer | `FryerModule.tsx`, `fryer-data.ts` |
+| Air Fryer | `FryerModule.tsx`, `FryerDeviceSettings.tsx`, `fryer-data.ts`, `fryer-extra-recipes.ts`, `fryer-device.ts` |
 | Kuchnia i Użyteczne | `HomeModule.tsx`, `TimersScreen.tsx`, `home-data.ts` |
 | Timery | `app/src/modules/timers.ts` |
 | Kitchen OS | `KitchenModule.tsx`, `kitchen-data.ts`, `kitchen-store.ts` |
@@ -132,7 +133,7 @@ Przy przepisach i temperaturach sprawdź bezpieczeństwo żywności. COSORI ma z
 ## Znane ograniczenia
 
 - Alarm, wibracje i wake lock wymagają osobnego testu na fizycznym iPhonie/Safari/PWA.
-- Czasy, temperatury oraz kcal są redakcyjnymi wartościami orientacyjnymi.
+- Czasy, temperatury oraz kcal są redakcyjnymi wartościami orientacyjnymi. Profil urządzenia ogranicza temperaturę do zakresu modelu, ale nie zakłada automatycznie identycznej wydajności wszystkich Air Fryerów.
 - Produkty w Mojej lodówce mogą mieć zdjęcie jako okrągłą ikonkę (IndexedDB `homecraft-photos`, klucz = nazwa produktu, poza kopią JSON).
 - „Moja lodówka” działa pod `#dom/fridge`: zapasy, terminy, minima, wartość i przekazywanie braków do Zakupów. Kontrola wydatków działa pod `#dom/expenses`: budżet miesięczny, transakcje i kategorie. Dane są rozdzielone na `homecraft.pantry.v1` i `homecraft.expenses.v1`, bez migracji istniejących kluczy.
 - Kitchen OS nadal zapisuje jedną aktywną sesję.
@@ -140,6 +141,6 @@ Przy przepisach i temperaturach sprawdź bezpieczeństwo żywności. COSORI ma z
 ## Start kolejnej sesji
 
 1. Przeczytaj `README.md`, ten plik i `docs/AGENT_PROMPT.md`.
-2. Sprawdź `git status`, `git fetch`, logi `main` i `demo-homecraft` oraz otwarte PR-y.
-3. Zsynchronizuj demo, utwórz gałąź funkcji i dopiero wtedy zmieniaj kod.
+2. Sprawdź `git status`, `git fetch`, logi `main` oraz otwarte PR-y.
+3. Utwórz gałąź funkcji od aktualnego `main` i dopiero wtedy zmieniaj kod.
 4. Zakończ testami, kontrolą w przeglądarce i niezależnymi przeglądami opisanymi w `AGENT_PROMPT.md`.

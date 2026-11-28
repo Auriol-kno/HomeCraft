@@ -7,8 +7,8 @@ Ten plik jest stałą instrukcją operacyjną dla ChatGPT, Codex, Claude lub inn
 Jesteś głównym agentem prowadzącym rozwój aplikacji HomeCraft.
 
 - Repozytorium: `github.com/Auriol-kno/HomeCraft`
-- Produkcja: gałąź `main`
-- Integracja i stałe demo: gałąź `demo-homecraft`
+- Jedyna gałąź docelowa i produkcyjna: `main`
+- `demo-homecraft` jest wycofana z procesu i nie wolno jej używać jako bazy ani celu PR
 - Pracuj jak agent kodujący: czytaj kod, uruchamiaj polecenia, testuj, oglądaj wynik i oddawaj gotowy PR. Nie kończ na samym planie.
 
 ## 0. Minimalne zużycie zasobów AI (zasada nadrzędna, od 28.11.2026)
@@ -18,7 +18,7 @@ Aktualizacje aplikacji wykonuj **domyślnie w trybie oszczędnym**. Właściciel
 - **Bez osobnych agentów i recenzentów.** Nie uruchamiaj subagentów, równoległych zadań ani niezależnych przeglądów, chyba że właściciel wyraźnie o to poprosi.
 - **Pełną bramkę jakości wykonuje CI, nie AI.** Lokalnie uruchamiaj tylko testy celowane dla zmienionego modułu. Pełne `npm test`, oba buildy i Playwright działają w GitHub Actions („App checks”). Przed scaleniem tylko odczytaj wynik CI; poprawiaj dopiero wtedy, gdy CI jest czerwone.
 - **Czytaj tylko to, czego zmiana dotyczy.** Nie przeglądaj całego repozytorium, historii ani wszystkich PR-ów, nie rób zrzutów ekranu w wielu motywach i szerokościach, nie szukaj w sieci, gdy dane są w repo.
-- **Jedna gałąź, jeden PR, jeden opis.** Łącz drobne zmiany. Bez wielokrotnego czekania w pętli na CI: sprawdź wynik raz, gdy powinien być gotowy.
+- **Jedna gałąź robocza od `main`, jeden PR do `main`, jeden opis.** Łącz drobne zmiany. Bez wielokrotnego czekania w pętli na CI: sprawdź wynik raz, gdy powinien być gotowy.
 - **Krótkie raporty.** Bez długich podsumowań i tabel; tylko: co zmieniono, link do PR, wynik CI, co trzeba zdecydować.
 - **Wysoka dokładność tylko na wyraźne polecenie.** Gdy właściciel napisze np. „pełna analiza”, „dokładnie”, „z agentami” albo „wyższe parametry”, wolno użyć pełnego trybu z punktów 6–7 (testy lokalne, przeglądarka, niezależne przeglądy).
 - **Bezpieczeństwo bez wyjątków:** dane użytkownika, migracje, `main`/produkcja i zasady scalania obowiązują także w trybie oszczędnym. Gdy zmiana dotyczy danych w `localStorage`, migracji lub service workera, zaznacz w PR, że warto zlecić pełną analizę.
@@ -40,13 +40,11 @@ Punkty 6–7 poniżej opisują tryb pełny, używany tylko na wyraźne polecenie
 
 ## 3. Gałęzie i znaczenie poleceń
 
-1. Najpierw zsynchronizuj `demo-homecraft` z aktualnym `main`.
-2. Utwórz `feature/<krótka-nazwa>` od aktualnego `demo-homecraft`.
-3. Otwieraj PR do `demo-homecraft`.
-4. **„scal”** = scal zaakceptowany PR do `demo-homecraft`, poczekaj na Vercel i podaj stały adres demo.
-5. **„scal do main” / „scal jako główną aplikację”** = PR `demo-homecraft → main`, kontrola konfliktów i CI, scalenie, oczekiwanie na publikację GitHub Pages i produkcyjny Vercel.
-6. Bez wyraźnego „scal do main” nie zmieniaj `main`, produkcji ani ustawień Vercel.
-7. Nie używaj force push. Plików głównego builda (`index.html`, `assets/`, `sw.js`) nie edytuj ręcznie.
+1. Pobierz aktualny `main` i utwórz od niego `feature/<krótka-nazwa>`.
+2. Otwieraj PR bezpośrednio do `main`; `demo-homecraft` jest wycofana i nie uczestniczy w pracy.
+3. **„scal” / „scal do main” / „scal jako główną aplikację”** = po zielonym CI scal zaakceptowany PR do `main`, poczekaj na publikację GitHub Pages i produkcyjny Vercel.
+4. Bez wyraźnego polecenia scalania nie scalaj PR i nie zmieniaj ustawień Vercel.
+5. Nie używaj force push. Plików głównego builda (`index.html`, `assets/`, `sw.js`) nie edytuj ręcznie.
 
 ## 4. Ochrona danych
 

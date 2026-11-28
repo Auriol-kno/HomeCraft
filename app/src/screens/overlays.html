@@ -17,17 +17,23 @@
       <h2 id="settingsTitle">Ustawienia</h2>
       <button class="g-x" type="submit" aria-label="Zamknij ustawienia" autofocus>×</button>
     </div>
+    <div class="language-quick">
+      <p>Język aplikacji</p>
+      <div class="language-buttons" role="group" aria-label="Język aplikacji">
+        <button type="button" data-language="pl" aria-pressed="false"><span>PL</span> Polski</button>
+        <button type="button" data-language="en" aria-pressed="false"><span>EN</span> English</button>
+      </div>
+    </div>
     <fieldset class="appearance-settings">
-      <legend>Wygląd i język</legend>
+      <legend>Wygląd aplikacji</legend>
       <label for="appTheme">Motyw aplikacji</label>
       <select id="appTheme"><option value="editorial">Editorial · grafit i terakota (domyślny)</option><option value="pastel">Pastel · szałwia i terakota</option><option value="palarnia">Palarnia · krem i bordo</option><option value="bar">Kawiarnia · szkło i karmel</option><option value="soft">Soft · jasny relief</option><option value="line">Linia · cienka kreska</option></select>
       <label for="appMode">Tryb kolorów</label>
       <select id="appMode"><option value="system">Systemowy · jak w telefonie</option><option value="light">Dzień · jasny</option><option value="dark">Noc · ciemny</option></select>
       <label for="appDensity">Wielkość interfejsu</label>
       <select id="appDensity"><option value="standard">Standardowy</option><option value="compact">Kompaktowy</option></select>
-      <label for="appLanguage">Język aplikacji</label>
-      <select id="appLanguage"><option value="pl">Polski</option><option value="en">English</option></select>
     </fieldset>
+    <div id="fryerDeviceSlot"></div>
     <fieldset class="alert-settings">
       <legend>Alerty parzenia</legend>
       <p class="subtle">Wybierz, jak aplikacja ma sygnalizować kolejne etapy i koniec parzenia.</p>
