@@ -576,4 +576,6 @@ Przygotuj|Prepare
 wody|water
 kawy|coffee
 Rozgrzewa się|Warming up
+Wygląd aplikacji|Appearance
+Polski|Polish
 `.trim().split('\n').map(line=>line.split('|') as [string,string]);

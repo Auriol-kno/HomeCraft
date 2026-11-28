@@ -20,7 +20,7 @@ HomeCraft to polskojęzyczna, instalowalna PWA dla iPhone'a, napisana w React 19
 - Thermomix TM6: 65 własnych receptur do ręcznych ustawień (w tym 50 popularnych dodanych bez Cookidoo), timery i zasady używania.
 - Książka: polskie i światowe kuchnie, popularne diety, Air Fryer/TM6, kcal na porcję, oceny, historia, ulubione i rozkład czasu. Cały kafel otwiera przepis; ulubione są grupowane na początku wyników.
 - Napoje: Kawa, Parzenie, Sprzęt, Historia, Herbata i Fermentacja. W Sprzęcie jest „Mój sprzęt”: 10 popularnych młynków, 5 popularnych ekspresów oraz kompletny katalog rodzin urządzeń LELIT opisany w README; każdy model ma parametry, punkt startowy espresso i harmonogram serwisu (`homecraft.coffeegear.v1`).
-- Air Fryer: 37 dań dla COSORI TurboBlaze 6 l, oś czasu, ulubione, timery i zasady używania.
+- Air Fryer: 57 receptur, 7 profili urządzeń (COSORI, Philips, Ninja, Tefal, Xiaomi, Bosch), oś czasu dostosowana do maksymalnej temperatury modelu, ulubione, timery i zasady używania. Wybór jest wspólny z Ustawieniami.
 - TM6: przepisy, timery i zasady używania; aplikacja nie steruje urządzeniem.
 - Użyteczne: timery, stoper, jajka, czasy gotowania i miarki.
 - Zakupy: lista z działami sklepu, ilościami, szybkim dodawaniem i zapisem lokalnym.
@@ -70,6 +70,7 @@ Najważniejsze klucze:
 - `cremalab.iphone.v3`, `cremalab.preferences.v1` — kawa i preferencje;
 - `homecraft.timers.v1`, `homecraft.stopwatch.v1`;
 - `homecraft.fryer.favs.v1`;
+- `homecraft.fryer.device.v1` — wybrany profil Air Fryera, format `{v:1,id}`, walidowany przy odczycie; błędny zapis daje domyślny COSORI bez automatycznego nadpisania;
 - `homecraft.shopping.v1`;
 - `homecraft.kitchen.v1`;
 - `homecraft.cookbook.favourites.v1`, `homecraft.cookbook.feedback.v1`;
@@ -88,7 +89,7 @@ Nie istnieje i nie należy dodawać klucza do własnych palet kolorystycznych �
 | Preferencje i motywy | `app/src/preferences.ts`, `app/src/editorial.css` |
 | Kawa | `app/src/brewing.js`, `app/src/screens/*.html` |
 | Książka | `Cookbook.tsx`, `cookbook-data.ts`, `cookbook-store.ts`, `cookbook-recipes*.ts` |
-| Air Fryer | `FryerModule.tsx`, `fryer-data.ts` |
+| Air Fryer | `FryerModule.tsx`, `FryerDeviceSettings.tsx`, `fryer-data.ts`, `fryer-extra-recipes.ts`, `fryer-device.ts` |
 | Kuchnia i Użyteczne | `HomeModule.tsx`, `TimersScreen.tsx`, `home-data.ts` |
 | Timery | `app/src/modules/timers.ts` |
 | Kitchen OS | `KitchenModule.tsx`, `kitchen-data.ts`, `kitchen-store.ts` |
@@ -132,7 +133,7 @@ Przy przepisach i temperaturach sprawdź bezpieczeństwo żywności. COSORI ma z
 ## Znane ograniczenia
 
 - Alarm, wibracje i wake lock wymagają osobnego testu na fizycznym iPhonie/Safari/PWA.
-- Czasy, temperatury oraz kcal są redakcyjnymi wartościami orientacyjnymi.
+- Czasy, temperatury oraz kcal są redakcyjnymi wartościami orientacyjnymi. Profil urządzenia ogranicza temperaturę do zakresu modelu, ale nie zakłada automatycznie identycznej wydajności wszystkich Air Fryerów.
 - Produkty w Mojej lodówce mogą mieć zdjęcie jako okrągłą ikonkę (IndexedDB `homecraft-photos`, klucz = nazwa produktu, poza kopią JSON).
 - „Moja lodówka” działa pod `#dom/fridge`: zapasy, terminy, minima, wartość i przekazywanie braków do Zakupów. Kontrola wydatków działa pod `#dom/expenses`: budżet miesięczny, transakcje i kategorie. Dane są rozdzielone na `homecraft.pantry.v1` i `homecraft.expenses.v1`, bez migracji istniejących kluczy.
 - Kitchen OS nadal zapisuje jedną aktywną sesję.

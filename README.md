@@ -3,7 +3,7 @@
 Polskojęzyczny pomocnik kuchenny na iPhone'a (PWA, React + TypeScript + Vite), działający również offline.
 
 - **Kawa:** dawne Crema Lab. Sześć metod parzenia, prowadzenie krok po kroku, timer, sprzęt (młynki, Lelit Anna), historia i baza kaw. Cały kod i dane są bez zmian.
-- **Air Fryer:** dawna „Ściąga Air Fryer” pod COSORI TurboBlaze 6 l. 37 dań z trybem, temperaturą i czasem w układzie wyświetlacza urządzenia, kroki, ulubione, niezależne timery z przypomnieniem „potrząśnij / obróć”.
+- **Air Fryer:** katalog 57 receptur z trybem, temperaturą, krokami, ulubionymi, osią czasu i timerami. Profil sprzętu obejmuje 7 popularnych modeli: COSORI TurboBlaze 6 l, Philips Ovi NA332/00, Ninja AF400EU, Ninja FlexDrawer AF500EU, Tefal EY905D, Xiaomi Smart 6,5 l i Bosch Serie 6 MAF671B1. Wybór działa w module oraz Ustawieniach; karta ogranicza temperaturę do zakresu urządzenia i zachowuje bezpieczne temperatury wewnętrzne.
 - **Kuchnia i książka kucharska:** ekran startowy Kuchni, 600 przepisów, wyszukiwanie, diety, urządzenia, kcal na porcję, oceny, ulubione i rozkład czasu. Cały kafel otwiera przepis, a ulubione są zawsze grupowane na początku wyników. „Moja lodówka” kontroluje zapasy, terminy, minima i wartość produktów; braki przekazuje do Zakupów. Kontrola wydatków zapisuje miesięczny budżet, transakcje i strukturę kategorii.
 - **Użyteczne:** wspólne timery, stoper, jajka, czasy gotowania i miarki. Timery przetrwają odświeżenie i mogą być uruchamiane z innych działów.
   - **Jajka:** czasy na miękko, półtwardo i twardo, korekta na wielkość i temperaturę, jajko w koszulce, sadzone, jajecznica i test świeżości.
@@ -16,7 +16,7 @@ Polskojęzyczny pomocnik kuchenny na iPhone'a (PWA, React + TypeScript + Vite), 
 - **Zaplanuj gotowanie (Kitchen OS, demo):** dostępne z Air Fryera i Kuchni. Plan liczy harmonogram wstecz od godziny podania, a widoki Przygotuj i Gotuj obsługują checklisty, zakupy, równoległe kroki i wspólne timery. Ustawienia urządzeń są do wpisania ręcznie; aplikacja nie steruje sprzętem.
 - **Zakupy:** lista zakupów z podziałem na działy sklepu, ilościami („2 l mleko”), odhaczaniem, szybkim dodawaniem częstych produktów, kopiowaniem/udostępnianiem i zapisem na urządzeniu.
 
-Motyw **Editorial** jest domyślny. Korzysta z ośmiu lokalnych fotografii WebP, terakotowego akcentu i osobnych palet jasnej oraz ciemnej. Pastel, Palarnia, Kawiarnia, Soft i Linia pozostają dostępne. Tryb dzień / noc / systemowy, gęstość i język PL / EN działają we wszystkich działach.
+Motyw **Editorial** jest domyślny. Korzysta z ośmiu lokalnych fotografii WebP, terakotowego akcentu i osobnych palet jasnej oraz ciemnej. Pastel, Palarnia, Kawiarnia, Soft i Linia pozostają dostępne. Tryb dzień / noc / systemowy, gęstość i język PL / EN działają we wszystkich działach. Przyciski PL / EN znajdują się na samej górze Ustawień.
 
 ## Uruchomienie i rozwój
 
@@ -44,14 +44,14 @@ Aplikacja działa offline (service worker) i da się ją dodać do ekranu począ
 Editorial jest motywem domyślnym. Jednorazowa migracja `homecraft.editorialDefault.v1` przenosi wyłącznie poprzedni domyślny Pastel na Editorial. Jawnie wybrane Palarnia, Kawiarnia, Soft i Linia pozostają bez zmian. Historyczny znacznik `homecraft.pastelDefault.v1` nadal istnieje dla urządzeń, które pominęły wcześniejsze wydanie.
 
 
-Wszystko jest w `localStorage` na urządzeniu. Klucze kawy (`cremalab.*`) zostały bez zmian, więc historia, kalibracja i baza kaw z Crema Lab są widoczne w HomeCraft w tej samej przeglądarce (GitHub Pages używa jednego adresu `auriol-kno.github.io` dla obu aplikacji). Nowe klucze: `homecraft.timers.v1` (timery), `homecraft.fryer.favs.v1` (ulubione dania), `homecraft.kitchen.v1` (jedna sesja „Zaplanuj gotowanie”), `homecraft.pantry.v1` (wersjonowane zapasy) i `homecraft.expenses.v1` (wersjonowany budżet oraz wydatki). Odczyt dwóch ostatnich kluczy waliduje wersję, typy, limity i daty; uszkodzony zapis daje pusty stan i nie jest nadpisywany podczas samego odczytu. Nie ma migracji ani zmian istniejących kluczy. Eksport / import kopii JSON w Historii obejmuje dane kawy; pozostałe moduły nie są jeszcze w kopii.
+Wszystko jest w `localStorage` na urządzeniu. Klucze kawy (`cremalab.*`) zostały bez zmian, więc historia, kalibracja i baza kaw z Crema Lab są widoczne w HomeCraft w tej samej przeglądarce (GitHub Pages używa jednego adresu `auriol-kno.github.io` dla obu aplikacji). Nowe klucze: `homecraft.timers.v1` (timery), `homecraft.fryer.favs.v1` (ulubione dania), `homecraft.fryer.device.v1` (wersjonowany wybór jednego z 7 modeli), `homecraft.kitchen.v1` (jedna sesja „Zaplanuj gotowanie”), `homecraft.pantry.v1` (wersjonowane zapasy) i `homecraft.expenses.v1` (wersjonowany budżet oraz wydatki). Odczyt dwóch ostatnich kluczy waliduje wersję, typy, limity i daty; uszkodzony zapis daje pusty stan i nie jest nadpisywany podczas samego odczytu. Nie ma migracji ani zmian istniejących kluczy. Eksport / import kopii JSON w Historii obejmuje dane kawy; pozostałe moduły nie są jeszcze w kopii.
 
-Ulubione i timery z dawnej Ściągi Air Fryer (artefakt Claude) są w innym adresie, więc trzeba je oznaczyć gwiazdką od nowa.
+Ulubione i timery ze starszej, osobnej wersji modułu Air Fryer są w innym adresie, więc trzeba je oznaczyć gwiazdką od nowa.
 
 ## Struktura
 
 - `app/src/App.tsx`: powłoka, stały dolny pasek Kuchnia / Napoje / Fryer / TM6 / Użyteczne / Zakupy oraz routing przez hash. Ekrany kawy pozostają zamontowane, żeby timer kawy działał podczas pracy w innym dziale.
-- `app/src/modules/fryer-data.ts`, `FryerModule.tsx`: dane i ekran Air Fryera.
+- `app/src/modules/fryer-data.ts`, `fryer-extra-recipes.ts`, `fryer-device.ts`, `FryerModule.tsx`, `FryerDeviceSettings.tsx`: 57 receptur, 7 profili urządzeń, walidowany zapis i ekran Air Fryera.
 - `app/src/modules/TimersScreen.tsx`, `timers.ts`: okrągły minutnik, stoper i wspólny magazyn timerów.
 - `app/src/modules/shopping-data.ts`, `ShoppingModule.tsx`: lista zakupów.
 - `app/src/modules/home-data.ts`, `HomeModule.tsx`: jajka, czasy gotowania, miarki, temperatury. **Nowy temat w dziale Dom to nowy wpis w `home-data.ts` i zakładka w `HomeModule.tsx`.**
@@ -154,13 +154,13 @@ Oś w karcie liczy minuty od rozpoczęcia; w Planie pokazuje rzeczywiste godziny
 Pasy uwzględniają także współdzielone zasoby (np. osoba mieszająca na kuchence).
 To podgląd bez zapisu: nie zastępuje sesji, nie zmienia godziny podania i nie uruchamia timerów.
 
-Również każde z 37 dań Air Fryera ma oś rozgrzewania i pracy urządzenia oraz
+Również każde z 57 dań Air Fryera ma oś rozgrzewania i pracy urządzenia oraz
 momenty obrócenia/potrząśnięcia. Ta oś **nie obejmuje przygotowania z opisów**, dla
 którego nie mamy osobnych danych o czasie (np. namaczania frytek); karta mówi o tym
-wprost. Czasów receptur, temperatur i alarmów nie zmieniono.
+wprost. Dotychczasowych czasów receptur i alarmów nie zmieniono. Dla urządzeń z niższą temperaturą maksymalną karta oraz oś pokazują ograniczoną temperaturę i zalecają kontrolę gotowości po czasie bazowym.
 
 Wspólny komponent: `CookingTimeline.tsx`; czyste projekcje: `timeline-data.ts`.
-Testy: `tests/menu-timeline.test.mjs` i `tests/menu-timeline.cjs`, w `npm test` i
+Testy: `tests/homecraft.test.mjs`, `tests/modules.cjs`, `tests/menu-timeline.test.mjs` i `tests/menu-timeline.cjs`, w `npm test` i
 w dodatkowym przebiegu CI dla bazy `/`. Zrzuty: `test-results/menu-timeline/`.
 
 Przy odczycie timerów niekompletne starsze rekordy są normalizowane (np. brakujące

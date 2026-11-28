@@ -21,7 +21,7 @@ const shots='test-results/menu-timeline';fs.mkdirSync(shots,{recursive:true});le
  assert.deepEqual(await fryerMenu.getByRole('button').allInnerTexts(),['Dania','Timery','Zasady używania']);
  for(const button of await fryerMenu.getByRole('button').all())assert((await button.boundingBox()).height>=44,'large Air Fryer target');
  await p.screenshot({path:shots+'/fryer-menu-390.png'});
- assert.equal(await p.locator('.hc-dish').count(),37);
+ assert.equal(await p.locator('.hc-dish').count(),57);
  assert.equal(await p.evaluate(()=>document.activeElement.tagName),'H1');
  assert.equal(await nav.getByRole('button',{name:'Air Fryer'}).getAttribute('aria-current'),'page');
  await p.getByRole('button',{name:/Frytki domowe/}).click();
@@ -41,7 +41,7 @@ const shots='test-results/menu-timeline';fs.mkdirSync(shots,{recursive:true});le
  await alarm.getByRole('button',{name:'Wyłącz alarm',exact:true}).click();await p.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Zamknij');
  await sheet.getByRole('button',{name:'Zamknij',exact:true}).click();
  await nav.getByRole('button',{name:'Użyteczne',exact:true}).click();
- await p.goBack();assert.equal(await p.locator('.hc-dish').count(),37);await p.goForward();await nav.waitFor();
+ await p.goBack();assert.equal(await p.locator('.hc-dish').count(),57);await p.goForward();await nav.waitFor();
  await nav.getByRole('button',{name:/Thermomix TM6/}).click();const tmMenu=p.getByRole('navigation',{name:'Menu Thermomix'});assert.deepEqual(await tmMenu.getByRole('button').allInnerTexts(),['Przepisy','Timery','Zasady używania']);assert(await nav.isVisible());await tmMenu.getByRole('button',{name:'Zasady używania'}).click();assert.equal(new URL(p.url()).hash,'#dom/thermomix/rules');await p.reload();assert.equal(await tmMenu.getByRole('button',{name:'Zasady używania'}).getAttribute('aria-current'),'page');await p.goBack();assert.equal(await tmMenu.getByRole('button',{name:'Przepisy'}).getAttribute('aria-current'),'page');await p.screenshot({path:shots+'/thermomix-menu-390.png'});
  await nav.getByRole('button',{name:/Kuchnia/}).click();await p.getByRole('button',{name:/Książka kucharska/}).click();
  await p.evaluate(()=>{const now=Date.now();localStorage.setItem('homecraft.kitchen.v1',JSON.stringify({v:1,recipe:'book-021',serveAt:now+3600000,cooking:true,started:{s2:now},done:{s1:now},timers:{s2:'preview-keep'},mise:['i0']}));localStorage.setItem('homecraft.timers.v1',JSON.stringify([{id:'preview-keep',name:'Zachowaj timer',total:3600,endAt:now+3600000,paused:false,remain:3600,marks:[],fired:[],act:'Sprawdź',meta:'',done:false,ack:false}]));});
@@ -69,8 +69,8 @@ const shots='test-results/menu-timeline';fs.mkdirSync(shots,{recursive:true});le
  await go('dom/recipes/book-021');assert(await p.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Kitchen',exact:true}).isVisible());assert(await p.getByRole('region',{name:'Cooking timeline',exact:true}).isVisible());
  assert(await p.getByLabel('Cuisine',{exact:true}).count()===0); // Recipe card, no filter; context translation stays separate.
  await go('dom/recipes');assert(await p.getByLabel('Cuisine',{exact:true}).isVisible());
- await openModule(p,'Air Fryer');assert.equal(await p.locator('.hc-dish').count(),37);
- await p.reload();assert.equal(await p.locator('.hc-dish').count(),37,'legacy fryer route reload');
+ await openModule(p,'Air Fryer');assert.equal(await p.locator('.hc-dish').count(),57);
+ await p.reload();assert.equal(await p.locator('.hc-dish').count(),57,'legacy fryer route reload');
  await p.evaluate(()=>{localStorage.setItem('homecraft.timers.v1',JSON.stringify([{id:'legacy-missing-arrays',total:3600,endAt:Date.now()+3600000}]));localStorage.setItem('homecraft.cookbook.favourites.v1','{broken');});await go('dom/timers');await p.locator('.hc-timer').first().waitFor();await go('dom/recipes');assert.equal(await p.locator('.hc-book-card').count(),20);
  assert.deepEqual(errors,[]);console.log('PASS: persistent global navigation, 600-recipe timeline, Air Fryer preview/milestones, read-only session, 320/390/desktop × 6 themes × day/night, EN, reload. Base '+base);
 })().catch(async e=>{console.error(e);if(p&&!p.isClosed()){await p.screenshot({path:shots+'/failure.png'});fs.writeFileSync(shots+'/failure.html',await p.content());}process.exitCode=1;}).finally(async()=>{await browser?.close();server.kill();});

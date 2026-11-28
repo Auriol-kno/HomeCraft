@@ -614,3 +614,23 @@ html:root .hc-profile-list li>span{flex:1;min-width:0;display:grid}
 html:root .hc-profile-list small{color:var(--muted);font-size:12px}
 html:root .hc-profile-list .hc-ghost{padding:6px 12px;font-size:14px}
 }
+
+
+/* Air Fryer catalogue and quick language controls */
+.language-quick{display:grid;gap:8px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.language-quick>p{margin:0;font-size:13px;font-weight:750;color:var(--soft)}
+.language-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.language-buttons button{min-height:48px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font:650 15px var(--body)}
+.language-buttons button span{display:block;font-size:11px;letter-spacing:1.2px;color:var(--muted)}
+.language-buttons button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.language-buttons button[aria-pressed="true"] span{color:inherit}
+.fryer-device-settings,.hc-fryer-settings{display:grid;gap:8px}
+.fryer-device-settings .subtle,.hc-fryer-settings p{margin:0}
+.hc-fryer-picker{display:grid;gap:7px;margin-bottom:4px}
+.hc-fryer-picker label,.hc-fryer-settings label{font-size:13px;font-weight:750;color:var(--soft)}
+.hc-fryer-picker select,.hc-fryer-settings select{width:100%;min-height:48px;padding:9px 38px 9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font:650 16px var(--body)}
+.hc-fryer-picker p{margin:0;line-height:1.45}
+.hc-fryer-picker a{width:max-content;min-height:44px;display:inline-flex;align-items:center;color:var(--accent);font-weight:700}
+.hc-device-warning{margin:10px 0 0;padding:10px;border:1px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--ink);font-size:13px;line-height:1.45}
+.hc-facts small{display:block;margin-top:3px;color:var(--muted);font-size:11px;font-weight:600}
+@media(max-width:340px){.language-buttons{grid-template-columns:1fr}.hc-fryer-picker select,.hc-fryer-settings select{font-size:15px}}

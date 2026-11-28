@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DISHES, MODES, MODE_ORDER, FRYER_CATEGORIES, norm } from '../app/src/modules/fryer-data.ts';
+import { FRYER_DEVICES, FRYER_DEVICE_KEY, parseFryerDevice, readFryerDevice, saveFryerDevice, settingForDevice } from '../app/src/modules/fryer-device.ts';
 import { settingText, TM_CATEGORIES, TM_RECIPES } from '../app/src/modules/thermomix-data.ts';
 import { CATS, STAPLES, guessCat, parseEntry, listText } from '../app/src/modules/shopping-data.ts';
 import { convert, INGREDIENTS, eggSeconds, EGG_BOIL, FOODS, FOOD_CATEGORIES, METHODS, cToF, fToC, num, kitchenGrams } from '../app/src/modules/home-data.ts';
 import '../app/src/modules/cookbook-all.ts'; // registers the 600 lazily loaded cookbook recipes
 
-// --- Air Fryer: the 37 dishes of the original cheat sheet ---
-assert.equal(DISHES.length, 37);
+// --- Air Fryer: 37 original dishes + 20 new recipes and seven appliance profiles ---
+assert.equal(DISHES.length, 57);
 assert.equal(new Set(DISHES.map(d => d.id)).size, DISHES.length, 'dish ids are unique');
 for (const d of DISHES) {
   assert(MODES[d.m], `${d.id}: known mode`);
@@ -21,6 +22,20 @@ for (const d of DISHES) {
 }
 assert.equal(MODE_ORDER.length, 9);
 assert.equal(norm('Łosoś'), 'losos');
+assert.equal(FRYER_DEVICES.length, 7);
+assert.equal(new Set(FRYER_DEVICES.map(d => d.id)).size, 7);
+assert(FRYER_DEVICES.every(d => d.minTemp >= 30 && d.maxTemp <= 240 && d.minTemp < d.maxTemp));
+assert.equal(parseFryerDevice('{"v":1,"id":"ninja-af500"}')?.id, 'ninja-af500');
+assert.equal(parseFryerDevice('{"v":1,"id":"unknown"}'), null);
+assert.equal(parseFryerDevice('{broken'), null);
+const deviceStore = new Map();
+const storage = { getItem: k => deviceStore.get(k) ?? null, setItem: (k, v) => deviceStore.set(k, v) };
+assert.equal(readFryerDevice(storage).id, 'cosori-turboblaze-6');
+assert.equal(saveFryerDevice('philips-na332', storage), true);
+assert.equal(JSON.parse(deviceStore.get(FRYER_DEVICE_KEY)).v, 1);
+assert.equal(readFryerDevice(storage).id, 'philips-na332');
+assert.deepEqual(settingForDevice(230, readFryerDevice(storage)), { temp: 200, adjusted: true });
+assert.deepEqual(settingForDevice(190, readFryerDevice(storage)), { temp: 190, adjusted: false });
 
 // --- Measures: the case from the brief (szklanka cukru) ---
 const sugar = INGREDIENTS.find(i => i.id === 'cukier');

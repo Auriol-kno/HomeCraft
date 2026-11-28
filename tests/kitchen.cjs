@@ -31,7 +31,7 @@ let browser;
  // 1. Entry from Air Fryer; the global menu remains available.
  assert.equal(await p.locator('.primary-nav button').count(),6);
  await openModule(p,'Air Fryer');
- assert.equal(await p.locator('.hc-dish').count(),37,'Air Fryer dishes unchanged');
+ assert.equal(await p.locator('.hc-dish').count(),57,'Air Fryer catalogue includes 20 new recipes');
  await shot('01-air-fryer-entry');
  await p.getByRole('button',{name:/Zaplanuj gotowanie/}).click();
  await p.waitForSelector('.hc-k-serve');
