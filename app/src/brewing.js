@@ -142,7 +142,8 @@ function buildPresets(){
   setHTML($('presets'),m.presets.map((x,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===pi)+'"><span>'+x.n+'</span><small>'+(x.sl||('1:'+num(x.r)))+'</small></button>').join(''));
 }
 /* ---------- grinder ---------- */
-const selectedGear=()=>{try{return parseGear(localStorage.getItem(GEAR_KEY));}catch{return parseGear(null);}};
+let gearSnapshot=null;
+const selectedGear=()=>{if(gearSnapshot)return gearSnapshot;try{return gearSnapshot=parseGear(localStorage.getItem(GEAR_KEY));}catch{return gearSnapshot=parseGear(null);}};
 const selectedGrinder=()=>gearById(selectedGear().grinder);
 const selectedMachine=()=>gearById(selectedGear().machine);
 const gearSummary=()=> 'Młynek: '+(selectedGrinder()?.name||'Nie wybrano')+(S.method==='espresso'?' · Ekspres: '+(selectedMachine()?.name||'Nie wybrano'):'');
@@ -926,8 +927,8 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('guide').hidden
 
 (function(){let h='';for(let i=0;i<=8;i++){const a=Math.PI*(1-i/8),c=Math.cos(a),n=Math.sin(a);h+='<line x1="'+(70+40*c).toFixed(1)+'" y1="'+(72-40*n).toFixed(1)+'" x2="'+(70+(i%2?44:46)*c).toFixed(1)+'" y2="'+(72-(i%2?44:46)*n).toFixed(1)+'"/>';}setHTML($('bTicksG'),h);})();
 window.addEventListener('crema:preferences',()=>{buildAll();renderHist();renderCoffees();renderCoffeePick();servUi();if(!$('guide').hidden)renderGuide();});
-window.addEventListener('homecraft:gear',()=>{buildAll();if(!$('guide').hidden)renderGuide();});
-window.addEventListener('storage',e=>{if(e.key===GEAR_KEY||e.key===null){buildAll();if(!$('guide').hidden)renderGuide();}});
+window.addEventListener('homecraft:gear',()=>{gearSnapshot=null;buildAll();if(!$('guide').hidden)renderGuide();});
+window.addEventListener('storage',e=>{if(e.key===GEAR_KEY||e.key===null){gearSnapshot=null;buildAll();if(!$('guide').hidden)renderGuide();}});
 alertsUi();
 buildAll(); renderHist(); renderCoffees(); renderCoffeePick(); servUi(); requestAnimationFrame(frame);
 function finishBrew(){stopRun(); countShot(); renderRating(); clearTint(); $('ratePrompt').hidden=true; update(); navigate('rating');}

@@ -1,6 +1,25 @@
 // Polish source phrases used by the retained brewing engine and the React screens.
 // Long instructions take precedence over short labels; numbers stay dynamic.
 export const messages = `
+Nie wybrano młynka|No grinder selected
+Nie wybrano ekspresu|No espresso machine selected
+Nie wybrano|Not selected
+Temperatura docelowa, jeśli model umożliwia regulację.|Target temperature, if the machine supports adjustment.
+Przygotuj ekspres zgodnie z instrukcją i sprawdź dopływ wody.|Prepare the machine according to its manual and check the water supply.
+Gdy ekspres jest gotowy, przepłucz grupę zgodnie z instrukcją i wytrzyj sitko.|When ready, flush the group according to the manual and dry the basket.
+Rozbij grudki igłą (WDT) i wyrównaj kawę w sitku odpowiednim do ekspresu.|Break up clumps with a WDT tool and level the coffee in the correct basket.
+Wepnij kolbę i od razu przejdź dalej. Rozpocznij ekstrakcję i w tej samej chwili naciśnij Start.|Lock in the portafilter and proceed. Start extraction and press Start at the same time.
+Ustaw grubość odpowiednią do metody i instrukcji swojego młynka.|Adjust grind size for the method and your grinder manual.
+Zmiel kawę i sprawdź masę dawki.|Grind the coffee and check the dose weight.
+Wybierz młynek w Ustawieniach lub Mój sprzęt.|Select a grinder in Settings or My equipment.
+Odważ|Weigh
+ziaren|of beans
+średnio drobno|medium fine
+bardzo drobno|very fine
+średnio|medium
+drobno|fine
+grubo|coarse
+
 Najlepiej dla tej kawy|Best for this coffee
 Pierwszy napar tej kawy tą metodą. Po ocenie zapamiętam ustawienia.|First brew of this coffee with this method. I'll remember the settings after you rate it.
 mało danych|little data
