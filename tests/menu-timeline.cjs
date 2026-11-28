@@ -21,7 +21,7 @@ const shots='test-results/menu-timeline';fs.mkdirSync(shots,{recursive:true});le
  assert.deepEqual(await fryerMenu.getByRole('button').allInnerTexts(),['Dania','Timery','Zasady używania']);
  for(const button of await fryerMenu.getByRole('button').all())assert((await button.boundingBox()).height>=44,'large Air Fryer target');
  await p.screenshot({path:shots+'/fryer-menu-390.png'});
- assert.equal(await p.locator('.hc-dish').count(),37);
+ assert.equal(await p.locator('.hc-dish').count(),57);
  assert.equal(await p.evaluate(()=>document.activeElement.tagName),'H1');
  assert.equal(await nav.getByRole('button',{name:'Air Fryer'}).getAttribute('aria-current'),'page');
  await p.getByRole('button',{name:/Frytki domowe/}).click();
