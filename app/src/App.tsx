@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { initBrewing } from './brewing';
 import home from './screens/home.html?raw';
 import timer from './screens/timer.html?raw';
@@ -43,8 +43,6 @@ const paths: Record<string,string> = {fermentation:'M9 3h6M10 3v5l-5 10a2 2 0 0 
 function Icon({name}: {name:string}) {return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>}
 // These fixed fragments belong to the retained brewing engine. Memoization keeps
 // React navigation renders from replacing its controls, live SVG or event handlers.
-/** Legacy Crema Lab panel kept mounted (its engine binds to the DOM); folded behind a summary when "Mój sprzęt" picks other gear. */
-function Legacy({folded,label,children}:{folded:boolean;label:string;children:ReactNode}){return <details className={'hc-legacy'+(folded?' is-folded':'')} open={!folded}><summary hidden={!folded}>{t(label)}</summary>{children}</details>;}
 const BrewingPanel = memo(function BrewingPanel({html}: {html:string}) {return <div className="engine-panel" dangerouslySetInnerHTML={{__html:html}}/>});
 const clock=(s:number)=>s<60?`${Math.floor(s)} s`:`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const savedCount=():number=>{try{return (JSON.parse(localStorage.getItem('cremalab.iphone.v3')||'{}').hist||[]).length;}catch{return 0;}};
@@ -135,9 +133,9 @@ export function App() {
    </section>
    <section hidden={screen!=='equipment'} aria-label={t('Sprzęt i parametry')} className="screen">
     <div className="segment" role="group" aria-label={t('Wybór sprzętu')}>{([{id:'grinder',label:gearSel.grinder?.short??'Młynek'},{id:'anna',label:gearSel.machine?.short??'Ekspres'},{id:'service',label:'Serwis'},{id:'gear',label:'Mój sprzęt'}] as const).map(e=><button key={e.id} aria-pressed={equipment===e.id} onClick={()=>setEquipment(e.id)}>{t(e.label)}</button>)}</div>
-    <div hidden={equipment!=='grinder'}>{equipment==='grinder'&&<WorkshopGear kind="grinder" part="about"/>}<Legacy folded={!!gearSel.grinder&&gearSel.grinder.id!=='lelit-william'} label="Parametry parzenia Crema Lab (K-Pro / Lelit William)"><BrewingPanel html={grinder}/></Legacy></div>
-    <div hidden={equipment!=='anna'}>{equipment==='anna'&&<WorkshopGear kind="machine" part="about"/>}<Legacy folded={!!gearSel.machine&&gearSel.machine.id!=='lelit-anna'} label="Asystent Lelit Anna (PID, manometr, mleko)"><BrewingPanel html={anna}/>{status.method!=='Espresso'&&<p className="notice">{t('Lelit Anna jest dostępna dla espresso. Wybierz espresso na ekranie Kawa.')}</p>}</Legacy></div>
-    <div hidden={equipment!=='service'}>{equipment==='service'&&<><WorkshopGear kind="machine" part="service"/><WorkshopGear kind="grinder" part="service"/></>}<Legacy folded={!!(gearSel.grinder||gearSel.machine)} label="Przypomnienia Crema Lab (licznik espresso)"><BrewingPanel html={service}/></Legacy></div>
+    <div hidden={equipment!=='grinder'}>{equipment==='grinder'&&<WorkshopGear kind="grinder" part="about"/>}<BrewingPanel html={grinder}/></div>
+    <div hidden={equipment!=='anna'}>{equipment==='anna'&&<WorkshopGear kind="machine" part="about"/>}<div hidden={gearSel.machine?.id!=='lelit-anna'}><BrewingPanel html={anna}/>{status.method!=='Espresso'&&<p className="notice">{t('Lelit Anna jest dostępna dla espresso. Wybierz espresso na ekranie Kawa.')}</p>}</div></div>
+    <div hidden={equipment!=='service'}>{equipment==='service'&&<><WorkshopGear kind="machine" part="service"/><WorkshopGear kind="grinder" part="service"/></>}<div hidden={gearSel.machine?.id!=='lelit-anna'||gearSel.grinder?.id!=='lelit-william'}><BrewingPanel html={service}/></div></div>
     {equipment==='gear'&&<CoffeeGearScreen/>}
     <button className="wide-link" onClick={()=>navigate('timer')}>{t('Wróć do parzenia')} <span>→</span></button>
    </section>

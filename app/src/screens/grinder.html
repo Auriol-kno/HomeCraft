@@ -2,11 +2,8 @@
     <div class="eyebrow">PARAMETRY</div>
     <div>
       <div class="label">MŁYNEK</div>
-      <div class="gsel" role="radiogroup" aria-label="Młynek" id="gsel">
-        <button type="button" role="radio" data-g="kpro"><b>1Zpresso K-Pro</b><small>ręczny · 10 klik.</small></button>
-        <button type="button" role="radio" data-g="lelit"><b>Lelit William</b><small>elektryczny · na czas</small></button>
-      </div>
-      <div class="fixed-note" id="lelitOnly" style="margin-top:8px" hidden>Lelit William jest młynkiem tylko do espresso. Dla tej metody mielisz na K-Pro, ustawienia Lelita czekają na espresso.</div>
+      <p id="gsel" class="fixed-note" aria-live="polite"></p>
+      <div class="fixed-note" id="lelitOnly" style="margin-top:8px" hidden>Wybrany młynek jest przeznaczony do espresso. Sprawdź, czy obsługuje wybraną metodę.</div>
     </div>
     <div id="sliders" style="display:flex; flex-direction:column"></div>
     <div class="fixed-note" id="mokaNote" hidden><b>Nie wiesz, jaki masz rozmiar?</b> Zmierz kawiarkę Venus razem z pokrywką: ok. <b>17 cm</b> to Venus 4 (170 ml), ok. <b>20 cm</b> to Venus 6 (235 ml), ok. <b>23 cm</b> to Venus 10 (460 ml). Możesz też nalać wodę do zaworu i zmierzyć ją miarką.</div>
@@ -62,7 +59,7 @@
       </div>
     </div>
     <div class="switch" id="preRow">
-      <div><b>Preinfuzja</b><span>Anna nie ma preinfuzji, zostaw wyłączone. Włącz tylko, jeśli robisz ją ręcznie.</span></div>
+      <div><b>Preinfuzja</b><span>Włącz tylko, jeśli wybrany ekspres obsługuje preinfuzję lub wykonujesz ją ręcznie.</span></div>
       <button type="button" class="sw" role="switch" aria-checked="true" aria-label="Preinfuzja" id="preSw"></button>
     </div>
   </section>

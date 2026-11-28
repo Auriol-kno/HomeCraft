@@ -147,7 +147,7 @@ const selectedGear=()=>{if(gearSnapshot)return gearSnapshot;try{return gearSnaps
 const selectedGrinder=()=>gearById(selectedGear().grinder);
 const selectedMachine=()=>gearById(selectedGear().machine);
 const gearSummary=()=> 'Młynek: '+(selectedGrinder()?.name||'Nie wybrano')+(S.method==='espresso'?' · Ekspres: '+(selectedMachine()?.name||'Nie wybrano'):'');
-const G=()=>(S.grinder==='lelit'&&S.method==='espresso')?'lelit':'kpro';
+const G=()=>selectedGrinder()?.id==='lelit-william'&&S.method==='espresso'?'lelit':'generic';
 const lFiner=(d,st)=>clamp(S.lelit.fineLower?d-st:d+st,1,10);
 const lCoarser=(d,st)=>clamp(S.lelit.fineLower?d+st:d-st,1,10);
 const r1=v=>Math.round(v*10)/10;
@@ -177,9 +177,9 @@ function lelitUpdate(){
 }
 function grinderUi(){
   const g=G();
-  document.querySelectorAll('#gsel button').forEach(b=>b.setAttribute('aria-checked',b.dataset.g===S.grinder?'true':'false'));
-  $('lelitBox').hidden=g!=='lelit'; $('kproBox').hidden=g!=='kpro';
-  $('lelitOnly').hidden=!(S.grinder==='lelit'&&S.method!=='espresso');
+  setText($('gsel'),selectedGrinder()?.name||'Nie wybrano młynka');
+  $('lelitBox').hidden=g!=='lelit'; $('kproBox').hidden=true;
+  $('lelitOnly').hidden=!(selectedGrinder()?.id==='lelit-william'&&S.method!=='espresso');
   if(g==='lelit') lelitUpdate();
 }
 function sliderDefs(){
@@ -187,7 +187,7 @@ function sliderDefs(){
     {k:'dose',label:'Dawka kawy',r:m.dose,lo:m.dose[0]+' g',hi:m.dose[1]+' g'},
     {k:'ratio',label:'Proporcja kawa : woda',r:m.ratio,lo:'1:'+num(m.ratio[0]),hi:'1:'+num(m.ratio[1])}];
   if(m.temp&&S.method!=='espresso') defs.push({k:'temp',label:'Temperatura wody',r:m.temp,lo:m.temp[0]+' °C',hi:m.temp[1]+' °C'});
-  if(G()==='kpro') defs.push({k:'grind',label:'Mielenie (K-Pro)',r:[0,10,.1],lo:'0 · drobniej',hi:'grubiej · 10'});
+  if(S.method==='espresso'&&selectedMachine()?.id!=='lelit-anna') defs.push({k:'temp',label:'Temperatura wody',r:m.temp,lo:m.temp[0]+' °C',hi:m.temp[1]+' °C'});
   return defs;
 }
 function buildSliders(){
@@ -196,7 +196,7 @@ function buildSliders(){
     '<div class="sl"><div class="sl-head"><span id="lab-'+d.k+'">'+d.label+'</span><output id="out-'+d.k+'"></output></div>'
     +'<input type="range" id="sl-'+d.k+'" data-k="'+d.k+'" min="'+d.r[0]+'" max="'+d.r[1]+'" step="'+d.r[2]+'" value="'+p[d.k]+'" aria-labelledby="lab-'+d.k+'">'
     +'<div class="sl-foot"><span>'+d.lo+'</span><span id="hint-'+d.k+'"></span><span>'+d.hi+'</span></div></div>').join('')
-    +(S.method==='espresso'?'<p class="g-note pid-note">Temperaturę espresso (PID) ustawiasz w zakładce Lelit Anna.</p>':''));
+    +(S.method==='espresso'&&selectedMachine()?.id==='lelit-anna'?'<p class="g-note pid-note">Temperaturę espresso (PID) ustawiasz w zakładce Lelit Anna.</p>':''));
 }
 const SCENES={espresso:'sEspresso',aeropress:'sAero',v60:'sV60',french:'sFrench',turkish:'sTurkish',moka:'sMoka'};
 function buildAll(){
@@ -459,7 +459,7 @@ $('applyBtn').addEventListener('click',()=>{
 $('saveBtn').addEventListener('click',()=>{
   const a=currentAdvice(); if(!a||!R.stars) return;
   const p=S.params[S.method];
-  S.hist.unshift({ts:Date.now(),method:S.method,preset:S.pidx[S.method],dose:p.dose,ratio:p.ratio,temp:p.temp,grind:p.grind,grinder:G(),ldial:S.lelit.dial,ltime:S.lelit.time,
+  S.hist.unshift({ts:Date.now(),method:S.method,preset:S.pidx[S.method],dose:p.dose,ratio:p.ratio,temp:p.temp,grind:p.grind,grinder:G(),gearId:selectedGrinder()?.id||null,machineId:selectedMachine()?.id||null,ldial:S.lelit.dial,ltime:S.lelit.time,
     time:el>0?Math.round(el*10)/10:null,stars:R.stars,taste:R.taste,body:R.body||'ok',z:a.z,adv:a.rows.map(r=>r[0]+': '+r[1]),delta:a.delta,
     coffee:CS.current,cn:(findById(CS,CS.current)||{}).name||null});
   if(CS.current){touch(CS,CS.current);saveCoffees();}
@@ -473,7 +473,7 @@ let CS=loadStore();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function saveCoffees(){ if(!saveStore(CS)) toast('Brak miejsca w pamięci telefonu'); window.dispatchEvent(new CustomEvent('crema:data')); }
 function photoTag(id,cls){const ph=id&&loadPhotos()[id]; return ph?'<img class="'+cls+'" src="'+ph+'" alt="">':'';}
-function parOf(h){const m=M[h.method]; return num(h.dose)+' g · 1:'+num(h.ratio)+(m.temp&&h.temp?' · '+h.temp+' °C':'')+(h.grinder==='lelit'?' · Lelit '+f1(h.ldial)+' / '+f1(h.ltime)+' s':' · K-Pro '+gtxt(h.grind))+(h.time?' · '+(h.method==='espresso'?num(h.time)+' s':mss(h.time)):'');}
+function parOf(h){const m=M[h.method]; return num(h.dose)+' g · 1:'+num(h.ratio)+(m.temp&&h.temp?' · '+h.temp+' °C':'')+(h.gearId&&gearById(h.gearId)?' · '+esc(gearById(h.gearId).name):h.grinder==='lelit'?' · Lelit '+f1(h.ldial)+' / '+f1(h.ltime)+' s':h.grinder==='kpro'?' · K-Pro '+gtxt(h.grind):'')+(h.time?' · '+(h.method==='espresso'?num(h.time)+' s':mss(h.time)):'');}
 const stars1=v=>num(Math.round(v*10)/10);
 const brews=n=>n+' '+(n===1?'napar':(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'napary':'naparów');
 function coffeeLine(h){const c=findById(CS,h.coffee), name=c?c.name:h.cn; if(!name) return ''; return '<div class="h-coffee">'+photoTag(c&&c.id,'h-thumb')+'<span>'+esc(name)+'</span></div>';}
@@ -573,8 +573,9 @@ function loadEntry(i,next){
   if(h.coffee&&findById(CS,h.coffee)){CS.current=h.coffee;saveCoffees();}
   S.method=h.method; S.pidx[h.method]=h.preset||0;
   const P=S.params[h.method]; P.dose=h.dose; P.ratio=h.ratio; if(h.temp!=null) P.temp=h.temp; P.grind=h.grind;
-  if(h.grinder==='lelit'){S.grinder='lelit'; if(h.ldial!=null) S.lelit.dial=h.ldial; if(h.ltime!=null) S.lelit.time=h.ltime;} else if(h.method==='espresso') S.grinder='kpro';
-  if(next) applyDelta(h.method,h.delta||{});
+  const sameGrinder=h.gearId===selectedGrinder()?.id||(h.grinder==='lelit'&&G()==='lelit'&&!h.gearId);
+  if(sameGrinder&&G()==='lelit'){if(h.ldial!=null) S.lelit.dial=h.ldial; if(h.ltime!=null) S.lelit.time=h.ltime;}
+  if(next){const delta={...(h.delta||{})};if(!sameGrinder||G()==='generic'){delete delta.grind;delete delta.lelitDial;delete delta.lelitTime;}applyDelta(h.method,delta);}
   persist(); buildAll(); navigate('home');
   toast(next?'Wczytano z poprawkami':'Wczytano ustawienia');
 }
@@ -607,8 +608,6 @@ function klik(dl){const P=S.params[S.method]; P.grind=clamp(gr(P.grind+dl),0,10)
 $('kMinus').addEventListener('click',()=>klik(-.1));
 $('kPlus').addEventListener('click',()=>klik(.1));
 $('preSw').addEventListener('click',()=>{S.pre=!S.pre; persist(); update();});
-$('gsel').addEventListener('click',e=>{const b=e.target.closest('button[data-g]'); if(!b) return; S.grinder=b.dataset.g; persist(); buildSliders(); grinderUi(); update(); if(R.taste) renderRating();
-  if(S.grinder==='lelit'&&S.method!=='espresso') toast('Lelit działa w trybie espresso');});
 function lset(k,v){S.lelit[k]=v; persist(); lelitUpdate(); if(R.taste) renderRating();}
 $('lDial').addEventListener('input',e=>lset('dial',parseFloat(e.target.value)));
 $('lTime').addEventListener('input',e=>lset('time',r1(parseFloat(e.target.value))));
@@ -927,7 +926,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('guide').hidden
 
 (function(){let h='';for(let i=0;i<=8;i++){const a=Math.PI*(1-i/8),c=Math.cos(a),n=Math.sin(a);h+='<line x1="'+(70+40*c).toFixed(1)+'" y1="'+(72-40*n).toFixed(1)+'" x2="'+(70+(i%2?44:46)*c).toFixed(1)+'" y2="'+(72-(i%2?44:46)*n).toFixed(1)+'"/>';}setHTML($('bTicksG'),h);})();
 window.addEventListener('crema:preferences',()=>{buildAll();renderHist();renderCoffees();renderCoffeePick();servUi();if(!$('guide').hidden)renderGuide();});
-window.addEventListener('homecraft:gear',()=>{gearSnapshot=null;buildAll();if(!$('guide').hidden)renderGuide();});
+window.addEventListener('homecraft:gear',e=>{gearSnapshot=e.detail||null;buildAll();if(R.taste)renderRating();if(!$('guide').hidden)renderGuide();});
 window.addEventListener('storage',e=>{if(e.key===GEAR_KEY||e.key===null){gearSnapshot=null;buildAll();if(!$('guide').hidden)renderGuide();}});
 alertsUi();
 buildAll(); renderHist(); renderCoffees(); renderCoffeePick(); servUi(); requestAnimationFrame(frame);
