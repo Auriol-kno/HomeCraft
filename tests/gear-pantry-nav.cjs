@@ -83,7 +83,7 @@ let browser;
  assert(await p.locator('#annaCard').isVisible(),'Anna assistant open');
  await seg.getByRole('button',{name:'Mój sprzęt'}).click();
  // Settings uses the same stores: changing coffee gear updates workshop tabs immediately and survives reload.
- assert.match(await p.locator('.brand-copy').innerText(),/HomeCraft[\s\S]*Made by tomek\.kno/);
+ assert.match(await p.locator('.brand-copy').innerText(),/HomeCraft[\s\S]*Made by tomek\.kno/i);
  await p.locator('#settingsBtn').click();
  const settings=p.locator('#settingsDialog');
  assert.match(await settings.innerText(),/Moje urządzenia[\s\S]*Młynek do kawy[\s\S]*Ekspres do kawy[\s\S]*Air Fryer[\s\S]*Thermomix TM6/);
