@@ -74,6 +74,38 @@ function Picker({ title, list, value, onPick, groups }: { title: string; list: C
   </fieldset>;
 }
 
+const GRINDER_GROUPS = [
+  { label: 'Elektryczne', list: GRINDERS.filter(g => g.drive !== 'manual' && !g.brand) },
+  { label: 'Ręczne', list: GRINDERS.filter(g => g.drive === 'manual') },
+  { label: 'LELIT — aktualna oferta', list: GRINDERS.filter(g => g.brand === 'lelit') },
+];
+const MACHINE_GROUPS = [
+  { label: 'Popularne', list: MACHINES.filter(g => !g.brand) },
+  { label: 'LELIT — aktualna oferta', list: MACHINES.filter(g => g.brand === 'lelit' && !g.range) },
+  { label: 'LELIT — starsze modele', list: MACHINES.filter(g => g.brand === 'lelit' && g.range === 'legacy') },
+  { label: 'LELIT — profesjonalne', list: MACHINES.filter(g => g.brand === 'lelit' && g.range === 'professional') },
+];
+
+function GearSelect({ id, label, value, groups, onPick }: { id: string; label: string; value: string | null; groups: { label: string; list: CoffeeGear[] }[]; onPick: (id: string | null) => void }) {
+  return <label htmlFor={id}>{t(label)}
+    <select id={id} value={value ?? ''} onChange={e => onPick(e.target.value || null)}>
+      <option value="">{t('Nie wybrano')}</option>
+      {groups.map(group => <optgroup key={group.label} label={t(group.label)}>
+        {group.list.map(gear => <option key={gear.id} value={gear.id}>{gear.name}</option>)}
+      </optgroup>)}
+    </select>
+  </label>;
+}
+
+/** Compact selectors used in Settings. They write to the same validated store as "Mój sprzęt". */
+export function CoffeeGearSettings() {
+  const state = useGear();
+  return <div className="hc-coffee-gear-settings">
+    <GearSelect id="settingsCoffeeGrinder" label="Młynek do kawy" value={state.grinder} groups={GRINDER_GROUPS} onPick={id => save(x => ({ ...x, grinder: id }))} />
+    <GearSelect id="settingsCoffeeMachine" label="Ekspres do kawy" value={state.machine} groups={MACHINE_GROUPS} onPick={id => save(x => ({ ...x, machine: id }))} />
+  </div>;
+}
+
 /** Selected gear as shown on the "Twój warsztat" tabs (grinder / machine). */
 export function useSelectedGear() {
   const state = useGear();
@@ -93,9 +125,9 @@ export function CoffeeGearScreen() {
   return <div className="hc-gear">
     <p className="subtle">{t('Wybierz swój młynek i ekspres kolbowy: zobaczysz parametry, punkt startowy espresso i harmonogram serwisu. Wybrany sprzęt pojawi się w zakładkach Młynek, Ekspres i Serwis.')}</p>
     <p className="hc-k-note">{t('Wybór i daty serwisu zapisują się na tym urządzeniu. Nie trafiają do kopii danych kawy.')}</p>
-    <Picker title="Młynek" list={GRINDERS} groups={[{ label: 'Elektryczne', list: GRINDERS.filter(g => g.drive !== 'manual' && !g.brand) }, { label: 'Ręczne', list: GRINDERS.filter(g => g.drive === 'manual') }, { label: 'LELIT — aktualna oferta', list: GRINDERS.filter(g => g.brand === 'lelit') }]} value={state.grinder} onPick={id => save(x => ({ ...x, grinder: id }))} />
+    <Picker title="Młynek" list={GRINDERS} groups={GRINDER_GROUPS} value={state.grinder} onPick={id => save(x => ({ ...x, grinder: id }))} />
     {grinder && <GearDetail gear={grinder} state={state} now={now} />}
-    <Picker title="Ekspres kolbowy" list={MACHINES} groups={[{ label: 'Popularne', list: MACHINES.filter(g => !g.brand) }, { label: 'LELIT — aktualna oferta', list: MACHINES.filter(g => g.brand === 'lelit' && !g.range) }, { label: 'LELIT — starsze modele', list: MACHINES.filter(g => g.brand === 'lelit' && g.range === 'legacy') }, { label: 'LELIT — profesjonalne', list: MACHINES.filter(g => g.brand === 'lelit' && g.range === 'professional') }]} value={state.machine} onPick={id => save(x => ({ ...x, machine: id }))} />
+    <Picker title="Ekspres kolbowy" list={MACHINES} groups={MACHINE_GROUPS} value={state.machine} onPick={id => save(x => ({ ...x, machine: id }))} />
     {machine && <GearDetail gear={machine} state={state} now={now} />}
   </div>;
 }

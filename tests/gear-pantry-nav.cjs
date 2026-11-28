@@ -82,6 +82,21 @@ let browser;
  assert.match(await p.locator('.hc-gear-detail').first().innerText(),/Lelit Anna PL41TEM[\s\S]*0,25 l/);
  assert(await p.locator('#annaCard').isVisible(),'Anna assistant open');
  await seg.getByRole('button',{name:'Mój sprzęt'}).click();
+ // Settings uses the same stores: changing coffee gear updates workshop tabs immediately and survives reload.
+ assert.match(await p.locator('.brand-copy').innerText(),/HomeCraft[\s\S]*Made by tomek\.kno/i);
+ await p.locator('#settingsBtn').click();
+ const settings=p.locator('#settingsDialog');
+ assert.match(await settings.innerText(),/Moje urządzenia[\s\S]*Młynek do kawy[\s\S]*Ekspres do kawy[\s\S]*Air Fryer[\s\S]*Thermomix TM6/);
+ assert.match(await settings.locator('.app-signature').innerText(),/Made by tomek\.kno/);
+ await settings.getByLabel('Młynek do kawy').selectOption('lelit-william');
+ await settings.getByLabel('Ekspres do kawy').selectOption('lelit-victoria3');
+ await settings.getByRole('button',{name:'Zamknij ustawienia'}).click();
+ assert(await seg.getByRole('button',{name:'Lelit William'}).isVisible(),'grinder tab updated from Settings');
+ assert(await seg.getByRole('button',{name:'Lelit Victoria3'}).isVisible(),'machine tab updated from Settings');
+ await p.reload();
+ assert.equal(await seg.getByRole('button',{name:'Lelit William'}).count(),1,'Settings grinder kept after reload');
+ assert.equal(await seg.getByRole('button',{name:'Lelit Victoria3'}).count(),1,'Settings machine kept after reload');
+ await seg.getByRole('button',{name:'Mój sprzęt'}).click();
  // Corrupted saved data does not break the screen.
  await p.evaluate(()=>localStorage.setItem('homecraft.coffeegear.v1','{"v":1,"grinder":"x","machine":5,"done":{"a":"b"}}'));await p.reload();
  await p.getByRole('button',{name:'Mój sprzęt'}).click();assert.equal(await p.locator('.hc-gear-detail').count(),0);
@@ -142,5 +157,5 @@ let browser;
  await small.close();
  fs.rmSync(photo,{force:true});
  assert.deepEqual(errors,[]);
- console.log(`PASS: section menu above the main menu, lazy 600-recipe cookbook, Mój sprzęt (10 popular grinders + complete Lelit range, 20 machines, workshop tabs, service schedule, reload, corrupted data), pantry photos (256 px round icon, reload, reuse by name, remove), user profiles, 320/390 px. Base ${base}`);
+ console.log(`PASS: section menu above the main menu, lazy 600-recipe cookbook, shared Settings device selectors and Made by signature, Mój sprzęt (10 popular grinders + complete Lelit range, 20 machines, workshop tabs, service schedule, reload, corrupted data), pantry photos (256 px round icon, reload, reuse by name, remove), user profiles, 320/390 px. Base ${base}`);
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server.kill();});
