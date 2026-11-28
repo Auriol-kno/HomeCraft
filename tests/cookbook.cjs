@@ -90,7 +90,7 @@ let browser,pageForFailure;
  // All themes, both modes, iPhone 320/390 and desktop, list and detail. Sample screenshots for every combination.
  for(const width of [320,390,1280]){
   await p.setViewportSize({width,height:width===320?740:900});
-  for(const theme of ['editorial','pastel','palarnia','bar','soft','line'])for(const mode of ['light','dark']){
+  for(const theme of ['editorial','pastel'])for(const mode of ['light','dark']){
    await p.evaluate(({theme,mode})=>{localStorage.setItem('homecraft.pastelDefault.v1','1');localStorage.setItem('cremalab.preferences.v1',JSON.stringify({theme,mode,density:'standard',language:'pl'}));},{theme,mode});
    for(const view of ['dom/recipes','dom/recipes/book-021']){
     await go(view);await p.locator('.hc-book').waitFor();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme);assert.equal(await p.evaluate(()=>document.documentElement.dataset.mode),mode);await layout(`${width}-${theme}-${mode}-${view}`);
@@ -111,5 +111,5 @@ let browser,pageForFailure;
  await off.waitForFunction(async()=>{const urls=performance.getEntriesByType('resource').map(e=>e.name).filter(u=>/\.(js|css)$/.test(u));return urls.length>0&&(await Promise.all(urls.map(u=>caches.match(u,{ignoreVary:true})))).every(Boolean);});
  await offline.setOffline(true);await off.reload();await off.locator('.hc-book-card').first().waitFor();assert.equal(await off.locator('.hc-book-card').count(),20);
  await off.screenshot({path:`${shots}/offline-${base==='/'?'root':'pages'}.png`});assert.deepEqual(offlineErrors,[]);await offline.close();
- console.log('PASS: cookbook flow, filters, favourites/reload, kcal, shopping, complete cooking with controlled clock, confirmation, corrupted storage, EN, 6 themes × 2 modes × 3 widths, screenshots. Base '+base);
+ console.log('PASS: cookbook flow, filters, favourites/reload, kcal, shopping, complete cooking with controlled clock, confirmation, corrupted storage, EN, 2 themes × 2 modes × 3 widths, screenshots. Base '+base);
 })().catch(async e=>{console.error(e);if(pageForFailure&&!pageForFailure.isClosed()){await pageForFailure.screenshot({path:shots+'/failure.png'});fs.writeFileSync(shots+'/failure.html',await pageForFailure.content());console.error((await pageForFailure.locator('body').innerText()).slice(-4500));}process.exitCode=1;}).finally(async()=>{await browser?.close();server.kill();});

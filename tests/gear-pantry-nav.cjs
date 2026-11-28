@@ -163,12 +163,12 @@ let browser;
  // 4c. Settings → user profile: save all settings, change them, load the profile back (history kept).
  {const c4=await browser.newContext({viewport:{width:390,height:844}});const u=await c4.newPage();u.on('pageerror',e=>errors.push(e.message));u.on('dialog',d=>d.accept());
   await u.goto(url+'#equipment');await u.evaluate(()=>{const s=JSON.parse(localStorage.getItem('cremalab.iphone.v3')||'{}');s.hist=[{ts:1}];localStorage.setItem('cremalab.iphone.v3',JSON.stringify(s));});
-  await u.locator('#settingsBtn').click();await u.locator('#appTheme').selectOption('line');
+  await u.locator('#settingsBtn').click();await u.locator('#appTheme').selectOption('pastel');
   await u.getByLabel('Nazwa nowego profilu').fill('Weekend');await u.locator('.profile-settings').getByRole('button',{name:'Zapisz',exact:true}).click();
   assert.match(await u.locator('.profile-settings').innerText(),/Aktywny profil: Weekend/);
   await u.locator('#appTheme').selectOption('editorial');assert.equal(await u.evaluate(()=>document.documentElement.dataset.theme),'editorial');
   await Promise.all([u.waitForEvent('load'),u.getByRole('button',{name:'Wczytaj profil Weekend'}).click()]);
-  await u.waitForSelector('.primary-nav');assert.equal(await u.evaluate(()=>document.documentElement.dataset.theme),'line','profile settings applied');
+  await u.waitForSelector('.primary-nav');assert.equal(await u.evaluate(()=>document.documentElement.dataset.theme),'pastel','profile settings applied');
   assert.equal(await u.evaluate(()=>JSON.parse(localStorage.getItem('cremalab.iphone.v3')).hist.length),1,'history kept');
   await c4.close();}
  // 5. 320 px: tabs, gear and pantry without horizontal scrolling.
