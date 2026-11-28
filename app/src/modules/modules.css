@@ -624,8 +624,14 @@ html:root .hc-profile-list .hc-ghost{padding:6px 12px;font-size:14px}
 .language-buttons button span{display:block;font-size:11px;letter-spacing:1.2px;color:var(--muted)}
 .language-buttons button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .language-buttons button[aria-pressed="true"] span{color:inherit}
-.fryer-device-settings,.hc-fryer-settings{display:grid;gap:8px}
-.fryer-device-settings .subtle,.hc-fryer-settings p{margin:0}
+.device-settings,.hc-fryer-settings{display:grid;gap:10px}
+.device-settings .subtle,.hc-fryer-settings p{margin:0}
+.hc-coffee-gear-settings{display:grid;gap:10px}
+.hc-coffee-gear-settings label{display:grid;gap:5px;font-size:13px;font-weight:750;color:var(--soft)}
+.hc-coffee-gear-settings select,.hc-fixed-device{width:100%;min-height:48px;padding:9px 38px 9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font:650 16px var(--body)}
+.hc-fixed-device{display:grid;padding-right:12px;gap:2px}
+.hc-fixed-device span,.hc-fixed-device small{font-size:12px;color:var(--muted);font-weight:600}
+.hc-fixed-device b{font-size:15px;color:var(--ink)}
 .hc-fryer-picker{display:grid;gap:7px;margin-bottom:4px}
 .hc-fryer-picker label,.hc-fryer-settings label{font-size:13px;font-weight:750;color:var(--soft)}
 .hc-fryer-picker select,.hc-fryer-settings select{width:100%;min-height:48px;padding:9px 38px 9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font:650 16px var(--body)}
@@ -634,3 +640,8 @@ html:root .hc-profile-list .hc-ghost{padding:6px 12px;font-size:14px}
 .hc-device-warning{margin:10px 0 0;padding:10px;border:1px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--ink);font-size:13px;line-height:1.45}
 .hc-facts small{display:block;margin-top:3px;color:var(--muted);font-size:11px;font-weight:600}
 @media(max-width:340px){.language-buttons{grid-template-columns:1fr}.hc-fryer-picker select,.hc-fryer-settings select{font-size:15px}}
+
+.brand-copy{display:grid;text-align:left;line-height:1}
+.brand-copy small{margin-top:4px;color:var(--muted);font:650 9px/1 var(--body);letter-spacing:.08em;text-transform:uppercase}
+.app-signature{margin:4px 0 0;padding-top:14px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:12px;letter-spacing:.04em}
+.app-signature b{color:var(--ink)}

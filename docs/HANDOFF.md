@@ -21,6 +21,7 @@ HomeCraft to polskojęzyczna, instalowalna PWA dla iPhone'a, napisana w React 19
 - Książka: polskie i światowe kuchnie, popularne diety, Air Fryer/TM6, kcal na porcję, oceny, historia, ulubione i rozkład czasu. Cały kafel otwiera przepis; ulubione są grupowane na początku wyników.
 - Napoje: Kawa, Parzenie, Sprzęt, Historia, Herbata i Fermentacja. W Sprzęcie jest „Mój sprzęt”: 10 popularnych młynków, 5 popularnych ekspresów oraz kompletny katalog rodzin urządzeń LELIT opisany w README; każdy model ma parametry, punkt startowy espresso i harmonogram serwisu (`homecraft.coffeegear.v1`).
 - Air Fryer: 57 receptur, 7 profili urządzeń (COSORI, Philips, Ninja, Tefal, Xiaomi, Bosch), oś czasu dostosowana do maksymalnej temperatury modelu, ulubione, timery i zasady używania. Wybór jest wspólny z Ustawieniami.
+- Ustawienia mają wspólną sekcję „Moje urządzenia”: młynek, ekspres i Air Fryer zapisują się w istniejących walidowanych magazynach i automatycznie aktualizują odpowiednie zakładki. Thermomix TM6 jest pokazany jako obecnie obsługiwany model. Nagłówek i Ustawienia zawierają podpis „Made by tomek.kno”.
 - TM6: przepisy, timery i zasady używania; aplikacja nie steruje urządzeniem.
 - Użyteczne: timery, stoper, jajka, czasy gotowania i miarki.
 - Zakupy: lista z działami sklepu, ilościami, szybkim dodawaniem i zapisem lokalnym.

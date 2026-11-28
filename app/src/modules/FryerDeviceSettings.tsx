@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from './en';
+import { CoffeeGearSettings } from './CoffeeGear';
 import { FRYER_DEVICES, FRYER_DEVICE_EVENT, readFryerDevice, saveFryerDevice, type FryerDevice } from './fryer-device';
 
 export function useFryerDevice(): [FryerDevice, (id: string) => void] {
@@ -32,10 +33,15 @@ export function FryerDevicePicker({ settings = false }: { settings?: boolean }) 
 }
 
 function SettingsPanel() {
-  return <fieldset className="fryer-device-settings">
-    <legend>{t('Urządzenie Air Fryer')}</legend>
-    <p className="subtle">{t('Wybór jest wspólny z katalogiem Air Fryer i zostaje na tym urządzeniu.')}</p>
+  return <fieldset className="device-settings">
+    <legend>{t('Moje urządzenia')}</legend>
+    <p className="subtle">{t('Wybory są wspólne z odpowiednimi zakładkami i zostają na tym urządzeniu.')}</p>
+    <CoffeeGearSettings />
     <FryerDevicePicker settings />
+    <div className="hc-fixed-device" aria-label={t('Robot kuchenny')}>
+      <span>{t('Robot kuchenny')}</span><b>Thermomix TM6</b>
+      <small>{t('Obecnie obsługiwany model')}</small>
+    </div>
   </fieldset>;
 }
 export function FryerSettingsPanel() {
