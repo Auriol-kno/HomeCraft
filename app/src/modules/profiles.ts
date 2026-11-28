@@ -7,11 +7,12 @@ export const PROFILES_KEY = 'homecraft.profiles.v1';
 export const PREFS_KEY = 'cremalab.preferences.v1';
 export const BREW_KEY = 'cremalab.iphone.v3';
 export const GEAR_KEY_P = 'homecraft.coffeegear.v1';
+export const FRYER_KEY_P = 'homecraft.fryer.device.v1';
 /** Brewing-engine fields that are settings (not history or service counters). */
 export const BREW_FIELDS = ['method', 'pre', 'pidx', 'params', 'grinder', 'lelit', 'milk', 'roast', 'alerts'] as const;
 export const MAX_PROFILES = 8;
 
-export interface ProfileData { prefs?: Record<string, unknown>; brew?: Record<string, unknown>; gear?: Record<string, unknown> }
+export interface ProfileData { prefs?: Record<string, unknown>; brew?: Record<string, unknown>; gear?: Record<string, unknown>; fryer?: Record<string, unknown> }
 export interface Profile { id: string; name: string; savedAt: number; data: ProfileData }
 export interface ProfilesState { v: 1; active: string | null; list: Profile[] }
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -29,7 +30,7 @@ export function parseProfiles(raw: string | null): ProfilesState {
     if (!o || !data || typeof o.id !== 'string' || typeof o.name !== 'string' || !cleanName(o.name) || typeof o.savedAt !== 'number') continue;
     if (list.some(x => x.id === o.id) || list.length >= MAX_PROFILES) continue;
     const d: ProfileData = {};
-    for (const k of ['prefs', 'brew', 'gear'] as const) { const x = obj(data[k]); if (x) d[k] = x; }
+    for (const k of ['prefs', 'brew', 'gear', 'fryer'] as const) { const x = obj(data[k]); if (x) d[k] = x; }
     list.push({ id: o.id, name: cleanName(o.name), savedAt: o.savedAt, data: d });
   }
   const active = typeof v.active === 'string' && list.some(p => p.id === v.active) ? v.active : null;
@@ -39,10 +40,11 @@ export function parseProfiles(raw: string | null): ProfilesState {
 /** Current settings of the app, read from their own storage keys. */
 export function snapshot(store: Store): ProfileData {
   const brew = json(store.getItem(BREW_KEY)), out: ProfileData = {};
-  const prefs = json(store.getItem(PREFS_KEY)), gear = json(store.getItem(GEAR_KEY_P));
+  const prefs = json(store.getItem(PREFS_KEY)), gear = json(store.getItem(GEAR_KEY_P)), fryer = json(store.getItem(FRYER_KEY_P));
   if (prefs) out.prefs = prefs;
   if (brew) { const b: Record<string, unknown> = {}; for (const k of BREW_FIELDS) if (k in brew) b[k] = brew[k]; out.brew = b; }
   if (gear) out.gear = gear;
+  if (fryer) out.fryer = fryer;
   return out;
 }
 
@@ -55,6 +57,7 @@ export function applySnapshot(store: Store, data: ProfileData) {
     store.setItem(BREW_KEY, JSON.stringify(next));
   }
   if (data.gear) store.setItem(GEAR_KEY_P, JSON.stringify(data.gear));
+  if (data.fryer) store.setItem(FRYER_KEY_P, JSON.stringify(data.fryer));
 }
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
