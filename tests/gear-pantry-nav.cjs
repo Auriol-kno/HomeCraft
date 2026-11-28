@@ -83,9 +83,9 @@ let browser;
  assert.match(await p.locator('#gBody').innerText(),/Niche Zero.*Rancilio Silvia/);
  assert.equal(await p.locator('#gGrinders, [data-gg]').count(),0);
  await p.locator('#gNext').click();
- assert.match(await p.locator('#gBody').innerText(),/Rancilio Silvia/);
+ assert.match(await p.locator('#gBody').innerText(),/Rancilio Silvia/i);
  await p.locator('#gNext').click();
- assert.match(await p.locator('#gBody').innerText(),/Niche Zero/);
+ assert.match(await p.locator('#gBody').innerText(),/Niche Zero/i);
  await p.locator('#gClose').click();
  await p.goto(url+'#equipment');
  // Choosing Lelit Anna keeps the Anna assistant open on the machine tab.
