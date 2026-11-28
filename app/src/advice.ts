@@ -4,7 +4,7 @@ export type TasteId='kwasne'|'wodniste'|'ok'|'gorzkie'|'cierpkie';
 export type BodyId='slaba'|'ok'|'mocna';
 export interface Params{dose:number;ratio:number;temp:number|null;grind:number}
 export interface LelitSettings{dial:number;time:number;rate:number;fineLower?:boolean}
-export interface GrinderInfo{type:'kpro'|'lelit';lelit?:LelitSettings}
+export interface GrinderInfo{type:'kpro'|'lelit'|'generic';lelit?:LelitSettings}
 export interface Delta{grind?:number;temp?:number;ratio?:number;lelitDial?:number;lelitTime?:number}
 export interface Advice{rows:[string,string][];delta:Delta;z:'under'|'ok'|'over';verdict:string}
 export const TASTES:{k:TasteId;l:string;z:'under'|'ok'|'over'}[]=[{k:'kwasne',l:'Kwaśne',z:'under'},{k:'wodniste',l:'Wodniste',z:'under'},{k:'ok',l:'Zbalansowane',z:'ok'},{k:'gorzkie',l:'Gorzkie',z:'over'},{k:'cierpkie',l:'Cierpkie',z:'over'}];
@@ -26,6 +26,7 @@ export function advise(method:MethodId,p:Params,preIdx:number,taste:TasteId,body
   const w=method==='espresso'?pr.w:null;
   if(z==='under'){
     if(LL){const nd=lFiner(LL.dial,.5); if(nd!==LL.dial){delta.lelitDial=nd; rows.push(['Mielenie','Drobniej: pokrętło ½ działki w stronę FINE ('+num(LL.dial)+' → '+num(nd)+'). Kręć tylko podczas mielenia.']);} else rows.push(['Mielenie','Pokrętło jest przy 1, nie schodź niżej. Zwiększ dawkę o 0,5 g albo popraw ubijanie.']);}
+    else if(gr0?.type==='generic'){rows.push(['Mielenie','Ustaw nieco drobniejsze mielenie zgodnie z instrukcją młynka.']);}
     else{const ng=gr(clamp(p.grind-st,0,10)); delta.grind=ng;
     rows.push(['Mielenie','Drobniej: '+gtxt(p.grind)+' → '+gtxt(ng)+' ('+Math.round(st*10)+' klik.).']);}
     if(T&&p.temp!=null&&p.temp<T[1]){const nt=Math.min(T[1],p.temp+(method==='espresso'?1:2)); delta.temp=nt; rows.push(['Woda','Cieplejsza: '+p.temp+' → '+nt+' °C.']);}
@@ -37,6 +38,7 @@ export function advise(method:MethodId,p:Params,preIdx:number,taste:TasteId,body
     if(taste==='wodniste'&&body!=='mocna'){const nr=gr(clamp(p.ratio-(method==='espresso'?.2:1),m.ratio[0],m.ratio[1])); delta.ratio=nr; rows.push(['Proporcja','Mocniej: 1:'+num(p.ratio)+' → 1:'+num(nr)+'.']);}
   }else if(z==='over'){
     if(LL){const nd=lCoarser(LL.dial,.5); delta.lelitDial=nd; rows.push(['Mielenie','Grubiej: pokrętło ½ działki w stronę COARSE ('+num(LL.dial)+' → '+num(nd)+'). Kręć tylko podczas mielenia.']);}
+    else if(gr0?.type==='generic'){rows.push(['Mielenie','Ustaw nieco grubsze mielenie zgodnie z instrukcją młynka.']);}
     else{const ng=gr(clamp(p.grind+st,0,10)); delta.grind=ng;
     rows.push(['Mielenie','Grubiej: '+gtxt(p.grind)+' → '+gtxt(ng)+' ('+Math.round(st*10)+' klik.).']);}
     if(T&&p.temp!=null&&p.temp>T[0]){const nt=Math.max(T[0],p.temp-(method==='espresso'?1:2)); delta.temp=nt; rows.push(['Woda','Chłodniejsza: '+p.temp+' → '+nt+' °C.']);}
