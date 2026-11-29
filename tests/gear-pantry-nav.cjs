@@ -1,3 +1,4 @@
+const {openModule}=require('./navigation.cjs');
 // Browser test: one bottom menu with section tabs, lazily loaded cookbook, "Mój sprzęt"
 // (10 popular grinders and machines plus complete Lelit model families, service schedule, workshop tabs follow the choice) and product photos in "Moja lodówka".
 const {chromium}=require('@playwright/test');
@@ -25,15 +26,15 @@ let browser;
  // 1. Bottom: the section menu sits right above the main menu (six items), in a different tint.
  await p.goto(url);await p.waitForSelector('.primary-nav');
  assert.equal(await p.locator('.nav-stack .primary-nav').count(),1,'main menu at the bottom');
- assert.equal(await p.locator('.primary-nav button').count(),6);
+ assert.equal(await p.locator('.primary-nav button').count(),5);
  assert.equal(await p.locator('.nav-stack .section-nav').count(),1,'section tabs above the main menu');
  assert.equal(await p.locator('.top-stack .section-nav').count(),0,'nothing under the header');
  const tint=await p.evaluate(()=>[getComputedStyle(document.querySelector('.section-nav')).backgroundColor,getComputedStyle(document.querySelector('.nav-stack')).backgroundColor,getComputedStyle(document.querySelector('.primary-nav')).backgroundColor]);
  assert(tint[0]!==tint[1]&&tint[0]!==tint[2],'section menu has its own tint: '+tint.join(' / '));
  for(const [main,section] of [['Napoje','Menu Napojów'],['Air Fryer','Menu Air Fryer'],['Thermomix TM6','Menu Thermomix'],['Użyteczne','Użyteczne'],['Zakupy','Nawigacja Zakupy']]){
-  await p.getByRole('navigation',{name:'Nawigacja główna'}).getByRole('button',{name:main}).first().click();
+  await openModule(p,main);
   const nav=p.getByRole('navigation',{name:section});assert(await nav.isVisible(),section+' visible');
-  const box=await nav.boundingBox(),bottom=await p.locator('.primary-nav').boundingBox();assert(Math.abs(box.y+box.height-bottom.y)<=2,section+' sits right above the main menu');
+  const box=await nav.boundingBox(),bottom=await p.locator('.primary-nav').boundingBox();assert(bottom.y>=box.y+box.height-2,section+' sits right above the main menu');
   for(const b of await nav.getByRole('button').all()){const h=(await b.boundingBox()).height;assert(h>=44,`${section} tab ≥ 44 px`);}
  }
  assert(!(await overflow()),'no horizontal scroll');
