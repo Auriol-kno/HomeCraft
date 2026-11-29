@@ -629,10 +629,12 @@ $('lDirSw').addEventListener('click',()=>{S.lelit.fineLower=!S.lelit.fineLower; 
 /* ---------- alerts ---------- */
 let AC=null, fired={}, flashT=null, tintT=null;
 function ensureAudio(){
-  try{ if(!AC){const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C();} if(AC&&AC.state==='suspended') AC.resume(); }catch(e){}
+  try{ if(!AC){const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C();} if(AC&&AC.state!=='running'&&AC.state!=='closed') AC.resume().catch(()=>{}); }catch(e){}
   // unlock speech on iOS with a silent utterance inside the tap
   try{ if(S.alerts.voice&&window.speechSynthesis&&!ensureAudio.sp){const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); ensureAudio.sp=true;} }catch(e){}
 }
+document.addEventListener('touchend',ensureAudio,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&AC)ensureAudio();});
 function tone(f,start,dur,vol,type){
   if(!AC) return; const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+start;
   o.type=type||'sine'; o.frequency.value=f;
