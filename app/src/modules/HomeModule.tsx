@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import kitchenHero from '../editorial/cookbook.webp';
 import { t } from './en';
 import { cToF, convert, EGG_BOIL, EGG_OTHER, EGG_SIZES, EGG_START, EGG_STEAM, EGG_TIPS, eggSeconds, fToC, FOODS, FOOD_CATEGORIES, INGREDIENTS, kitchenGrams, METHODS, ML, num, OVEN_C, OVEN_NOTES, UNITS, type EggMethod, type MethodId, type Unit } from './home-data';
 import { norm, SAFE_TEMPS } from './fryer-data';
@@ -24,7 +25,7 @@ const kitchenCards = [
   {id:'plan',title:'Zaplanuj gotowanie',note:'Planowanie jednego dania krok po kroku',icon:ICONS.timer},
   {id:'expenses',title:'Kontrola wydatków',note:'Budżet, kategorie i historia zakupów',icon:ICONS.modes},
 ] as const;
-const shortcuts=[{id:'coffee',title:'Kawa',icon:ICONS.coffee},{id:'tea',title:'Herbata',icon:'M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9m12 1h3v5h-3M8 3v3'},{id:'fermentation',title:'Fermentacja',icon:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8'},{id:'fryer',title:'Air Fryer',icon:ICONS.fryer},{id:'thermomix',title:'Thermomix',icon:ICONS.mixer},{id:'timers',title:'Minutnik',icon:ICONS.timer},...kitchenCards,...homeTabs.filter(x=>['eggs','cook','measures'].includes(x.id)).map(x=>({id:x.id,title:x.label,icon:x.icon}))];
+const shortcuts=[{id:'coffee',title:'Kawa',icon:ICONS.coffee},{id:'tea',title:'Herbata',icon:'M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9m12 1h3v5h-3M8 3v3'},{id:'fermentation',title:'Fermentacja',icon:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8'},{id:'fryer',title:'Air Fryer',icon:ICONS.fryer},{id:'thermomix',title:'Thermomix',icon:'M3 20h18v2H3zM5 20l1-7h12l1 7M8 13 6 5h10l-2 8M5 5h12V3H5zM16 7h3v4h-4M10 16h4v2h-4z'},{id:'timers',title:'Minutnik',icon:ICONS.timer},...kitchenCards,...homeTabs.filter(x=>['eggs','cook','measures'].includes(x.id)).map(x=>({id:x.id,title:x.label,icon:x.icon}))];
 const shortcutKey='homecraft.shortcuts.v1';
 function KitchenLanding({onTab,onPlan,onShop,onShortcut}:{onTab:(tab:HomeTab)=>void;onPlan?:()=>void;onShop?:()=>void;onShortcut?:(id:string)=>void}){
  const [order,setOrder]=useState<string[]>(()=>{try{const x=JSON.parse(localStorage.getItem(shortcutKey)||'[]');const valid=Array.isArray(x)?x.filter((id:unknown):id is string=>typeof id==='string'&&shortcuts.some(s=>s.id===id)):[];return [...new Set([...valid,...shortcuts.map(s=>s.id)])];}catch{return shortcuts.map(s=>s.id);}});
@@ -180,7 +181,7 @@ export function HomeModule({ active, tab, thermomixView, onThermomixView, onTab,
   const heading: Record<HomeTab, [string, string]> = { kitchen: ['SMART KITCHEN ASSISTANT', 'Kuchnia'], recipes: ['HOMECRAFT', 'Książka kucharska'], fridge: ['ZAPASY', 'Moja lodówka'], expenses: ['DOMOWY BUDŻET', 'Kontrola wydatków'], eggs: ['KUCHNIA', 'Idealne jajko'], cook: ['KUCHNIA', 'Czasy gotowania'], measures: ['KUCHNIA', 'Miarki i temperatury'], thermomix: thermomixHeading[thermomixView], timers: ['TIMERY', 'Timery kuchenne'] };
   return <>
     <main ref={main} hidden={!active} className="app-content" aria-label={t('Moduł Kuchnia')}>
-      <div className="screen-heading"><p className="overline">{t(heading[tab][0])}</p><h1 tabIndex={-1}>{t(heading[tab][1],tab==='kitchen'?'module':undefined)}</h1></div>
+      <div className={"screen-heading"+(tab==='kitchen'?' hc-kitchen-hero':'')}>{tab==='kitchen'&&<img className="hc-kitchen-hero-photo" src={kitchenHero} alt="" aria-hidden="true"/>}<p className="overline">{t(heading[tab][0])}</p><h1 tabIndex={-1}>{t(heading[tab][1],tab==='kitchen'?'module':undefined)}</h1></div>
       {tab === 'kitchen' && <KitchenLanding onTab={onTab} onPlan={onPlan} onShop={onShop} onShortcut={onShortcut}/>}
       {tab === 'recipes' && active && <Cookbook onPlan={onPlan || (() => {})} />}
       {tab === 'fridge' && active && <PantryScreen />}
