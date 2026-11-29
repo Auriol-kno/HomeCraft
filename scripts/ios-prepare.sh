@@ -2,12 +2,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 npm ci
-# Keep native dependencies isolated from the web lockfile and production build.
-npm install --no-save --package-lock=false @capacitor/core@8.0.0 @capacitor/cli@8.0.0 @capacitor/ios@8.0.0
-npx tsc --noEmit
-npx vite build --base=/
-npx cap add ios
-npx cap sync ios
+# Build with the exact versions in package-lock.json before installing native tooling.
+# Installing Capacitor at the root with --package-lock=false re-resolves Vite/Rollup.
+npx --no-install tsc --noEmit
+npx --no-install vite build --base=/
+# Install native tooling into an independent package tree, never re-resolve web packages.
+native_dir="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/homecraft-native.XXXXXX")"
+printf '%s\n' '{"name":"homecraft-native-tools","private":true}' > "$native_dir/package.json"
+npm install --prefix "$native_dir" --no-audit --no-fund --save-exact @capacitor/core@8.0.0 @capacitor/cli@8.0.0 @capacitor/ios@8.0.0
+# Capacitor resolves its native platform and core from the app's node_modules.
+# Copy only the Capacitor scope; invoke CLI from its own tree for transitive dependencies.
+mkdir -p node_modules/@capacitor
+cp -R "$native_dir/node_modules/@capacitor/." node_modules/@capacitor/
+node "$native_dir/node_modules/@capacitor/cli/bin/capacitor" add ios
+node "$native_dir/node_modules/@capacitor/cli/bin/capacitor" sync ios
 # Set playback session so kitchen alarms can use audio even with the silent switch.
 # Do not enable background audio entitlement; background alarms need separate notifications.
 python3 - <<'PY'
