@@ -894,8 +894,9 @@ function restoreSession(){
     recorded=active.recorded===true; shotCounted=active.shotCounted===true;
     fired=Object.assign(Object.create(null),active.fired);
     run=active.since!==null&&!completed;
-    el=Math.min(stopAt(model()),run?Math.max(active.elapsed,(Date.now()-active.since)/1000):active.elapsed);
-    if(run){t0=performance.now()-el*1000;lock();}
+    const elapsed=run?Math.max(active.elapsed,(Date.now()-active.since)/1000):active.elapsed;
+    el=Math.min(stopAt(model()),elapsed);
+    if(run){t0=performance.now()-elapsed*1000;lock();}
   }catch{}
 }
 function recordBrew(at=Date.now()){

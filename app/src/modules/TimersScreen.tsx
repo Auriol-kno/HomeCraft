@@ -143,7 +143,7 @@ function Minutnik() {
   const [pre0] = useState(peekPreset);
   useEffect(() => { clearPreset(); }, []);
   const [sec, setSec] = useState(pre0 ? Math.min(MAX, pre0.sec) : 600), [name, setName] = useState(pre0?.name || ''), [err, setErr] = useState('');
-  const [runId, setRunId] = useState<string | null>(readDialTimer);
+  const [runId, setRunId] = useState<string | null>(() => pre0 ? null : readDialTimer());
   useEffect(() => {
     try {
       if (runId) sessionStorage.setItem(DIAL_TIMER_KEY, runId);
@@ -181,6 +181,9 @@ function Minutnik() {
         <button type="button" className="btn ghost" disabled={!cur || !!cur.done || !!cur.paused}
           onClick={() => { if (cur) actOn(cur.id, 'pause'); }}>{ct(['Pauza', 'Pause', 'Пауза'])}</button>
       </div>
+      {cur && <div className="lab-buttons"><button type="button" onClick={() => setRunId(null)}>
+        {ct(['Ustaw kolejny minutnik', 'Set another timer', 'Налаштувати ще один таймер'])}
+      </button></div>}
       {!cur && <div className="hc-legend" aria-hidden="true"><span><i style={{ background: 'var(--cool)' }} />{t('Sekundy')} ({t('zewnętrzny')})</span><span><i style={{ background: 'var(--accent)' }} />{t('Minuty')} ({t('wewnętrzny')})</span></div>}
       <div className="hc-fine" role="group" aria-label={t('Dokładny czas')}>
         <button type="button" onClick={() => adj(-60)} aria-label="−1 min">−1m</button><button type="button" onClick={() => adj(-10)} aria-label="−10 s">−10s</button>
