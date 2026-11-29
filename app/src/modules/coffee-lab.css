@@ -281,3 +281,23 @@
 @media (max-width: 360px) {
   .brew-controls .btn svg { display: none; }
 }
+
+/* Sculpted bezel shared by brewing, guided brewing and kitchen instruments. */
+.technical-clock .dial-surface {
+ fill:var(--dial-face);
+ filter:drop-shadow(-2px 7px 7px #4f2c2138);
+}
+.technical-clock .dial-outer,.technical-clock .dial-inner {
+ stroke:var(--surface);
+ filter:drop-shadow(0 2px 1.5px #633b2a66);
+}
+.technical-clock .dial-track {stroke:color-mix(in srgb,var(--surface) 78%,var(--ink))}
+.technical-clock .dial-arc {stroke:var(--dial-accent);filter:drop-shadow(0 1px 1px #652b1766)}
+.technical-clock .dial-tick {
+ stroke:color-mix(in srgb,var(--surface) 85%,var(--accent));
+ stroke-width:1.7;
+ filter:drop-shadow(-.6px 1px .6px #744e3a70);
+}
+.technical-clock .dial-point {fill:#fff7dc;stroke:#efbc86;filter:drop-shadow(0 0 3px #ffaa56)}
+.technical-clock .clock-time {font-weight:500}
+.editable-clock .d-face {filter:drop-shadow(-2px 4px 3px #56362144)}

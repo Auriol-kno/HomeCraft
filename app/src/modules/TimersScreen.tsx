@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as 
 import { t } from './en';
 import { actOn, addTimer, clearPreset, clock, peekPreset, remaining, unlockAudio, useTick, useTimers, type KTimer } from './timers';
 
-const R = 112, C = 2 * Math.PI * R;
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const MAX = 99 * 60 + 59;
 
@@ -243,8 +243,11 @@ function Stoper() {
   useTick(sw.running, 50);
   const ms = sw.acc + (sw.running ? Date.now() - sw.start : 0);
   const f = fmt(ms);
-  const secAng = (ms % 60000) / 60000 * 360;
-  const lapAng = sw.laps.length ? ((ms - sw.laps[sw.laps.length - 1]) % 60000) / 60000 * 360 : null;
+  const face = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (face.current) paintDial(face.current, (ms % 60000) / 60000,
+      sw.laps.length ? [(sw.laps[sw.laps.length - 1] % 60000) / 60000] : []);
+  }, [ms, sw.laps]);
   const toggle = () => { unlockAudio(); setSw(v => v.running ? { ...v, running: false, acc: v.acc + Date.now() - v.start } : { ...v, running: true, start: Date.now() }); };
   const lap = () => setSw(v => v.running ? { ...v, laps: [...v.laps, v.acc + Date.now() - v.start] } : v);
   const reset = () => setSw({ start: 0, acc: 0, running: false, laps: [] });
@@ -252,19 +255,13 @@ function Stoper() {
   const best = splits.length > 1 ? Math.min(...splits) : -1, worst = splits.length > 1 ? Math.max(...splits) : -1;
   return <div className="hc-stack">
     <div className="hc-card hc-setter">
-      <div className="hc-dial">
-        <svg viewBox="0 0 280 280" role="img" aria-label={t('Stoper')}>
-          <circle cx="140" cy="140" r="132" className="d-face" />
-          <circle cx="140" cy="140" r={R} className="d-track" />
-          <circle cx="140" cy="140" r={R} className="d-prog" strokeDasharray={`${ms % 60000 / 60000 * C} ${C}`} transform="rotate(-90 140 140)" />
-          {Array.from({ length: 60 }, (_, i) => { const a = i / 60 * 2 * Math.PI - Math.PI / 2, big = i % 5 === 0, r1 = big ? 90 : 95; return <line key={i} className={big ? 'd-tick big' : 'd-tick'} x1={140 + r1 * Math.cos(a)} y1={140 + r1 * Math.sin(a)} x2={140 + 101 * Math.cos(a)} y2={140 + 101 * Math.sin(a)} />; })}
-          {[0, 15, 30, 45].map(n => { const a = n / 60 * 2 * Math.PI - Math.PI / 2; return <text key={n} className="d-num" x={140 + 78 * Math.cos(a)} y={140 + 78 * Math.sin(a) + 4} textAnchor="middle">{n === 0 ? 60 : n}</text>; })}
-          {lapAng !== null && <line className="d-hand lap" x1="140" y1="140" x2="140" y2="52" transform={`rotate(${lapAng} 140 140)`} />}
-          <line className="d-hand" x1="140" y1="154" x2="140" y2="44" transform={`rotate(${secAng} 140 140)`} />
-          <circle cx="140" cy="140" r="7" className="d-knob" />
-        </svg>
-        {/* Below the pivot, on its own backing, so the sweeping hand never covers the digits. */}
-        <div className="hc-dial-mid sm hc-sw-mid"><b className="hc-dial-time" role="timer" aria-label={t('Stoper')}>{f.m}:{f.s}<small>.{f.c}</small></b><span>{sw.laps.length ? `${t('okrążenie')} ${sw.laps.length + 1}` : t('min : s')}</span></div>
+      <div className="technical-clock hc-dial">
+        <div ref={face} className="technical-dial" aria-hidden="true" dangerouslySetInnerHTML={dial} />
+        <div className="technical-clock-center">
+          <span className="clock-stage">{t('Stoper')}</span>
+          <b className="clock-time" role="timer" aria-label={t('Stoper')}>{f.m}:{f.s}<small>.{f.c}</small></b>
+          <span className="clock-target">{sw.laps.length ? `${t('okrążenie')} ${sw.laps.length + 1}` : t('min : s')}</span>
+        </div>
       </div>
       <div className="hc-sw-ctrl">
         <button type="button" onClick={sw.running ? lap : reset} disabled={!sw.running && ms === 0}>{sw.running ? t('Okrążenie') : t('Zeruj')}</button>

@@ -6,7 +6,7 @@ const line = (turn: number, from: number, to: number, cls: string) => {
   const [[x1, y1], [x2, y2]] = [polar(from, turn), polar(to, turn)];
   return `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
 };
-const ticks = Array.from({ length: 120 }, (_, i) => line(i / 120, 139, i % 10 === 0 ? 157 : i % 5 === 0 ? 151 : 144 + i % 3, i % 5 === 0 ? 'dial-tick major' : 'dial-tick')).join('');
+const ticks = Array.from({ length: 120 }, (_, i) => line(i / 120, 139, 141 + (3 + 14 * Math.pow(Math.cos(i * Math.PI / 40), 6)) * (i % 2 ? .65 : 1), i % 5 === 0 ? 'dial-tick major' : 'dial-tick')).join('');
 export const dialMarkup = () => `<svg viewBox="0 0 320 320" aria-hidden="true" focusable="false">
  <circle class="dial-surface" cx="160" cy="160" r="131"/>
  <circle class="dial-outer" cx="160" cy="160" r="133"/>
