@@ -677,3 +677,7 @@ html:root .hc-profile-list .hc-ghost{padding:6px 12px;font-size:14px}
 /* Raised central navigation button matching the capsule shadow. */
 :root .app-shell .primary-nav button.dynamic-module-button .nav-icon{box-shadow:0 5px 20px #0002,0 2px 5px #0002,inset 0 1px 1px #ffffff35!important;transition:box-shadow .15s ease}
 :root .app-shell .primary-nav button.dynamic-module-button:active .nav-icon{box-shadow:0 2px 6px #0002,inset 0 1px 1px #ffffff25!important}
+
+/* Visible raised relief on the central button across themes. */
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .nav-icon{background:linear-gradient(145deg,color-mix(in srgb,var(--accent),white 24%) 0%,var(--accent) 48%,color-mix(in srgb,var(--accent),black 20%) 100%)!important;box-shadow:0 7px 12px #0004,0 2px 3px #0003,inset 0 2px 3px #ffffff65,inset 0 -3px 4px #0003!important;border:2px solid color-mix(in srgb,var(--accent),white 25%)!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button:active .nav-icon{box-shadow:0 2px 4px #0003,inset 0 1px 2px #ffffff45!important}
