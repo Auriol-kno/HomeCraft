@@ -1,3 +1,4 @@
+import { RobotPicker } from './RobotDevice';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from './en';
@@ -38,10 +39,7 @@ function SettingsPanel() {
     <p className="subtle">{t('Wybory są wspólne z odpowiednimi zakładkami i zostają na tym urządzeniu.')}</p>
     <CoffeeGearSettings />
     <FryerDevicePicker settings />
-    <div className="hc-fixed-device" aria-label={t('Robot kuchenny')}>
-      <span>{t('Robot kuchenny')}</span><b>Thermomix TM6</b>
-      <small>{t('Obecnie obsługiwany model')}</small>
-    </div>
+    <RobotPicker settings/>
   </fieldset>;
 }
 export function FryerSettingsPanel() {

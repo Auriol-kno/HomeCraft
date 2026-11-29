@@ -1,3 +1,4 @@
+import { RobotPicker, RobotNotice, useRobot } from './RobotDevice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from './en';
 import { cToF, convert, EGG_BOIL, EGG_OTHER, EGG_SIZES, EGG_START, EGG_STEAM, EGG_TIPS, eggSeconds, fToC, FOODS, FOOD_CATEGORIES, INGREDIENTS, kitchenGrams, METHODS, ML, num, OVEN_C, OVEN_NOTES, UNITS, type EggMethod, type MethodId, type Unit } from './home-data';
@@ -27,6 +28,7 @@ const kitchenCards = [
 const shortcuts=[{id:'coffee',title:'Kawa',icon:ICONS.coffee},{id:'tea',title:'Herbata',icon:'M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9m12 1h3v5h-3M8 3v3'},{id:'fermentation',title:'Fermentacja',icon:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8'},{id:'fryer',title:'Air Fryer',icon:ICONS.fryer},{id:'thermomix',title:'Thermomix',icon:'M3 20h18v2H3zM5 20l1-7h12l1 7M8 13 6 5h10l-2 8M5 5h12V3H5zM16 7h3v4h-4M10 16h4v2h-4z'},{id:'timers',title:'Minutnik',icon:ICONS.timer},...kitchenCards,...homeTabs.filter(x=>['eggs','cook','measures'].includes(x.id)).map(x=>({id:x.id,title:x.label,icon:x.icon}))];
 const shortcutKey='homecraft.shortcuts.v1';
 function KitchenLanding({onTab,onPlan,onShop,onShortcut}:{onTab:(tab:HomeTab)=>void;onPlan?:()=>void;onShop?:()=>void;onShortcut?:(id:string)=>void}){
+ const robot=useRobot();
  const [order,setOrder]=useState<string[]>(()=>{try{const x=JSON.parse(localStorage.getItem(shortcutKey)||'[]');const valid=Array.isArray(x)?x.filter((id:unknown):id is string=>typeof id==='string'&&shortcuts.some(s=>s.id===id)):[];return [...new Set([...valid,...shortcuts.map(s=>s.id)])];}catch{return shortcuts.map(s=>s.id);}});
  const [editing,setEditing]=useState(false),[picked,setPicked]=useState<string|null>(null);
  const swap=(a:string,b:string)=>{setOrder(old=>{const next=[...old],i=next.indexOf(a),j=next.indexOf(b);if(i<0||j<0)return old;[next[i],next[j]]=[next[j],next[i]];return next;});setPicked(null);};
@@ -37,7 +39,7 @@ function KitchenLanding({onTab,onPlan,onShop,onShortcut}:{onTab:(tab:HomeTab)=>v
   <div className="hc-kitchen-intro"><p className="hc-tag">HOMECRAFT</p><h2>{t('Co dziś ugotujemy?')}</h2><p>{t('Od produktów, które masz, do gotowego posiłku.')}</p></div>
   <div className="hc-shortcut-head"><h3>{t('Szybki dostęp')}</h3><button className="hc-ghost" onClick={()=>{setEditing(!editing);setPicked(null);}}>{t(editing?'Gotowe':'Zmień kolejność')}</button></div>
  {editing&&<p className="subtle">{t('Dotknij dwóch kafelków, aby zamienić je miejscami.')}</p>}
- <div className="hc-shortcut-grid">{order.map(id=>{const card=shortcuts.find(s=>s.id===id)!;return <button key={id} type="button" data-shortcut={id} aria-pressed={editing?picked===id:undefined} draggable={editing} onDragStart={e=>e.dataTransfer.setData('text/plain',id)} onDragOver={e=>{if(editing)e.preventDefault();}} onDrop={e=>{e.preventDefault();if(editing)swap(e.dataTransfer.getData('text/plain'),id);}} onClick={()=>activate(id)}><Icon d={card.icon}/><b>{t(card.title)}</b></button>;})}</div>
+ <div className="hc-shortcut-grid">{order.map(id=>{const card=shortcuts.find(s=>s.id===id)!;return <button key={id} type="button" data-shortcut={id} aria-pressed={editing?picked===id:undefined} draggable={editing} onDragStart={e=>e.dataTransfer.setData('text/plain',id)} onDragOver={e=>{if(editing)e.preventDefault();}} onDrop={e=>{e.preventDefault();if(editing)swap(e.dataTransfer.getData('text/plain'),id);}} onClick={()=>activate(id)}><Icon d={card.icon}/><b>{id==='thermomix'?t(robot.id==='none'||robot.id==='other'?'Robot kuchenny':robot.name):t(card.title)}</b></button>;})}</div>
  </section>;
 }
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -100,9 +102,11 @@ export const thermomixViews: { id: ThermomixView; label: string; icon: string }[
 ];
 function Thermomix({ onTimer, view, onView }: { onTimer: () => void; view: ThermomixView; onView: (view: ThermomixView) => void }) {
   const [cat, setCat] = useState<string>('Wszystkie'), [q, setQ] = useState('');
+  const robot=useRobot();
   const nq = norm(q.trim());
   const list = TM_RECIPES.filter(r => (cat === 'Wszystkie' || r.c === cat) && (!nq || norm(r.n + ' ' + r.c + ' ' + r.ing.join(' ')).includes(nq)));
-  return <section className="screen" aria-label={t('Thermomix')}>
+  if(robot.id!=='tm6')return <section className="screen" aria-label={t('Robot kuchenny')}><RobotPicker/>{view==='timers'?<TimersScreen/>:<RobotNotice/>}</section>;
+  return <section className="screen" aria-label={t('Thermomix')}><RobotPicker/>
     {view === 'timers' && <div aria-label={t('Timery Thermomix')}><TimersScreen /></div>}
     {view === 'rules' && <div aria-label={t('Zasady używania')} className="hc-card"><h3 className="hc-h3">{t('Zasady używania')}</h3><table className="hc-table"><tbody>{TM_RULES.map(([a, b]) => <tr key={a}><td>{t(a)}</td><td className="left">{t(b)}</td></tr>)}</tbody></table></div>}
     {view === 'recipes' && <div aria-label={t('Przepisy Thermomix')}>
@@ -176,8 +180,9 @@ export function HomeModule({ active, tab, thermomixView, onThermomixView, onTab,
   const main = useRef<HTMLElement>(null);
   useEffect(() => { if (active) { main.current?.scrollTo(0, 0); if (tab !== 'recipes') main.current?.querySelector('h1')?.focus({preventScroll:true}); } }, [tab,active]);
   const toTimers = useMemo(() => () => onTab('timers'), [onTab]);
+  const robot=useRobot();
   const thermomixHeading: Record<ThermomixView, [string, string]> = { recipes: ['THERMOMIX TM6', 'Przepisy bez Cookidoo'], timers: ['THERMOMIX TM6', 'Timery Thermomix'], rules: ['THERMOMIX TM6', 'Zasady używania'] };
-  const heading: Record<HomeTab, [string, string]> = { kitchen: ['SMART KITCHEN ASSISTANT', 'Kuchnia'], recipes: ['HOMECRAFT', 'Książka kucharska'], fridge: ['ZAPASY', 'Moja lodówka'], expenses: ['DOMOWY BUDŻET', 'Kontrola wydatków'], eggs: ['KUCHNIA', 'Idealne jajko'], cook: ['KUCHNIA', 'Czasy gotowania'], measures: ['KUCHNIA', 'Miarki i temperatury'], thermomix: thermomixHeading[thermomixView], timers: ['TIMERY', 'Timery kuchenne'] };
+  const heading: Record<HomeTab, [string, string]> = { kitchen: ['SMART KITCHEN ASSISTANT', 'Kuchnia'], recipes: ['HOMECRAFT', 'Książka kucharska'], fridge: ['ZAPASY', 'Moja lodówka'], expenses: ['DOMOWY BUDŻET', 'Kontrola wydatków'], eggs: ['KUCHNIA', 'Idealne jajko'], cook: ['KUCHNIA', 'Czasy gotowania'], measures: ['KUCHNIA', 'Miarki i temperatury'], thermomix: robot.id==='tm6'?thermomixHeading[thermomixView]:[robot.name.toUpperCase(),thermomixView==='timers'?'Timery kuchenne':thermomixView==='rules'?'Zasady używania':'Przepisy'], timers: ['TIMERY', 'Timery kuchenne'] };
   return <>
     <main ref={main} hidden={!active} className="app-content" aria-label={t('Moduł Kuchnia')}>
       <div className="screen-heading"><p className="overline">{t(heading[tab][0])}</p><h1 tabIndex={-1}>{t(heading[tab][1],tab==='kitchen'?'module':undefined)}</h1></div>
