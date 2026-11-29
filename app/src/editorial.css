@@ -139,6 +139,3 @@ html:root:is([data-theme="editorial"],[data-theme="bar"]) .app-shell .primary-na
 @media(prefers-color-scheme:dark){
  :root[data-theme="editorial"][data-mode="system"]{--ed-hero:#20211f;--ed-hero-text:#fff9ef;--ed-hero-sub:#e1d9cb;--ed-hero-over:#e7aa85;--ed-header:#242522;--ed-header-text:#fff9ef;--ed-fade-mid:#20211feb;--ed-fade-tail:#20211f2e}
 }
-
-/* Preserve original kitchen editorial photography independently of the shortcut grid. */
-.hc-kitchen-hero-photo{display:none}html:root[data-theme="editorial"] .hc-kitchen-hero{min-height:154px;position:relative;isolation:isolate}html:root[data-theme="editorial"] .hc-kitchen-hero-photo{display:block;position:absolute;right:0;top:0;width:62%;height:100%;object-fit:contain;object-position:right center;z-index:-2}html:root[data-theme="editorial"] .hc-kitchen-hero::before{background-image:linear-gradient(90deg,var(--ed-hero) 0%,var(--ed-hero) 31%,var(--ed-fade-mid) 43%,var(--ed-fade-tail) 70%);background-color:transparent} @media(min-width:700px){html:root[data-theme="editorial"] .hc-kitchen-hero{min-height:190px}}
