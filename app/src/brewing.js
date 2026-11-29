@@ -547,7 +547,7 @@ function renderHist(){
   if(!S.hist.length){setHTML($('hist'),'<p class="empty" style="margin:0">Brak zapisanych kaw. Oceń napar i zapisz go, a pojawi się tutaj. Pamiętam 100 ostatnich.</p>'); return;}
   setHTML($('hist'),S.hist.map((h,i)=>{
     const m=M[h.method], pr=m.presets[h.preset]||m.presets[0];
-    let when=''; try{when=new Date(h.ts).toLocaleString(currentLanguage()==='en'?'en-GB':'pl-PL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){}
+    let when=''; try{when=new Date(h.ts).toLocaleString(currentLanguage()==='uk'?'uk-UA':currentLanguage()==='en'?'en-GB':'pl-PL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){}
     const t=tasteOf(h.taste)||TASTES[2], b=BODIES.find(x=>x.k===h.body)||BODIES[1];
     const par=parOf(h);
     const adv=(h.adv&&h.adv[0])||'';
