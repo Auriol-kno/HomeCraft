@@ -18,14 +18,14 @@ export const homeTabs: { id: HomeTab; label: string; icon: string }[] = [
 ];
 export const usefulTabs = homeTabs.filter(x=>x.id!=='thermomix');
 const kitchenCards = [
-  {id:'recipes',title:'Książka kucharska',note:'600 przepisów, diety, ulubione i kcal',icon:ICONS.dishes},
-  {id:'fridge',title:'Moja lodówka',note:'Zapasy, terminy przydatności i braki',icon:ICONS.egg},
-  {id:'smart',title:'Szukaj według składników',note:'Wyszukiwanie przepisów i filtrowanie urządzeń',icon:ICONS.pot},
+  {id:'recipes',title:'Książka kucharska',note:'600 przepisów, diety, ulubione i kcal',icon:ICONS.book},
+  {id:'fridge',title:'Moja lodówka',note:'Zapasy, terminy przydatności i braki',icon:ICONS.fridge},
+  {id:'smart',title:'Szukaj według składników',note:'Wyszukiwanie przepisów i filtrowanie urządzeń',icon:ICONS.ingredients},
   {id:'shopping',title:'Lista zakupów',note:'Produkty pogrupowane według działów sklepu',icon:ICONS.scale},
   {id:'plan',title:'Zaplanuj gotowanie',note:'Planowanie jednego dania krok po kroku',icon:ICONS.timer},
   {id:'expenses',title:'Kontrola wydatków',note:'Budżet, kategorie i historia zakupów',icon:ICONS.modes},
 ] as const;
-const shortcuts=[{id:'coffee',title:'Kawa',icon:ICONS.coffee},{id:'tea',title:'Herbata',icon:'M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9m12 1h3v5h-3M8 3v3'},{id:'fermentation',title:'Fermentacja',icon:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8'},{id:'fryer',title:'Air Fryer',icon:ICONS.fryer},{id:'thermomix',title:'Thermomix',icon:'M3 20h18v2H3zM5 20l1-7h12l1 7M8 13 6 5h10l-2 8M5 5h12V3H5zM16 7h3v4h-4M10 16h4v2h-4z'},{id:'timers',title:'Minutnik',icon:ICONS.timer},...kitchenCards,...homeTabs.filter(x=>['eggs','cook','measures'].includes(x.id)).map(x=>({id:x.id,title:x.label,icon:x.icon}))];
+const shortcuts=[{id:'coffee',title:'Kawa',icon:ICONS.coffee},{id:'tea',title:'Herbata',icon:'M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9m12 1h3v5h-3M8 3v3'},{id:'fermentation',title:'Fermentacja',icon:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8'},{id:'fryer',title:'Air Fryer',icon:ICONS.fryer},{id:'thermomix',title:'Thermomix',icon:ICONS.mixer},{id:'timers',title:'Minutnik',icon:ICONS.timer},...kitchenCards,...homeTabs.filter(x=>['eggs','cook','measures'].includes(x.id)).map(x=>({id:x.id,title:x.label,icon:x.icon}))];
 const shortcutKey='homecraft.shortcuts.v1';
 function KitchenLanding({onTab,onPlan,onShop,onShortcut}:{onTab:(tab:HomeTab)=>void;onPlan?:()=>void;onShop?:()=>void;onShortcut?:(id:string)=>void}){
  const robot=useRobot();
