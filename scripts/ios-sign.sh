@@ -22,7 +22,17 @@ test "$app" = "$APPLE_TEAM_ID.pl.kno.homecraft"
 mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 cp "$tmp/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
 cp "$tmp/profile.mobileprovision" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$uuid.mobileprovision"
-xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath ios-build/HomeCraft.xcarchive DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" PROVISIONING_PROFILE_SPECIFIER="$uuid" MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" archive
+# Reserve a new build-number range above the previously uploaded integer builds.
+# Include the attempt so rerunning a workflow does not reuse the same number.
+run=${GITHUB_RUN_NUMBER:-1}
+attempt=${GITHUB_RUN_ATTEMPT:-1}
+[[ "$run" =~ ^[1-9][0-9]*$ && "$attempt" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid build sequence"; exit 1; }
+major=$((1000 + run / 100))
+minor=$((run % 100))
+(( major <= 9999 && attempt <= 99 )) || { echo "Build sequence out of range"; exit 1; }
+build_number="$major.$minor.$attempt"
+echo "HomeCraft build number: $build_number"
+xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath ios-build/HomeCraft.xcarchive DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" PROVISIONING_PROFILE_SPECIFIER="$uuid" MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION="$build_number" archive
 cat > "$tmp/export.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
