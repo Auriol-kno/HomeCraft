@@ -673,3 +673,7 @@ html:root .hc-profile-list .hc-ghost{padding:6px 12px;font-size:14px}
 /* Center every dynamic glyph independently of legacy nav icon alignment. */
 :root .app-shell .primary-nav button.dynamic-module-button .nav-icon{display:grid!important;place-items:center!important;box-sizing:border-box;padding:0!important;gap:0!important}
 :root .app-shell .primary-nav button.dynamic-module-button .nav-icon svg{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;display:block;flex:none}
+
+/* Recessed central navigation button, retaining theme accent and geometry. */
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon{box-shadow:inset 4px 5px 9px #0004,inset -3px -4px 8px #ffffff35,0 0 0 1px var(--line)!important;transition:box-shadow .15s ease}
+:root .app-shell .primary-nav button.dynamic-module-button:active .nav-icon{box-shadow:inset 6px 7px 12px #0006,inset -2px -3px 6px #ffffff25!important}
