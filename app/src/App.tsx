@@ -15,6 +15,7 @@ import { Backup, lastBackup } from './Backup';
 import { readPreferences, savePreferences, type Preferences } from './preferences';
 import { startLocalization, t } from './i18n';
 import './modules/modules.css';
+import './modules/coffee-lab.css';
 import { t as tm } from './modules/en';
 import { FryerModule, fryerTabs, type FryerTab } from './modules/FryerModule';
 import { FryerSettingsPanel } from './modules/FryerDeviceSettings';
@@ -157,7 +158,7 @@ export function App() {
   </main>
   {dock&&module==='coffee'&&<div className="control-dock" role="group" aria-label={t('Sterowanie parzeniem')}>
    <div className="dock-time"><b>{clock(status.seconds)}</b><span>{status.running?t('parzenie trwa'):status.seconds>0?t('pauza'):t('gotowy')}</span></div>
-   <button className="dock-main" onClick={()=>document.getElementById('mainBtn')?.click()}>{status.running?t('Stop'):status.seconds>0?t('Wznów'):t('Start')}</button>
+   <button className="dock-main" onClick={()=>document.getElementById(status.running?'brewPause':'mainBtn')?.click()}>{status.running?t('Pauza'):status.seconds>0?t('Wznów'):t('Start')}</button>
    <button className="dock-reset" onClick={()=>document.getElementById('resetBtn')?.click()}>{t('Zeruj')}</button>
   </div>}
   <FryerModule active={module==='fryer'} tab={fryerTab} onTab={x=>go('fryer',x)} onPlan={()=>go('plan','plan')}/>

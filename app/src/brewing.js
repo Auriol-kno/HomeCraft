@@ -1,7 +1,12 @@
 import { translate, currentLanguage, setText, setHTML, setAttr } from './i18n';
 import { gearById, parseGear, GEAR_KEY, GRINDERS, MACHINES } from './modules/coffee-gear-data';
 import { selectCoffeeGear } from './modules/CoffeeGear';
-import { M, ORDER, DEF } from './recipes';
+import { M, ORDER, DEF, isMethod } from './recipes';
+import { normalizeMethodOrder, moveMethod, METHOD_ORDER_KEY } from './modules/coffee-lab-methods';
+import { coffeeText as ct } from './modules/coffee-lab-language';
+import { labMethod, labStages, labTip, preparation, stageNames } from './modules/coffee-lab-stages';
+import { newLabId, readLab, updateCup, LEGACY_KEY as KEY } from './modules/coffee-lab-store';
+import { dialMarkup, paintDial } from './modules/timer-dial';
 const HIST_MAX=100;
 import { loadStore, saveStore, addCoffee, findById, recent, touch, summarize, bestEntry, loadPhotos, savePhoto, makeThumb } from './coffees';
 import { advise as adviseCore, TASTES, BODIES, tasteOf } from './advice';
@@ -13,7 +18,6 @@ export function initBrewing(navigate, notify) {
 'use strict';
 const $=id=>document.getElementById(id);
 const L=584.34;
-const KEY='cremalab.iphone.v3';
 let S=JSON.parse(JSON.stringify(DEF));
 function load(){
   try{
@@ -23,7 +27,7 @@ function load(){
     const v=JSON.parse(raw); if(!v||typeof v!=='object') return;
     if(v.params) ORDER.forEach(k=>{ if(v.params[k]) S.params[k]=Object.assign({},S.params[k],v.params[k]); });
     if(v.pidx) ORDER.forEach(k=>{ if(typeof v.pidx[k]==='number'&&M[k].presets[v.pidx[k]]) S.pidx[k]=v.pidx[k]; });
-    if(M[v.method]) S.method=v.method;
+    if(isMethod(v.method)) S.method=v.method;
     if(typeof v.pre==='boolean') S.pre=v.pre;
     if(v.grinder==='lelit'||v.grinder==='kpro') S.grinder=v.grinder;
     if(v.lelit&&typeof v.lelit==='object') S.lelit=Object.assign({},S.lelit,v.lelit);
@@ -33,16 +37,21 @@ function load(){
     if(v.anna===true) S.anna=true;
     if(v.alerts&&typeof v.alerts==='object') S.alerts=Object.assign({},S.alerts,v.alerts);
     if(v.maint&&typeof v.maint==='object') S.maint={shots:+v.maint.shots||0,grams:+v.maint.grams||0,items:Object.assign({},v.maint.items||{})};
-    if(!old&&Array.isArray(v.hist)) S.hist=v.hist.filter(h=>h&&M[h.method]).slice(0,HIST_MAX);
+    if(!old&&Array.isArray(v.hist)) S.hist=v.hist.filter(h=>h&&isMethod(h.method)).slice(0,HIST_MAX);
   }catch(e){}
 }
 const MILK={none:{n:'Bez mleka'},cortado:{n:'Cortado',ml:60,t:'55–60'},flat:{n:'Flat white',ml:110,t:'55–60'},capp:{n:'Cappuccino',ml:150,t:'60–65'},latte:{n:'Latte',ml:220,t:'60–65'}};
 const ROAST={light:{n:'Jasne',pid:96},medium:{n:'Średnie',pid:94},dark:{n:'Ciemne',pid:91}};
 load();
 if(!S.anna){S.anna=true; S.pre=false; if(S.params.espresso.temp===93) S.params.espresso.temp=94; try{localStorage.setItem(KEY,JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(KEY)||'{}'),{anna:true,pre:false})));}catch(e){}}
-function persist(){window.dispatchEvent(new CustomEvent('crema:data'));try{localStorage.setItem(KEY,JSON.stringify({method:S.method,pre:S.pre,pidx:S.pidx,params:S.params,grinder:S.grinder,lelit:S.lelit,milk:S.milk,roast:S.roast,warm:S.warm,anna:S.anna,maint:S.maint,alerts:S.alerts,hist:S.hist}));}catch(e){}}
+function persist(){window.dispatchEvent(new CustomEvent('crema:data'));try{localStorage.setItem(KEY,JSON.stringify({method:S.method,pre:S.pre,pidx:S.pidx,params:standardParams?{...S.params,[custom.method]:standardParams}:S.params,grinder:S.grinder,lelit:S.lelit,milk:S.milk,roast:S.roast,warm:S.warm,anna:S.anna,maint:S.maint,alerts:S.alerts,hist:S.hist}));}catch(e){}}
 
 let run=false, el=0, t0=0, wl=null, shotCounted=false;
+let brewId=null, recorded=false, completed=false, custom=null, standardParams=null, brewDetails=null;
+const brewLength=d=>d.steps.at(-1).b;
+const stopAt=d=>(custom || d.lab) ? brewLength(d) : d.m.tmax;
+const two=n=>String(n).padStart(2,'0');
+const stamp=t=>{const s=Math.max(0,Math.ceil(t));return two(Math.floor(s/60))+':'+two(s%60);};
 const R={stars:0,taste:null,body:null};
 
 const num=n=>{const r=Math.round(n*10)/10; return (r%1===0?String(r):r.toFixed(1)).replace('.',currentLanguage()==='en'?'.':',');};
@@ -84,6 +93,7 @@ const LABEL_POS=[[66,264],[76,121],[150,70],[224,121],[234,264]];
 /* ---------- model ---------- */
 function model(){
   const k=S.method, m=M[k], p=S.params[k], pr=m.presets[S.pidx[k]];
+  const lab=labMethod(k);
   const isE=k==='espresso';
   const water=isE?Math.round(p.dose*p.ratio*10)/10:Math.round(p.dose*p.ratio);
   const timeGauge=(w0,w1,sub)=>({val:el,max:m.tmax,band:[w0,Math.min(w1,m.tmax)],
@@ -125,6 +135,14 @@ function model(){
         {a:w0,b:w1,l:'Strumień jaśnieje: zdejmij z płyty'},
         {a:w1,b:w1+20,l:'Schłodź dół pod zimną wodą i nalej'}],
       tip:'Kawiarki nie ubijaj i nie usypuj górki. Gorzka: zdejmij wcześniej, niższa moc płyty, grubiej ('+gtxt(Math.min(10,p.grind+.3))+'). Kwaśna lub słaba: drobniej ('+gtxt(Math.max(0,p.grind-.3))+') i gorętsza woda na start.'};
+  }else if(lab){
+    const total=custom?.seconds || pr.seconds;
+    const steps=labStages(lab,total,Math.round(p.dose*2),water).map(x=>({
+      ...x, l:ct(stageNames[x.name])+(x.grams?' · '+x.grams+' g':'')+' · '+ct(x.instruction),
+    }));
+    const end=steps.at(-1).b;
+    d={lab,w0:steps.at(-1).a,w1:end,g:timeGauge(steps.at(-1).a,end,''),steps,tip:ct(labTip)};
+    d.g.max=end; d.g.labels=[0,.25,.5,.75,1].map(f=>mss(end*f));
   }else{
     const sug=pr.sugar;
     d={w0:150,w1:210,g:timeGauge(150,210,'PIANKA OK. '+mss(150)+'–'+mss(210)),
@@ -133,6 +151,14 @@ function model(){
         {a:150,b:210,l:'Pianka rośnie: zdejmij tuż przed wrzeniem'},
         {a:210,b:230,l:'Nalej powoli, najpierw piankę'}],
       tip:'Nie dopuść do wrzenia, bo pianka zniknie i kawa zgorzknieje. Mało pianki: mniej mieszania, wolniejsze grzanie i drobniej ('+gtxt(Math.max(0,p.grind-.2))+').'};
+  }
+  if(custom?.seconds && !lab){
+    const factor=custom.seconds/brewLength(d);
+    d.steps=d.steps.map(x=>({...x,a:x.a*factor,b:x.b*factor}));
+    d.w0*=factor; d.w1*=factor;
+    if(d.flow)d.flow*=factor;
+    if(!isE && k!=='v60')d.g=timeGauge(d.w0,d.w1,'');
+    if(!isE && k!=='v60'){d.g.max=custom.seconds;d.g.band=[d.w0,d.w1];d.g.labels=[0,.25,.5,.75,1].map(f=>mss(custom.seconds*f));}
   }
   return Object.assign({k,m,p,pr,isE,water},d);
 }
@@ -202,7 +228,8 @@ function buildSliders(){
 const SCENES={espresso:'sEspresso',aeropress:'sAero',v60:'sV60',french:'sFrench',turkish:'sTurkish',moka:'sMoka'};
 function buildAll(){
   document.querySelectorAll('#tabs button').forEach(b=>{const selected=b.dataset.m===S.method;b.setAttribute('aria-selected',selected?'true':'false');b.tabIndex=selected?0:-1;});
-  buildPresets(); buildSliders(); grinderUi(); annaUi(); renderHomeCoffee();
+  buildPresets(); buildSliders(); grinderUi(); annaUi(); renderHomeCoffee(); syncMethodButtons();
+  document.querySelector('.visual-details').hidden=!!labMethod(S.method);
   setText($('guideCtaSub'),gearSummary());
   $('preRow').hidden=S.method!=='espresso';
   $('coldNote').hidden=!!M[S.method].temp;
@@ -215,6 +242,7 @@ function buildAll(){
 /* ---------- scene ---------- */
 function show(id,on){ $(id).style.opacity=on?1:0; }
 function sceneUpdate(d){
+  if(d.lab) return;
   const k=d.k, idle=el===0&&!run;
   let cupF=0, label='', right='';
   const steam=$('steam');
@@ -330,9 +358,15 @@ function tongue(ySurf,ey){
 const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- frame update ---------- */
-function update(){
+const stageLabels={
+  get espresso(){return S.pre?['pre','extract','stop']:['extract','stop'];},
+  aeropress:['pour','stir','steep','press'],v60:['bloom','bloom','pour','wait','pour','drain'],
+  get french(){return S.pidx.french===2?['pour','steep','break','wait','press']:['pour','steep','stir','press'];},
+  moka:['heat','flow','stop','cool'],turkish:['pour','heat','foam','serve'],
+};
+function update(d=model()){
   notify({ running:run, method:M[S.method].name, seconds:el });
-  const d=model(), p=d.p, m=d.m, g=d.g;
+  const p=d.p, m=d.m, g=d.g;
   setText($('chip'),mname(d.k).toUpperCase()+' · 1:'+num(p.ratio));
   if(!$('guide').hidden&&GID()==='brew') guideLive(d);
   setText($('stepsTitle'),'KROKI · '+m.name.toUpperCase());
@@ -348,49 +382,57 @@ function update(){
   setHTML($('tMain'),d.isE?num(Math.floor(el*10)/10)+'<span>s</span>':mss(el));
   setText($('tSub'),g.sub);
 
-  const tm=m.tmax;
+  const tm=stopAt(d);
   const tl=x=>d.isE?String(Math.round(x))+(x===tm?' s':''):mss(x);
   setHTML($('bTicks'),[0,tm/3,tm*2/3,tm].map(x=>'<span>'+tl(x)+'</span>').join(''));
 
   const idle=el===0&&!run; let ph,col;
   if(idle){ph='GOTOWY'; col='var(--muted)';}
+  else if(completed){ph=ct(stageNames.finish);col='var(--good)';}
+  else if(d.lab){ph=d.steps.find(x=>el>=x.a&&el<x.b)?.l || ct(stageNames.finish);col='var(--accent)';}
   else if(el>d.w1){ph=d.k==='turkish'?'ZDEJMIJ Z OGNIA!':'ZA DŁUGO'; col='var(--bad)';}
   else if(el>=d.w0){ph={espresso:'OKNO DOCELOWE',aeropress:'PRASOWANIE',v60:'KONIEC SPŁYWANIA',french:'WCIŚNIJ TŁOK',moka:'ZDEJMIJ Z PŁYTY',turkish:'PIANKA ROŚNIE'}[d.k]; col='var(--good)';}
   else{const c=d.steps.find(x=>el>=x.a&&el<x.b)||d.steps[0]; ph=c.l.toUpperCase(); col='var(--accent)';}
-  if(!run&&el>0) ph+=' · PAUZA';
+  if(!run&&el>0&&!completed) ph+=' · PAUZA';
   { // new brew panel
-    let nice;
-    if(idle) nice='Gotowy';
-    else if(el>d.w1) nice=d.k==='turkish'?'Zdejmij z ognia!':'Za długo';
-    else if(el>=d.w0) nice={espresso:'Okno docelowe',aeropress:'Prasowanie',v60:'Koniec spływania',french:'Wciśnij tłok',moka:'Zdejmij z płyty',turkish:'Pianka rośnie'}[d.k];
-    else if(d.isE) nice='Parzenie';
-    else {const c=d.steps.find(x=>el>=x.a&&el<x.b)||d.steps[0]; nice=c.l;}
-    if(!run&&el>0) nice+=' · pauza';
-    if($('bPh').textContent!==nice) setText($('bPh'),nice);
-    $('bDot').style.background=idle?'var(--muted)':col==='var(--accent)'?'var(--good)':col;
-    setText($('bTime'),d.isE?(Math.floor(el*10)/10).toFixed(1).replace('.',currentLanguage()==='en'?'.':','):mss(el)); setText($('bTimeU'),d.isE?'s':'min');
-    $('brewProgress').style.setProperty('--progress',pct(el/d.w1));
-    $('brewProgress').setAttribute('aria-valuenow',String(Math.round(clamp(el/d.w1,0,1)*100)));
-    setAttr($('brewProgress'),'aria-valuetext',Math.round(clamp(el/d.w1,0,1)*100)+'% czasu docelowego');
-    setText($('bTarget'),{espresso:'Cel '+d.w0+'–'+d.w1+' s',aeropress:'Prasowanie od '+mss(d.w0),v60:'Spływanie do '+mss(d.w1),french:'Tłok o '+mss(d.w0),turkish:'Zdejmij do '+mss(d.w1),moka:'Zdejmij ok. '+mss(d.w0)}[d.k]);
-    let gv,gmax,gb,lbl,val,unit;
-    if(d.isE){gv=g.val; gmax=16; gb=[8,12]; lbl='Symulacja ciśnienia'; val=g.val.toFixed(1).replace('.',currentLanguage()==='en'?'.':','); unit='bar';}
-    else if(d.k==='v60'){gv=g.val; gmax=g.max; gb=[g.max*.95,g.max]; lbl='Woda w dripperze'; val=String(Math.round(g.val)); unit='g';}
-    else {gv=el; gmax=d.w1; gb=[d.w0,d.w1]; lbl=el<d.w0?'Do kolejnego kroku':'Okno'; val=mss(Math.max(0,(el<d.w0?d.w0:d.w1)-el)); unit='';}
-    setText($('bLbl'),lbl); setText($('bVal'),val); setText($('bUnit'),unit);
-    const P=v=>{const a=Math.PI*(1-clamp(v/gmax,0,1)); return [70+52*Math.cos(a),72-52*Math.sin(a)];};
-    const pa=P(gb[0]), pb=P(gb[1]);
-    $('bBand').setAttribute('d','M'+pa[0].toFixed(1)+' '+pa[1].toFixed(1)+' A52 52 0 0 1 '+pb[0].toFixed(1)+' '+pb[1].toFixed(1));
-    const na=Math.PI*(1-clamp(gv/gmax,0,1)); $('bNeedle').setAttribute('x2',(70+44*Math.cos(na)).toFixed(1)); $('bNeedle').setAttribute('y2',(72-44*Math.sin(na)).toFixed(1));
+    const short=stageLabels[d.k];
+    const idx=d.steps.findIndex(step=>el>=step.a&&el<step.b);
+    const done=idx<0 && el>0;
+    const current=d.steps[Math.max(idx,0)];
+    const title=done?ct(stageNames.finish):ct(stageNames[current.name||short[idx < 0 ? 0 : idx]]);
+    const phase=done?ct(stageNames.finish):current.l;
+    const duration=brewLength(d);
+    const left=done?0:current.b-el;
+    const secondary=done?'':phase;
+    const phaseText=idle?ct(['Gotowy','Ready','Готовий']):title+(!run&&!done?' · '+ct(stageNames.wait):'');
+    if($('bPh').dataset.v!==phaseText){setText($('bPh'),phaseText); $('bPh').dataset.v=phaseText;}
+    const clockText=d.isE && !custom ? (Math.floor(el*10)/10).toFixed(1).replace('.',currentLanguage()==='en'?'.':',') : stamp(left);
+    if($('bTime').textContent!==clockText) $('bTime').textContent=clockText;
+    $('bTimeU').textContent=d.isE&&!custom?'s':'';
+    $('bStageHint').textContent=secondary;
+    $('bTarget').textContent='/ '+stamp(d.isE&&!custom?duration:current.b-current.a);
+    $('brewProgress').setAttribute('aria-valuenow',String(Math.round(clamp(el/duration,0,1)*100)));
+    paintDial($('brewProgress'),el/duration,d.steps.slice(1).map(step=>step.a/duration));
+    const list=d.steps.map((step,index)=>({
+      name:ct(stageNames[step.name||short[index]]), time:stamp(step.b-step.a),
+    })).concat({name:ct(stageNames.finish),time:'✓'});
+    const timeline=list.map((step,index)=>{
+      const state=index===(done?list.length-1:idx)?' aria-current="step"':index<idx||done?' data-done="true"':'';
+      return '<li'+state+'><i aria-hidden="true"></i><b>'+esc(step.name)+'</b><small>'+step.time+'</small></li>';
+    }).join('');
+    if($('bTimeline').dataset.v!==timeline){$('bTimeline').innerHTML=timeline;$('bTimeline').dataset.v=timeline;}
+    const units=d.k==='moka'||d.k==='turkish'?' ml':' g';
+    const metrics=[num(p.dose)+' g',num(d.water)+units,m.temp?p.temp+' °C':'—',stamp(duration)];
+    $('bWaterLabel').textContent=d.isE?ct(['Cel naparu','Target yield','Вихід напою']):ct(['Woda','Water','Вода']);
+    for(const [index,value] of metrics.entries()) $('bMetric'+index).textContent=value;
+    const pause=$('brewPause');
+    pause.disabled=!run;
+    $('mainBtn').disabled=run;
+    $('brewStartLabel').textContent=completed?ct(['Od nowa','Restart','Спочатку']):el>0&&!run?ct(['Wznów','Resume','Продовжити']):'Start';
+
   }
   const phEl=$('phase'); phEl.style.color=col;
   if(phEl.lastChild.textContent!==ph) setText(phEl.lastChild,ph);
-
-  const mb=$('mainBtn'); const lbl=run?'STOP':el>0?'WZNÓW':'START';
-  if(mb.dataset.l!==lbl){
-    mb.dataset.l=lbl; mb.classList.toggle('run',run);
-    setHTML(mb,(run?'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>')+lbl);
-  }
 
   setHTML($('tDose'),num(p.dose)+'<span> g</span>');
   setText($('tWaterK'),d.isE?'CEL NAPARU':(d.k==='turkish'||d.k==='moka')?'WODA (ML)':'WODA');
@@ -460,7 +502,7 @@ $('applyBtn').addEventListener('click',()=>{
 $('saveBtn').addEventListener('click',()=>{
   const a=currentAdvice(); if(!a||!R.stars) return;
   const p=S.params[S.method];
-  S.hist.unshift({ts:Date.now(),method:S.method,preset:S.pidx[S.method],dose:p.dose,ratio:p.ratio,temp:p.temp,grind:p.grind,grinder:G(),gearId:selectedGrinder()?.id||null,machineId:selectedMachine()?.id||null,ldial:S.lelit.dial,ltime:S.lelit.time,
+  S.hist.unshift({ts:Date.now(),...(linked?{brewId}:{}),method:S.method,preset:S.pidx[S.method],dose:p.dose,ratio:p.ratio,temp:p.temp,grind:p.grind,grinder:G(),gearId:selectedGrinder()?.id||null,machineId:selectedMachine()?.id||null,ldial:S.lelit.dial,ltime:S.lelit.time,
     time:el>0?Math.round(el*10)/10:null,stars:R.stars,taste:R.taste,body:R.body||'ok',z:a.z,adv:a.rows.map(r=>r[0]+': '+r[1]),delta:a.delta,
     coffee:CS.current,cn:(findById(CS,CS.current)||{}).name||null});
   if(CS.current){touch(CS,CS.current);saveCoffees();}
@@ -570,9 +612,9 @@ $('hist').addEventListener('click',e=>{
 });
 function loadEntry(i,next){
   const h=S.hist[i]; if(!h) return;
-  stopRun(); el=0;
+  clearRun();
   if(h.coffee&&findById(CS,h.coffee)){CS.current=h.coffee;saveCoffees();}
-  S.method=h.method; S.pidx[h.method]=h.preset||0;
+  clearCustom(); S.method=h.method; S.pidx[h.method]=h.preset||0;
   const P=S.params[h.method]; P.dose=h.dose; P.ratio=h.ratio; if(h.temp!=null) P.temp=h.temp; P.grind=h.grind;
   const sameGrinder=h.gearId===selectedGrinder()?.id||(h.grinder==='lelit'&&G()==='lelit'&&!h.gearId);
   if(sameGrinder&&G()==='lelit'){if(h.ldial!=null) S.lelit.dial=h.ldial; if(h.ltime!=null) S.lelit.time=h.ltime;}
@@ -582,24 +624,88 @@ function loadEntry(i,next){
 }
 $('clearHist').addEventListener('click',()=>{if(!window.confirm(translate('Usunąć zapisaną historię parzeń?'))) return; S.hist=[]; persist(); renderHist(); renderCoffees(); renderHomeCoffee();});
 
-/* ---------- events ---------- */
+/* ---------- methods and presets ---------- */
+const methodIcons={
+  chemex:'M7 3h10l-2 5-2 3 4 7a2 2 0 0 1-2 3H9a2 2 0 0 1-2-3l4-7-2-3ZM9 8h6m-5 3 4-2m-6 8h8',
+  clever:'M3 5h16l-3 9H6Zm16 1h2v5h-4M8 14v3h6v-3M6 20h10',
+  kalita:'M2 6h20l-5 8H7Zm5 8h10l2 3H5Zm2-7 1 6m2-6v6m3-6-1 6',
+  origami:'M2 6h20l-7 11H9Zm4 0 4 11m1-11 1 11m2-11-1 11m5-11-3 11m-7 3h8',
+  batch:'M4 3h15v5H4Zm1 5v10M3 21h18M8 12h9l2 7H7Zm10 1h2v4h-1m-7-9v2',
+  switch:'M3 5h18l-6 9H9Zm5 12h8v3H8Zm4-3v6m4-3 4-3',
+  wilfa:'M4 4h16l-3 10H7Zm-1 1H2v5h4m12 4h3v3h-5m-8 1h8l1 3H7Z',
+  cupping:'M3 10h14v3a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6Zm14 1h2a2 2 0 0 1 0 4h-3M5 21h12m-6-14 6-4',
+};
+let methodOrder;
+try{methodOrder=normalizeMethodOrder(JSON.parse(localStorage.getItem(METHOD_ORDER_KEY)||'null'));}catch{methodOrder=[...ORDER];}
+const methodTitle=k=>k==='turkish'?ct(['Po turecku','Turkish coffee','Кава по-турецьки']):k==='moka'?ct(['Kawiarka','Moka pot','Гейзерна кавоварка']):k==='v60'?'Hario V60':mname(k);
+const methodLabel=k=>k==='french'?'French press':methodTitle(k);
+const iconMarkup=k=>'<svg aria-hidden="true">'+(methodIcons[k]?'<path d="'+methodIcons[k]+'"/>':'<use href="#i-'+k+'"/>')+'</svg>';
+function syncMethodButtons(){
+  for(const b of $('tabs').querySelectorAll('button')){
+    const selected=b.dataset.m===S.method;
+    b.setAttribute('aria-selected',String(selected)); b.tabIndex=selected?0:-1;
+    b.lastElementChild.textContent=methodLabel(b.dataset.m);
+  }
+  const index=methodOrder.indexOf(S.method);
+  $('methodEarlier').disabled=index===0;
+  $('methodLater').disabled=index===methodOrder.length-1;
+  $('methodEarlier').setAttribute('aria-label',ct(['Przesuń wybraną metodę wcześniej','Move selected method earlier','Перемістити вибраний метод раніше']));
+  $('methodLater').setAttribute('aria-label',ct(['Przesuń wybraną metodę później','Move selected method later','Перемістити вибраний метод пізніше']));
+}
+function paintMethods(){
+  $('tabs').innerHTML=methodOrder.map(k=>'<button type="button" role="tab" draggable="true" data-m="'+k+'">'+iconMarkup(k)+'<span></span></button>').join('');
+  for(const svg of $('tabs').querySelectorAll('svg')) svg.setAttribute('viewBox','0 0 24 24');
+  syncMethodButtons();
+}
+function reorder(id,target){
+  if(!isMethod(id)||!isMethod(target)||id===target)return;
+  methodOrder=moveMethod(methodOrder,id,target);
+  try{localStorage.setItem(METHOD_ORDER_KEY,JSON.stringify(methodOrder));}catch{toast('Brak miejsca w pamięci telefonu');}
+  const parent=$('tabs');
+  for(const key of methodOrder) parent.append(parent.querySelector('[data-m="'+key+'"]'));
+  syncMethodButtons();
+  $('methodOrderStatus').textContent=methodLabel(id)+' · '+(methodOrder.indexOf(id)+1)+' / '+methodOrder.length;
+}
+$('methodEarlier').addEventListener('click',()=>{reorder(S.method,methodOrder[methodOrder.indexOf(S.method)-1]);if($('methodEarlier').disabled)$('methodLater').focus();});
+$('methodLater').addEventListener('click',()=>{reorder(S.method,methodOrder[methodOrder.indexOf(S.method)+1]);if($('methodLater').disabled)$('methodEarlier').focus();});
+$('tabs').addEventListener('dragstart',e=>{
+  const id=e.target.closest('[data-m]')?.dataset.m;
+  if(id && e.dataTransfer){e.dataTransfer.setData('text/homecraft-method',id);e.dataTransfer.effectAllowed='move';}
+});
+$('tabs').addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('text/homecraft-method'))e.preventDefault();});
+$('tabs').addEventListener('drop',e=>{
+  const target=e.target.closest('[data-m]')?.dataset.m, id=e.dataTransfer?.getData('text/homecraft-method');
+  if(id&&target){e.preventDefault();reorder(id,target);$('tabs').querySelector('[data-m="'+id+'"]')?.focus();}
+});
 $('tabs').addEventListener('keydown',e=>{
  const buttons=[...$('tabs').querySelectorAll('button')], i=buttons.indexOf(document.activeElement);
  const offset={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
- if(offset==null&&e.key!=='Home'&&e.key!=='End') return;
+ if(i<0||offset==null&&e.key!=='Home'&&e.key!=='End') return;
  e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+offset+buttons.length)%buttons.length;
- buttons[n].focus();buttons[n].click();
+ if(e.altKey&&offset!=null){reorder(buttons[i].dataset.m,buttons[n].dataset.m);buttons[i].focus();}
+ else{buttons[n].focus();buttons[n].click();}
 });
-$('tabs').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-m]'); if(!b||b.dataset.m===S.method) return;
-  if(run&&!window.confirm(translate('Zmienić metodę i zakończyć bieżące parzenie?'))) return;
-  stopRun(); el=0; resetAlerts(); S.method=b.dataset.m; R.stars=0; R.taste=null; R.body=null; persist(); buildAll();
-});
-$('presets').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-i]'); if(!b) return;
-  const i=+b.dataset.i; S.pidx[S.method]=i; S.params[S.method].ratio=M[S.method].presets[i].r; if(M[S.method].presets[i].d) S.params[S.method].dose=M[S.method].presets[i].d;
-  persist(); buildPresets(); buildSliders(); update(); renderRating();
-});
+function clearCustom(){
+  if(custom){S.params[custom.method]=standardParams; custom=null; standardParams=null;}
+}
+function selectMethod(id){
+  if(!isMethod(id)||id===S.method&&!custom) return true;
+  if(run&&!window.confirm(translate('Zmienić metodę i zakończyć bieżące parzenie?'))) return false;
+  clearRun(); clearCustom(); S.method=id; R.stars=0; R.taste=null; R.body=null; persist(); buildAll();
+  return true;
+}
+$('tabs').addEventListener('click',e=>{const id=e.target.closest('button[data-m]')?.dataset.m;if(id) selectMethod(id);});
+function usePreset(i){
+  const preset=M[S.method].presets[i]; if(!preset) return false;
+  if(run&&!window.confirm(translate('Zmienić metodę i zakończyć bieżące parzenie?'))) return false;
+  if(run||custom||completed) clearRun();
+  clearCustom(); S.pidx[S.method]=i;
+  const p=S.params[S.method];p.ratio=preset.r;
+  if(preset.d)p.dose=preset.d;
+  if(preset.temp)p.temp=preset.temp;
+  persist(); buildAll();return true;
+}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b) usePreset(+b.dataset.i);});
 $('sliders').addEventListener('input',e=>{
   const t=e.target; if(!t.dataset.k) return;
   if(t.dataset.k==='temp'&&S.method==='espresso') setTimeout(()=>{setText($('pidVal'),S.params.espresso.temp);},0);
@@ -649,7 +755,7 @@ const PATTERN={
   over:()=>{tone(440,0,.35,.3,'square'); tone(330,.4,.5,.3,'square');}
 };
 const KCOL={step:'#CC8B5E',near:'#E8BB7C',stop:'#8FD3A8',done:'#8FD3A8',over:'#F27B6C'};
-function say(t){ try{ if(!S.alerts.voice||!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(translate(t)); u.lang=currentLanguage()==='en'?'en-GB':'pl-PL'; u.rate=1.05; speechSynthesis.speak(u);}catch(e){} }
+function say(t){ try{ if(!S.alerts.voice||!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(translate(t)); u.lang=currentLanguage()==='uk'?'uk-UA':currentLanguage()==='en'?'en-GB':'pl-PL'; u.rate=1.05; speechSynthesis.speak(u);}catch(e){} }
 function tint(k){
   document.body.dataset.tint=k; $('guide').dataset.tint=k; document.body.style.setProperty('--tintc',KCOL[k]);
   clearTimeout(tintT); if(k==='step'||k==='near') tintT=setTimeout(()=>{ if(document.body.dataset.tint===k) clearTint(); },k==='step'?1600:6000);
@@ -674,7 +780,9 @@ function events(d){
   const E=[], mid=(d.w0+d.w1)/2, N=mname(d.k).toUpperCase();
   d.steps.forEach((x,i)=>{ if(i>0||x.a>0) E.push({t:x.a,k:'step',main:x.l,say:x.l}); });
   const add=(t,k,main,hint,sayT)=>E.push({t,k,main,hint,sub:N,say:sayT||main});
-  if(d.k==='espresso'){
+  if(d.lab){
+    add(d.w1,'done',ct(stageNames[d.lab.kind==='tasting'?'taste':'finish']),ct(labTip));
+  }else if(d.k==='espresso'){
     add(d.w0,'near','Okno ekstrakcji','Patrz na wagę: cel '+num(d.water)+' g','Okno. Patrz na wagę');
     add(mid,'stop','Zatrzymaj pompę','Napój ≈ '+num(d.water)+' g · PUMP w dół','Zatrzymaj ekstrakcję');
     add(d.w1,'over','Za długo!','Zatrzymaj teraz. Następnym razem zmiel grubiej','Za długo, zatrzymaj');
@@ -708,6 +816,23 @@ function checkAlerts(d){
   if(missed) fire(Object.assign({},missed,{sub:'POMINIĘTY ALERT',hint:'Spóźnienie: '+mss(el-missed.t)+'. '+(missed.hint||'')}));
 }
 function resetAlerts(){shotCounted=false; fired={}; clearTint(); $('flash').hidden=true;}
+function clearRun(){
+  stopRun(); el=0; completed=false; brewId=null; brewDetails=null; recorded=false; resetAlerts(); $('ratePrompt').hidden=true;
+}
+function recordBrew(){
+  if(!brewId||!brewDetails||recorded||el<=0) return;
+  recorded=updateCup({...brewDetails,id:brewId,at:Date.now(),seconds:Math.round(el*10)/10,quality:null,sensory:null,crema:null,cost:null,caffeine:null});
+  if(!recorded) toast(ct(['Nie udało się zapisać naparu w dzienniku.','Could not save the brew to the journal.','Не вдалося зберегти напій у журналі.']));
+}
+function snapshotBrew(d){
+  return {
+    method:d.k, bean:custom?.bean || findById(CS,CS.current)?.name || '',
+    dose:d.p.dose, water:d.isE?custom?.water??null:d.water, yield:d.isE?d.water:custom?.yield??null,
+    temp:d.p.temp, grinder:custom?.grinder || selectedGrinder()?.name || '',
+    machine:custom?.machine || (d.isE?selectedMachine()?.name || '':''),
+    instructions:custom?.instructions || '', notes:custom?.notes || '',
+  };
+}
 function alertsUi(){document.querySelectorAll('.alerts button[data-al]').forEach(b=>b.setAttribute('aria-pressed',S.alerts[b.dataset.al]?'true':'false'));}
 document.querySelector('.alerts').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
@@ -719,20 +844,33 @@ document.querySelector('.alerts').addEventListener('click',e=>{
 async function lock(){try{if(navigator.wakeLock) wl=await navigator.wakeLock.request('screen');}catch(e){}}
 function unlock(){try{if(wl) wl.release();}catch(e){} wl=null;}
 function stopRun(){ if(run){run=false; unlock();} }
-$('mainBtn').addEventListener('click',()=>{
+function toggleBrew(){
   ensureAudio();
-  if(run){stopRun(); countShot(); renderRating(); clearTint(); $('ratePrompt').hidden=el<10;} else {$('ratePrompt').hidden=true; if(el===0) resetAlerts(); else { const d=model(); events(d).forEach(ev=>{ if(el>=ev.t) fired[ev.k+'@'+ev.t.toFixed(1)]=1; }); } run=true; t0=performance.now()-el*1000; lock();}
+  if(run){
+    el=Math.min((performance.now()-t0)/1000,stopAt(model()));
+    update(); stopRun(); countShot(); renderRating(); clearTint(); $('ratePrompt').hidden=el<10;
+  }else{
+    if(completed) clearRun();
+    $('ratePrompt').hidden=true;
+    if(el===0){resetAlerts(); brewId=newLabId(); brewDetails=snapshotBrew(model());}
+    run=true; t0=performance.now()-el*1000; lock();
+  }
   update();
-});
-$('resetBtn').addEventListener('click',()=>{stopRun(); el=0; resetAlerts(); $('ratePrompt').hidden=true; update(); renderRating();});
+}
+$('mainBtn').addEventListener('click',toggleBrew);
+$('brewPause').addEventListener('click',toggleBrew);
+$('resetBtn').addEventListener('click',()=>{clearRun(); update(); renderRating();});
 $('ratePromptBtn').addEventListener('click',()=>finishBrew());
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&run){ lock(); el=(performance.now()-t0)/1000; update(); } });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&run) lock(); });
 
 function frame(){
   if(run){
-    el=(performance.now()-t0)/1000;
-    const tm=M[S.method].tmax; if(el>=tm){el=tm; stopRun(); countShot(); renderRating();}
+    const limit=stopAt(model());
+    el=Math.min((performance.now()-t0)/1000,limit);
     update();
+    if(el>=limit){
+      completed=true; stopRun(); countShot(); recordBrew(); renderRating(); $('ratePrompt').hidden=false; update();
+    }
   }
   requestAnimationFrame(frame);
 }
@@ -820,9 +958,10 @@ function warmLine(){const w=warmState(); return !w.on?'Nie włączono licznika. 
 /* ---------- guide: Prowadź mnie ---------- */
 let GI=0;
 const GID=()=>{const st=guideSteps(); return st[clamp(GI,0,st.length-1)].id;};
-const ICON=k=>'<svg aria-hidden="true"><use href="#i-'+k+'"/></svg>';
+const ICON=k=>iconMarkup(k).replace('<svg ','<svg viewBox="0 0 24 24" ');
 function prepSteps(d){
   const p=d.p, t=p.temp;
+  if(d.lab) return [ct(preparation[d.lab.kind]),ct(['Przygotuj wodę','Prepare the water','Підготуйте воду'])+' · '+t+' °C'];
   return {
     espresso:['Przygotuj ekspres zgodnie z instrukcją i sprawdź dopływ wody.','Kolba wpięta w grupę, żeby się nagrzała razem z ekspresem.','Gdy ekspres jest gotowy, przepłucz grupę zgodnie z instrukcją i wytrzyj sitko.','Postaw filiżankę na wadze i wytaruj.'],
     aeropress:['Zagotuj wodę i odczekaj do ok. '+t+' °C.','Włóż filtr papierowy do sitka i przepłucz go gorącą wodą.',(S.pidx.aeropress===1?'Złóż AeroPress odwrócony, tłokiem na dół.':'Postaw AeroPress na kubku.'),'Postaw całość na wadze i wytaruj.'],
@@ -835,12 +974,13 @@ function prepSteps(d){
 function grindStep(d){
   const g=selectedGrinder(), p=d.p;
   const grades={espresso:'drobno',aeropress:'średnio drobno',v60:'średnio',french:'grubo',moka:'średnio drobno',turkish:'bardzo drobno'};
-  return '<div class="g-big"><small>'+(g?.name||'Nie wybrano młynka')+'</small><b>'+num(p.dose)+' g</b><span>'+grades[d.k]+'</span></div>'
+  return '<div class="g-big"><small>'+(g?.name||'Nie wybrano młynka')+'</small><b>'+num(p.dose)+' g</b><span>'+(grades[d.k]||ct(['średnio','medium','середній помел']))+'</span></div>'
     +'<ol class="g-list"><li><b class="n">1</b><span>Odważ '+num(p.dose)+' g ziaren.</span></li><li><b class="n">2</b><span>Ustaw grubość odpowiednią do metody i instrukcji swojego młynka.</span></li><li><b class="n">3</b><span>Zmiel kawę i sprawdź masę dawki.</span></li></ol>'
     +(!g?'<p class="g-note">Wybierz młynek w Ustawieniach lub Mój sprzęt.</p>':'');
 }
 function bedStep(d){
   const p=d.p;
+  if(d.lab) return [ct(['Wsyp odważoną kawę do przygotowanego naczynia.','Add the weighed coffee to the prepared vessel.','Насипте зважену каву в підготовлену посудину.']),ct(['Przygotuj','Prepare','Підготуйте'])+' '+d.water+' g '+ct(['wody.','of water.','води.'])];
   return {
     espresso:['Rozbij grudki igłą (WDT) i wyrównaj kawę w sitku odpowiednim do ekspresu.','Ubij poziomo, mocno i równo. Wytrzyj brzeg kolby.','Wepnij kolbę i od razu przejdź dalej. Rozpocznij ekstrakcję i w tej samej chwili naciśnij Start.'],
     aeropress:['Wsyp '+num(p.dose)+' g kawy do komory.','Wytaruj wagę. Przygotuj '+d.water+' g wody.'],
@@ -858,7 +998,7 @@ function guideSteps(){
   const d=model();
   const ms=d.isE&&selectedMachine()?.id==='lelit-anna'?milkSteps():null;
   const L=[
-    {id:'pick',t:'Co parzysz?',h:()=>'<div class="g-choice" id="gMethods">'+ORDER.map(k=>'<button type="button" data-gm="'+k+'" aria-pressed="'+(k===S.method)+'">'+ICON(k)+mname(k).toUpperCase()+'</button>').join('')+'</div>'
+    {id:'pick',t:'Co parzysz?',h:()=>'<div class="g-choice" id="gMethods">'+methodOrder.map(k=>'<button type="button" data-gm="'+k+'" aria-pressed="'+(k===S.method)+'">'+ICON(k)+methodLabel(k)+'</button>').join('')+'</div>'
        +'<div class="g-choice" id="gPresets">'+d.m.presets.map((x,i)=>'<button type="button" data-gp="'+i+'" aria-pressed="'+(i===S.pidx[S.method])+'">'+x.n+'</button>').join('')+'</div>'
        +'<p class="g-note">'+gearSummary()+'</p><div id="guideEquipment" style="display:grid;gap:8px;margin:12px 0">'+guideGearPicker('grinder',GRINDERS,'Młynek do kawy','Nie wybrano / inny młynek')+(S.method==='espresso'?guideGearPicker('machine',MACHINES,'Ekspres do kawy','Nie wybrano / inny ekspres'):'')+'<p class="g-note">Wybrany sprzęt zostanie zapisany w ustawieniach. Bez wyboru otrzymasz ogólne wskazówki.</p></div>'
        +(S.method==='espresso'?'<div class="label" style="margin:4px 0 0">NAPÓJ</div><div class="g-choice" id="gMilk">'+Object.keys(MILK).map(k=>'<button type="button" data-gmk="'+k+'" aria-pressed="'+(S.milk===k)+'">'+MILK[k].n.toUpperCase()+'</button>').join('')+'</div>':'')
@@ -918,7 +1058,7 @@ $('gClose').addEventListener('click',closeGuide);
 $('gBack').addEventListener('click',()=>{GI--; renderGuide();});
 $('gNext').addEventListener('click',()=>{
   if(GI===guideSteps().length-1){closeGuide(); renderRating(); navigate('rating'); return;}
-  if(GID()==='brew'&&run){stopRun(); countShot(); update(); renderRating();}
+  if(GID()==='brew'&&el>0){stopRun(); countShot(); recordBrew(); update(); renderRating();}
   GI++; renderGuide();
 });
 $('gBody').addEventListener('change',e=>{
@@ -932,21 +1072,35 @@ $('gBody').addEventListener('change',e=>{
 });
 $('gBody').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.gm){ if(b.dataset.gm!==S.method){stopRun(); el=0; S.method=b.dataset.gm; R.stars=0; R.taste=null; R.body=null; persist(); buildAll();} renderGuide(); }
-  else if(b.dataset.gp!=null){ const i=+b.dataset.gp; S.pidx[S.method]=i; S.params[S.method].ratio=M[S.method].presets[i].r; if(M[S.method].presets[i].d) S.params[S.method].dose=M[S.method].presets[i].d; persist(); buildAll(); renderGuide(); }
+  if(b.dataset.gm){if(selectMethod(b.dataset.gm))renderGuide();}
+  else if(b.dataset.gp!=null){if(usePreset(+b.dataset.gp))renderGuide();}
   else if(b.dataset.gmk){ S.milk=b.dataset.gmk; persist(); annaUi(); renderGuide(); }
   else if(b.id==='gWarmGo'){ S.warm=Date.now(); persist(); warmUi(); renderGuide(); toast('Licznik rozgrzewania: '+WARM_MIN+' min'); }
-  else if(b.id==='gRun'){ $('mainBtn').click(); guideLive(model()); }
+  else if(b.id==='gRun'){ toggleBrew(); guideLive(model()); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('guide').hidden) closeGuide(); });
 
-(function(){let h='';for(let i=0;i<=8;i++){const a=Math.PI*(1-i/8),c=Math.cos(a),n=Math.sin(a);h+='<line x1="'+(70+40*c).toFixed(1)+'" y1="'+(72-40*n).toFixed(1)+'" x2="'+(70+(i%2?44:46)*c).toFixed(1)+'" y2="'+(72-(i%2?44:46)*n).toFixed(1)+'"/>';}setHTML($('bTicksG'),h);})();
+$('brewProgress').innerHTML=dialMarkup();
+paintMethods();
 window.addEventListener('crema:preferences',()=>{buildAll();renderHist();renderCoffees();renderCoffeePick();servUi();if(!$('guide').hidden)renderGuide();});
 window.addEventListener('homecraft:gear',e=>{gearSnapshot=e.detail||null;buildAll();if(R.taste)renderRating();if(!$('guide').hidden)renderGuide();});
 window.addEventListener('storage',e=>{if(e.key===GEAR_KEY||e.key===null){gearSnapshot=null;buildAll();if(!$('guide').hidden)renderGuide();}});
 alertsUi();
 buildAll(); renderHist(); renderCoffees(); renderCoffeePick(); servUi(); requestAnimationFrame(frame);
-function finishBrew(){stopRun(); countShot(); renderRating(); clearTint(); $('ratePrompt').hidden=true; update(); navigate('rating');}
-return { finish:finishBrew };
+function finishBrew(){if(run)el=Math.min((performance.now()-t0)/1000,stopAt(model())); stopRun(); countShot(); recordBrew(); renderRating(); clearTint(); $('ratePrompt').hidden=true; update(); navigate('rating');}
+function useRecipe(recipe){
+  if(run&&!window.confirm(translate('Zmienić metodę i zakończyć bieżące parzenie?')))return;
+  clearRun(); clearCustom();
+  S.method=recipe.method; custom=recipe;
+  standardParams={...S.params[S.method]};
+  R.stars=0; R.taste=null; R.body=null;
+  const p=S.params[S.method];
+  p.dose=recipe.dose;
+  const amount=S.method==='espresso'?recipe.yield:recipe.water;
+  if(amount!==null)p.ratio=amount/recipe.dose;
+  if(M[S.method].temp&&recipe.temp!==null)p.temp=recipe.temp;
+  buildAll(); navigate('timer'); return true;
+}
+return { finish:finishBrew, useRecipe };
 
 }

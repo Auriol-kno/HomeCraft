@@ -1,0 +1,134 @@
+.recipe .tabs button {
+  line-height: 1.15;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.method-order {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-block: .55rem;
+  color: var(--muted);
+}
+.method-order button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.method-order button:disabled { opacity: .38; }
+.technical-clock {
+  --dial-accent: var(--accent);
+  --dial-face: color-mix(in srgb, var(--surface) 90%, var(--accent));
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 400px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+.technical-dial, .technical-dial svg { width: 100%; height: 100%; display: block; }
+.technical-dial svg { overflow: visible; }
+.dial-surface { fill: var(--dial-face); }
+.dial-outer {
+  fill: none;
+  stroke: color-mix(in srgb, var(--dial-face), var(--ink) 14%);
+  stroke-width: 6;
+  filter: drop-shadow(0 6px 6px color-mix(in srgb, var(--ink) 20%, transparent));
+}
+.dial-inner, .dial-track, .dial-arc, .dial-detail { fill: none; }
+.dial-inner { stroke: var(--surface); stroke-width: 6; }
+.dial-track { stroke: color-mix(in srgb, var(--track) 72%, var(--ink)); stroke-width: 13; }
+.dial-arc { stroke: var(--dial-accent); stroke-width: 13; }
+.dial-divider { stroke: var(--surface); stroke-width: 1.8; }
+.dial-detail { stroke: var(--dial-accent); stroke-opacity: .48; stroke-width: 1.5; stroke-dasharray: 1 6; }
+.dial-tick { stroke: color-mix(in srgb, var(--muted) 62%, var(--surface)); stroke-width: 1; }
+.dial-tick.major { stroke: var(--dial-accent); stroke-width: 1.8; }
+.dial-point { fill: var(--on-accent); stroke: var(--dial-accent); stroke-width: 2; }
+.technical-clock-center {
+  position: absolute;
+  inset: 19%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2.2cqi;
+  text-align: center;
+  pointer-events: none;
+  color: var(--ink);
+}
+.clock-stage {
+  max-width: 100%;
+  padding: .3em .7em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dial-face), var(--ink) 9%);
+  font: 700 clamp(12px, 4.1cqi, 17px)/1.15 var(--body);
+  overflow-wrap: anywhere;
+}
+.clock-time { color: var(--ink); font: 650 clamp(32px, 15cqi, 68px)/1 var(--body); letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clock-time small { margin-inline-start: .2em; font-size: .36em; }
+.clock-target { color: var(--soft); font: 600 clamp(12px, 4.1cqi, 17px)/1.25 var(--body); }
+.clock-emblem { width: 7cqi; height: 7cqi; fill: var(--dial-accent); stroke: var(--dial-face); stroke-width: 1.15; }
+.coffee-timeline {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max(4.15rem, 15%), 1fr);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  margin: .7rem 0 0;
+  padding: 3px 0 .45rem;
+  text-align: center;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.coffee-timeline li { position: relative; display: grid; justify-items: center; align-content: start; gap: .25rem; padding-inline: 2px; }
+.coffee-timeline li:not(:last-child)::after {
+  content: ""; position: absolute; top: 9px; left: 50%; width: 100%; height: 2px; background: var(--line); z-index: -1;
+}
+.coffee-timeline li[data-done='true']::after { background: var(--accent); }
+.coffee-timeline i { width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); }
+.coffee-timeline [aria-current='step'] i { background: var(--accent); border-color: var(--surface); outline: 2px solid var(--accent); }
+.coffee-timeline [data-done='true'] i { background: var(--accent); border-color: var(--accent); }
+.coffee-timeline b { font-size: .73rem; overflow-wrap: anywhere; }
+.coffee-timeline small, .clock-stage-hint { color: var(--soft); font-size: .78rem; }
+.clock-stage-hint { min-height: 2.4em; text-align: center; margin: .35rem 0; }
+.app-shell .technical-actions {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: center;
+  background: none;
+  gap: clamp(4px, 2vw, 10px);
+  margin-block: .5rem;
+}
+.app-shell .technical-actions .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  height: auto;
+  padding: .55rem .25rem;
+  font: 750 clamp(.76rem, 3.6vw, 1.1rem)/1.15 var(--body);
+  border-radius: 999px;
+  overflow-wrap: anywhere;
+}
+.app-shell .technical-actions .main { min-height: 58px; }
+.technical-actions .btn:disabled { opacity: .48; cursor: default; }
+.coffee-clock-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 12px 2px;
+  margin: .65rem 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+  text-align: center;
+}
+.coffee-clock-metrics > div + div { border-inline-start: 1px solid var(--line); }
+.coffee-clock-metrics dt { font-size: .71rem; }
+.coffee-clock-metrics dd { margin: 4px 0 0; font-weight: 750; font-variant-numeric: tabular-nums; }
+.hc-setter .hc-dial { container-type: inline-size; margin-inline: auto; }
+.hc-setter .hc-dial .clock-time { font-size: clamp(32px, 15cqi, 68px); }

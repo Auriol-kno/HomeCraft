@@ -1,12 +1,11 @@
 <section class="card recipe" aria-label="Przepis">
     <h1>Co dziś parzysz?</h1>
     <div class="tabs" role="tablist" aria-label="Metoda parzenia" id="tabs">
-      <button type="button" role="tab" data-m="espresso"><svg><use href="#i-espresso"/></svg>Espresso</button>
-      <button type="button" role="tab" data-m="aeropress"><svg><use href="#i-aeropress"/></svg>AeroPress</button>
-      <button type="button" role="tab" data-m="v60"><svg><use href="#i-v60"/></svg>V60</button>
-      <button type="button" role="tab" data-m="french"><svg><use href="#i-french"/></svg>French press</button>
-      <button type="button" role="tab" data-m="turkish"><svg><use href="#i-turkish"/></svg>Po turecku</button>
-      <button type="button" role="tab" data-m="moka"><svg><use href="#i-moka"/></svg>Kawiarka</button>
+    </div>
+    <div class="method-order">
+      <button type="button" id="methodEarlier">←</button>
+      <button type="button" id="methodLater">→</button>
+      <span id="methodOrderStatus" role="status"></span>
     </div>
 
     <div class="presets" id="presets"></div>

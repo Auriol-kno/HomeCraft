@@ -1,3 +1,4 @@
+import { dialMarkup, paintDial } from './timer-dial';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KEvent, type PointerEvent as PEvent } from 'react';
 import { t } from './en';
 import { actOn, addTimer, clearPreset, clock, peekPreset, remaining, unlockAudio, useTick, useTimers, type KTimer } from './timers';
@@ -91,6 +92,21 @@ function TimerCard({ tm }: { tm: KTimer }) {
   </div>;
 }
 
+const dial = { __html: dialMarkup() };
+function KitchenProgress({ seconds, total, progress, boundaries, label }: { seconds: number; total: number; progress: number; boundaries: number[]; label: string }) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (root.current) paintDial(root.current, progress, boundaries); }, [progress, boundaries]);
+  return <div className="technical-clock hc-dial">
+    <div ref={root} className="technical-dial" role="progressbar" aria-label={label}
+      aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100} dangerouslySetInnerHTML={dial} />
+    <div className="technical-clock-center">
+      <span className="clock-stage">{label}</span>
+      <b className="clock-time" role="timer">{clock(seconds)}</b>
+      <span className="clock-target">/ {clock(total)}</span>
+    </div>
+  </div>;
+}
+
 const PRE = [0, 10, 30, 60, 120];
 const QUICK = [1, 3, 5, 10, 15, 20, 30, 45];
 
@@ -104,7 +120,7 @@ function Minutnik() {
   const cur = timers.find(x => x.id === runId);
   const shown = cur ? Math.max(0, Math.ceil(remaining(cur))) : sec;
   const [half, setHalf] = useState(false), [pre, setPre] = useState(0), [rep, setRep] = useState(1), [sound, setSound] = useState(true), [vib, setVib] = useState(true);
-  const { m, s } = parts(shown);
+  const { m, s } = parts(sec);
   const adj = (d: number) => setSec(v => Math.min(MAX, Math.max(0, v + d)));
   const start = () => {
     if (sec <= 0) { setErr(t('Ustaw czas dłuższy niż 0 sekund')); return; }
@@ -116,32 +132,24 @@ function Minutnik() {
   };
   return <div className="hc-stack">
     <div className="hc-card hc-setter">
-      <Dial value={shown} onChange={v => { if (!cur) setSec(v); }}>
-        {!cur ? <>
-          <button type="button" className="hc-start-big" aria-label={t('Uruchom timer')} onClick={() => { unlockAudio(); start(); }}>
-            <b className="hc-dial-time">{pad(m)}:{pad(s)}</b>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-            <span>START</span>
-          </button>
-          <button type="button" className="hc-dc rst" aria-label={t('Zeruj')} onClick={() => { setSec(0); setErr(''); }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" /></svg></button>
-        </> : <>
-          <b className="hc-dial-time">{pad(m)}:{pad(s)}</b>
-          <span>{cur.done ? t('koniec') : cur.paused ? t('pauza') : t('odlicza')}</span>
-          <div className="hc-dial-ctl">
-            <button type="button" className="hc-dc" aria-label={t('Zeruj timer')} onClick={() => { actOn(cur.id, 'del'); setRunId(null); }}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" /></svg></button>
-            <button type="button" className="hc-dc main" aria-label={cur.done ? t('OK, wyłącz') : cur.paused ? t('Wznów') : t('Pauza')}
-              onClick={() => { unlockAudio(); if (cur.done) { actOn(cur.id, 'ack'); setRunId(null); } else actOn(cur.id, 'pause'); }}>
-              {!cur.done && !cur.paused
-                ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
-                : cur.done ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
-                : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" className="fill" /></svg>}
-            </button>
-          </div>
-        </>}
-      </Dial>
-      <div className="hc-legend" aria-hidden="true"><span><i style={{ background: 'var(--cool)' }} />{t('Sekundy')} ({t('zewnętrzny')})</span><span><i style={{ background: 'var(--accent)' }} />{t('Minuty')} ({t('wewnętrzny')})</span></div>
+      {cur ? <KitchenProgress seconds={shown} total={cur.total} progress={cur.done ? 1 : 1 - remaining(cur) / cur.total}
+        boundaries={cur.marks.map(mark => mark / cur.total)} label={cur.done ? t('koniec') : cur.paused ? t('pauza') : cur.name} /> :
+        <Dial value={sec} onChange={setSec}>
+          <b className="clock-time" role="timer">{pad(m)}:{pad(s)}</b>
+          <span>{t('Minutnik')}</span>
+        </Dial>}
+      <div className="technical-actions">
+        <button type="button" className="btn ghost" aria-label={cur ? t('Zeruj timer') : t('Zeruj')}
+          onClick={() => { if (cur) { actOn(cur.id, 'del'); setRunId(null); } else { setSec(0); setErr(''); } }}>{t('Zeruj')}</button>
+        <button type="button" className="btn main" aria-label={!cur ? t('Uruchom timer') : undefined}
+          disabled={!!cur && !cur.done && !cur.paused}
+          onClick={() => { unlockAudio(); if (!cur) start(); else if (cur.done) { actOn(cur.id, 'ack'); setRunId(null); } else actOn(cur.id, 'pause'); }}>
+          {cur?.done ? t('OK, wyłącz') : cur?.paused ? t('Wznów') : t('Start')}
+        </button>
+        <button type="button" className="btn ghost" disabled={!cur || !!cur.done || !!cur.paused}
+          onClick={() => { if (cur) actOn(cur.id, 'pause'); }}>{t('Pauza')}</button>
+      </div>
+      {!cur && <div className="hc-legend" aria-hidden="true"><span><i style={{ background: 'var(--cool)' }} />{t('Sekundy')} ({t('zewnętrzny')})</span><span><i style={{ background: 'var(--accent)' }} />{t('Minuty')} ({t('wewnętrzny')})</span></div>}
       <div className="hc-fine" role="group" aria-label={t('Dokładny czas')}>
         <button type="button" onClick={() => adj(-60)} aria-label="−1 min">−1m</button><button type="button" onClick={() => adj(-10)} aria-label="−10 s">−10s</button>
         <button type="button" onClick={() => adj(10)} aria-label="+10 s">+10s</button><button type="button" onClick={() => adj(60)} aria-label="+1 min">+1m</button>

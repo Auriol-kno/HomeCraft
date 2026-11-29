@@ -1,25 +1,25 @@
-<section class="brew" id="brewTimer" aria-label="Timer parzenia">
-    <div class="b-left">
-      <div class="b-ph"><i id="bDot"></i><span id="bPh" aria-live="polite">Gotowy</span></div>
-      <div class="b-time"><b id="bTime">0,0</b><small id="bTimeU">s</small></div>
-      <span class="b-target" id="bTarget">Cel 25–30 s</span>
-      <div class="brew-progress" id="brewProgress" role="progressbar" aria-label="Postęp czasu parzenia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+<section class="coffee-clock" id="brewTimer" aria-label="Timer parzenia">
+  <div class="technical-clock">
+    <div class="technical-dial" id="brewProgress" role="progressbar" aria-label="Postęp czasu parzenia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <div class="technical-clock-center">
+      <span class="clock-stage" id="bPh" aria-live="polite">Gotowy</span>
+      <div class="clock-time" role="timer"><b id="bTime">0,0</b><small id="bTimeU">s</small></div>
+      <span class="clock-target" id="bTarget"></span>
+      <svg class="clock-emblem" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c2 5 7 9 7 13a7 7 0 0 1-14 0c0-4 5-8 7-13Z"/><path d="M8 15a4 4 0 0 0 3 4"/></svg>
     </div>
-    <div class="b-div" aria-hidden="true"></div>
-    <div class="b-right">
-      <span class="b-lbl" id="bLbl">Ciśnienie</span>
-      <svg viewBox="0 0 140 80" aria-hidden="true">
-        <path d="M18 72A52 52 0 0 1 122 72" fill="none" style="stroke:var(--track)" stroke-width="7" stroke-linecap="round"/>
-        <path id="bBand" d="" fill="none" style="stroke:var(--good)" stroke-width="7" stroke-linecap="round"/>
-        <g id="bTicksG" style="stroke:var(--muted)" stroke-width="1.6" stroke-linecap="round"></g>
-        <line id="bNeedle" x1="70" y1="72" x2="70" y2="30" style="stroke:var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="70" cy="72" r="6.5" style="fill:var(--bg);stroke:var(--accent)" stroke-width="3"/>
-      </svg>
-      <div class="b-val"><b id="bVal">0,0</b><span id="bUnit">bar</span></div>
-    </div>
-  </section>
-<div class="actions">
-    <button type="button" class="btn main" id="mainBtn"></button>
-    <button type="button" class="btn ghost" id="resetBtn">Zeruj</button>
   </div>
+  <ol class="coffee-timeline" id="bTimeline" aria-label="Etapy parzenia"></ol>
+  <p class="clock-stage-hint" id="bStageHint"></p>
+</section>
+<div class="actions technical-actions">
+  <button type="button" class="btn ghost" id="resetBtn">Zeruj</button>
+  <button type="button" class="btn main" id="mainBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg><span id="brewStartLabel">Start</span></button>
+  <button type="button" class="btn ghost" id="brewPause">Pauza</button>
+</div>
+<dl class="coffee-clock-metrics">
+  <div><dt>Kawa</dt><dd id="bMetric0">—</dd></div>
+  <div><dt id="bWaterLabel">Woda</dt><dd id="bMetric1">—</dd></div>
+  <div><dt>Temperatura</dt><dd id="bMetric2">—</dd></div>
+  <div><dt>Czas całkowity</dt><dd id="bMetric3">—</dd></div>
+</dl>
 <div class="rate-prompt" id="ratePrompt" hidden><span><b>Jak smakowało?</b> Oceń teraz, póki pamiętasz smak.</span><button type="button" id="ratePromptBtn">Oceń kawę →</button></div>

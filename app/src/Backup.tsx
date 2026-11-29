@@ -1,20 +1,28 @@
 import { useRef, useState } from 'react';
 import { translate, t } from './i18n';
+import { isMethod } from './recipes';
+import { LAB_KEY, parseLab } from './modules/coffee-lab-store';
+import { METHOD_ORDER_KEY } from './modules/coffee-lab-methods';
 import { coffeesKey, photosKey, validStore, validPhotos } from './coffees';
-const keys=['cremalab.iphone.v3','cremalab.iphone.v2','cremalab.theme','cremalab.preferences.v1',coffeesKey,photosKey] as const;
+const keys=['cremalab.iphone.v3','cremalab.iphone.v2','cremalab.theme','cremalab.preferences.v1',coffeesKey,photosKey,LAB_KEY,METHOD_ORDER_KEY] as const;
 // Keys added after the first backup format: older backups simply do not contain them.
-const optional:string[]=['cremalab.preferences.v1',coffeesKey,photosKey];
-const methods=['espresso','aeropress','v60','french','turkish','moka'];
+const optional:string[]=['cremalab.preferences.v1',coffeesKey,photosKey,LAB_KEY,METHOD_ORDER_KEY];
 function validData(raw: unknown): raw is Record<string,string|null> {
  if(!raw || typeof raw!=='object')return false;
  const values=raw as Record<string,unknown>;
  if(!keys.every(k=>values[k]===null || typeof values[k]==='string' || optional.includes(k)&&values[k]===undefined))return false;
  if(values['cremalab.theme']!==null&&!['palarnia','cafe','bar','studio'].includes(String(values['cremalab.theme'])))return false;
- try { if(typeof values[coffeesKey]==='string'&&!validStore(JSON.parse(values[coffeesKey] as string)))return false; if(typeof values[photosKey]==='string'&&!validPhotos(JSON.parse(values[photosKey] as string)))return false; if(typeof values['cremalab.preferences.v1']==='string'){const p=JSON.parse(values['cremalab.preferences.v1']);if(!['editorial','pastel','palarnia','bar','sage','soft','line'].includes(p.theme)||!['standard','compact'].includes(p.density)||!['pl','en','uk'].includes(p.language)||p.mode!==undefined&&!['system','light','dark'].includes(p.mode))return false;} for(const key of keys.slice(0,2)) {const str=values[key];if(str===null)continue;const s=JSON.parse(String(str));if(!s||!methods.includes(s.method)||!s.params||!s.lelit)return false;
+ try {
+ if(typeof values[LAB_KEY]==='string'&&!parseLab(values[LAB_KEY]))return false;
+ if(typeof values[METHOD_ORDER_KEY]==='string'){
+   const order=JSON.parse(values[METHOD_ORDER_KEY]);
+   if(!Array.isArray(order)||order.some(id=>!isMethod(id))||new Set(order).size!==order.length)return false;
+ }
+ if(typeof values[coffeesKey]==='string'&&!validStore(JSON.parse(values[coffeesKey] as string)))return false; if(typeof values[photosKey]==='string'&&!validPhotos(JSON.parse(values[photosKey] as string)))return false; if(typeof values['cremalab.preferences.v1']==='string'){const p=JSON.parse(values['cremalab.preferences.v1']);if(!['editorial','pastel','palarnia','bar','sage','soft','line'].includes(p.theme)||!['standard','compact'].includes(p.density)||!['pl','en','uk'].includes(p.language)||p.mode!==undefined&&!['system','light','dark'].includes(p.mode))return false;} for(const key of keys.slice(0,2)) {const str=values[key];if(str===null)continue;const s=JSON.parse(String(str));if(!s||!isMethod(s.method)||!s.params||!s.lelit)return false;
  // Imported history reaches the existing engine's HTML renderer: accept only
  // plain text and bounded numeric values, never markup or invalid ratings.
  const safe=(v:unknown):boolean=>typeof v==='string'?!/[<>]/.test(v):typeof v==='number'?Number.isFinite(v):v===null||typeof v==='boolean'||(typeof v==='object'&&Object.values(v).every(safe));
- if(!safe(s)||s.hist&&(!Array.isArray(s.hist)||s.hist.length>100||!s.hist.every((h:{method:string;stars:number;taste:string;body:string})=>h&&methods.includes(h.method)&&Number.isInteger(h.stars)&&h.stars>=1&&h.stars<=5&&['kwasne','wodniste','ok','gorzkie','cierpkie'].includes(h.taste)&&['slaba','ok','mocna'].includes(h.body))))return false;
+ if(!safe(s)||s.hist&&(!Array.isArray(s.hist)||s.hist.length>100||!s.hist.every((h:{method:string;stars:number;taste:string;body:string})=>h&&isMethod(h.method)&&Number.isInteger(h.stars)&&h.stars>=1&&h.stars<=5&&['kwasne','wodniste','ok','gorzkie','cierpkie'].includes(h.taste)&&['slaba','ok','mocna'].includes(h.body))))return false;
  }}catch{return false;}return true;
 }
 export const backupKey='cremalab.backup.v1';
