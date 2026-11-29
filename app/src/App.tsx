@@ -1,3 +1,4 @@
+import { useRobot } from './modules/RobotDevice';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { initBrewing } from './brewing';
 import home from './screens/home.html?raw';
@@ -62,6 +63,7 @@ export function App() {
  const [planTab,setPlanTab]=useState<KitchenTab>(()=>parseHash().plan);
  const [equipment,setEquipment]=useState<Equipment>('grinder');
  const gearSel=useSelectedGear();
+ const robot=useRobot();
  const [status,setStatus]=useState<BrewStatus>({running:false,method:'Espresso',seconds:0});
  const engine=useRef<ReturnType<typeof initBrewing> | null>(null);
  const main=useRef<HTMLElement>(null);
@@ -165,7 +167,7 @@ export function App() {
     <button aria-label={tm('Kuchnia','module')} aria-current={module==='dom'&&['kitchen','recipes','fridge','expenses'].includes(homeTab)?'page':undefined} onClick={()=>go('dom','kitchen')}><span className="nav-icon"><ModIcon d={ICONS.dishes}/></span><span>{tm('Kuchnia','module')}</span></button>
     <button aria-label={status.running?`${tm('Napoje')} — ${t('Parzenie trwa')}`:tm('Napoje')} aria-current={module==='coffee'?'page':undefined} onClick={()=>go('coffee')}><span className="nav-icon"><ModIcon d={ICONS.coffee}/>{status.running&&<i aria-hidden="true"/>}</span><span>{tm('Napoje')}</span></button>
     <button aria-label="Air Fryer" aria-current={module==='fryer'?'page':undefined} onClick={()=>go('fryer','dishes')}><span className="nav-icon"><ModIcon d={ICONS.fryer}/></span><span>Fryer</span></button>
-    <button aria-label="Thermomix TM6" aria-current={module==='dom'&&homeTab==='thermomix'?'page':undefined} onClick={()=>go('dom','thermomix')}><span className="nav-icon"><ModIcon d={ICONS.mixer}/></span><span>TM6</span></button>
+    <button aria-label={tm(robot.id==='none'||robot.id==='other'?'Robot kuchenny':robot.name)} aria-current={module==='dom'&&homeTab==='thermomix'?'page':undefined} onClick={()=>go('dom','thermomix')}><span className="nav-icon"><ModIcon d={ICONS.mixer}/></span><span>{robot.short}</span></button>
     <button aria-label={kitchenTimers.some(t=>!t.ack)?`${tm('Użyteczne')} — ${tm('Aktywny timer')}`:tm('Użyteczne')} aria-current={module==='dom'&&!['kitchen','recipes','thermomix','fridge','expenses'].includes(homeTab)?'page':undefined} onClick={()=>go('dom','timers')}><span className="nav-icon"><ModIcon d={ICONS.timer}/>{kitchenTimers.some(t=>!t.ack)&&<i aria-hidden="true"/>}</span><span>{tm('Użyteczne')}</span></button>
     <button aria-label={tm("Zakupy")} aria-current={module==="shop"?"page":undefined} onClick={()=>go("shop","list")}><span className="nav-icon"><ModIcon d={SHOP_ICON}/></span><span>{tm("Zakupy")}</span></button>
    </nav>
