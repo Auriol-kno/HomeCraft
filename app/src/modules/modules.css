@@ -685,3 +685,9 @@ html:root .hc-profile-list .hc-ghost{padding:6px 12px;font-size:14px}
 /* Sculpted, raised navigation capsule and central control. */
 :root .app-shell .primary-nav:has(.dynamic-module-button){background:linear-gradient(165deg,color-mix(in srgb,var(--bg),white 12%),var(--bg) 48%,color-mix(in srgb,var(--bg),black 12%))!important;box-shadow:0 10px 22px #0004,0 3px 6px #0003,inset 0 2px 2px #ffffff65,inset 0 -4px 6px #0002!important;border:1px solid color-mix(in srgb,var(--bg),white 25%)!important}
 :root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .nav-icon{background:radial-gradient(ellipse at 32% 20%,color-mix(in srgb,var(--accent),white 42%),var(--accent) 46%,color-mix(in srgb,var(--accent),black 32%) 100%)!important;box-shadow:0 10px 16px #0005,0 3px 5px #0004,inset 0 3px 4px #ffffff80,inset 0 -5px 7px #0004!important}
+
+/* Prevent legacy button highlights from spilling outside the floating capsule. */
+:root .app-shell .primary-nav:has(.dynamic-module-button) button:not(.dynamic-module-button){overflow:hidden!important;isolation:isolate;border-radius:20px!important;background:transparent!important;background-image:none!important;box-shadow:none!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button::before,:root .app-shell .primary-nav:has(.dynamic-module-button) button::after,:root .app-shell .primary-nav:has(.dynamic-module-button) .nav-icon::before,:root .app-shell .primary-nav:has(.dynamic-module-button) .nav-icon::after{content:none!important;display:none!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button:not(.dynamic-module-button) .nav-icon{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button{background:transparent!important;background-image:none!important;overflow:visible!important}
