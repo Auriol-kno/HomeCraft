@@ -140,7 +140,7 @@ export function App() {
     <button className="wide-link" onClick={()=>navigate('coffee-lab')}>Coffee Lab <span>→</span></button>
     <div className="home-note"><Icon name="coffee"/><p>{t('Twój przepis, Twoje tempo.')}<br/><span>{t('Ustawienia i historia zostają na tym urządzeniu.')}</span></p></div>
    </section>
-   <section hidden={screen!=='timer'} aria-label={t('Parzenie')} className="screen">
+   <section hidden={screen!=='timer'} aria-label={t('Parzenie')} className="screen coffee-brew-screen">
     <details className="details-card visual-details"><summary>{coffeeText(['Podgląd ekstrakcji','Extraction preview','Перегляд екстракції'])} <span>+</span></summary><p className="subtle">{coffeeText(['Wizualizacja jest symulacją, nie pomiarem z urządzenia.','The preview simulates extraction. It does not read from the machine.','Попередній перегляд моделює екстракцію без даних із кавоварки.'])}</p><BrewingPanel html={visual}/></details>
     <BrewingPanel html={timer}/>
     <button className="wide-link" onClick={()=>engine.current?.finish()}>{coffeeText(['Zakończ i oceń kawę','Finish and rate coffee','Завершити й оцінити каву'])} <span>→</span></button>

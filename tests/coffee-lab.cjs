@@ -25,7 +25,10 @@ let browser;
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) errors.push(response.url() + ': ' + response.status()); });
-  const go = hash => page.evaluate(h => { location.hash = h; }, hash);
+  const go = async hash => {
+    await page.evaluate(h => { location.hash = h; }, hash);
+    await page.locator(`.app-shell[data-screen="${hash.split('/')[0]}"]`).waitFor();
+  };
   const order = () => page.locator('#tabs button').evaluateAll(buttons => buttons.map(b => b.dataset.m));
   const active = () => page.evaluate(() => JSON.parse(localStorage.getItem('homecraft.coffeeLab.v1') || '{"cups":[],"recipes":[]}'));
   const label = name => page.getByRole('button', { name, exact: true });
@@ -123,7 +126,10 @@ let browser;
   assert.equal(JSON.parse(backup.data['homecraft.coffee.methodOrder.v1']).length, 14);
   await page.evaluate(() => { localStorage.removeItem('homecraft.coffeeLab.v1'); localStorage.removeItem('homecraft.coffee.methodOrder.v1'); });
   page.once('dialog', dialog => dialog.accept());
-  await page.locator('.backup input[type=file]').setInputFiles({ name: 'coffee-lab.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'load' }),
+    page.locator('.backup input[type=file]').setInputFiles({ name: 'coffee-lab.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) }),
+  ]);
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('homecraft.coffeeLab.v1') || 'null')?.cups.length === 2);
   assert.equal((await order())[1], 'chemex');
 
@@ -156,6 +162,8 @@ let browser;
   await page.clock.fastForward(53000);
   await page.locator('#brewPause').click();
   await page.locator('#app-content').evaluate(main => main.scrollTo(0, 0));
+  assert(await page.locator('#mainBtn').evaluate(button =>
+    button.getBoundingClientRect().bottom <= document.querySelector('.section-nav').getBoundingClientRect().top + 1));
   await page.screenshot({ path: 'test-results/coffee-lab-concept-2.png' });
   await go('dom/timers');
   await page.getByRole('button', { name: 'Start timer' }).click();

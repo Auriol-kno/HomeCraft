@@ -48,7 +48,6 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify({method:S.method,
 
 let run=false, el=0, t0=0, wl=null, shotCounted=false;
 let brewId=null, recorded=false, completed=false, custom=null, standardParams=null, brewDetails=null;
-const listLength=d=>d.steps.length+1;
 const brewLength=d=>d.steps.at(-1).b;
 const stopAt=d=>(custom || d.lab) ? brewLength(d) : d.m.tmax;
 const two=n=>String(n).padStart(2,'0');
@@ -379,6 +378,18 @@ const stageLabels={
   get french(){return S.pidx.french===2?['pour','steep','break','wait','press']:['pour','steep','stir','press'];},
   moka:['heat','flow','stop','cool'],turkish:['pour','heat','foam','serve'],
 };
+function dialStages(d){
+  const labels=stageLabels[d.k];
+  if(d.k==='v60'){
+    const [bloom,rest,pour,,,drain]=d.steps;
+    return [
+      {a:bloom.a,b:rest.b,name:'bloom'},
+      {a:pour.a,b:drain.a,name:'pour'},
+      {a:drain.a,b:drain.b,name:'drain'},
+    ];
+  }
+  return d.steps.map((step,index)=>({...step,name:step.name||labels[index]}));
+}
 function update(d=model()){
   notify({ running:run, method:S.method==='v60'?'Hario V60':S.method==='turkish'?methodTitle(S.method):M[S.method].name, seconds:el });
   const p=d.p, m=d.m, g=d.g;
@@ -410,27 +421,27 @@ function update(d=model()){
   else{const c=d.steps.find(x=>el>=x.a&&el<x.b)||d.steps[0]; ph=c.l.toUpperCase(); col='var(--accent)';}
   if(!run&&el>0&&!completed) ph+=' · PAUZA';
   { // new brew panel
-    const short=stageLabels[d.k];
-    const idx=d.steps.findIndex(step=>el>=step.a&&el<step.b);
+    const stages=dialStages(d);
+    const idx=stages.findIndex(step=>el>=step.a&&el<step.b);
     const done=idx<0 && el>0;
-    const current=d.steps[Math.max(idx,0)];
-    const title=done?ct(stageNames.finish):ct(stageNames[current.name||short[idx < 0 ? 0 : idx]]);
-    const phase=done?ct(stageNames.finish):d.lab?current.l:translate(current.l);
+    const current=stages[Math.max(idx,0)];
+    const title=ct(stageNames[done?'finish':current.name]);
+    const step=d.steps.find(stage=>el>=stage.a&&el<stage.b);
     const duration=brewLength(d);
     const left=done?0:current.b-el;
-    const secondary=done?'':phase;
-    const phaseText=title+(!idle&&!run&&!done?' · '+ct(stageNames.wait):'');
+    const phaseText=title+(!idle&&!run&&!done?' · '+ct(['Pauza','Paused','Пауза']):'');
     if($('bPh').dataset.v!==phaseText){setText($('bPh'),phaseText); $('bPh').dataset.v=phaseText;}
     const clockText=d.isE && !custom ? (Math.floor(el*10)/10).toFixed(1).replace('.',currentLanguage()==='en'?'.':',') : stamp(left);
     if($('bTime').textContent!==clockText) $('bTime').textContent=clockText;
     $('bTimeU').textContent=d.isE&&!custom?'s':'';
-    $('bStageNumber').textContent=ct(['Etap','Stage','Етап'])+' '+(done?listLength(d):Math.max(0,idx)+1)+' / '+listLength(d);
-    $('bStageHint').textContent=secondary;
+    const stageCount=stages.length+1;
+    $('bStageNumber').textContent=ct(['Etap','Stage','Етап'])+' '+(done?stageCount:Math.max(0,idx)+1)+' / '+stageCount;
+    $('bStageHint').textContent=step?(d.lab?step.l:translate(step.l)):'';
     $('bTarget').textContent='/ '+stamp(d.isE&&!custom?duration:current.b-current.a);
     $('brewProgress').setAttribute('aria-valuenow',String(Math.round(clamp(el/duration,0,1)*100)));
-    paintDial($('brewProgress'),el/duration,d.steps.slice(1).map(step=>step.a/duration));
-    const list=d.steps.map((step,index)=>({
-      name:ct(stageNames[step.name||short[index]]), time:stamp(step.b-step.a),
+    paintDial($('brewProgress'),el/duration,stages.slice(1).map(stage=>stage.a/duration));
+    const list=stages.map(stage=>({
+      name:ct(stageNames[stage.name]), time:stamp(stage.b-stage.a),
     })).concat({name:ct(stageNames.finish),time:'✓'});
     const timeline=list.map((step,index)=>{
       const state=index===(done?list.length-1:idx)?' aria-current="step"':index<idx||done?' data-done="true"':'';
@@ -446,8 +457,8 @@ function update(d=model()){
     for(const [index,value] of metrics.entries()) $('bMetric'+index).textContent=value;
     const pause=$('brewPause');
     pause.disabled=!run;
-    pause.textContent=ct(['Pauza','Pause','Пауза']);
-    $('resetBtn').textContent=ct(['Zeruj','Reset','Скинути']);
+    $('brewPauseLabel').textContent=ct(['Pauza','Pause','Пауза']);
+    $('brewResetLabel').textContent=ct(['Zeruj','Reset','Скинути']);
     $('bTimeline').setAttribute('aria-label',ct(['Etapy parzenia','Brewing stages','Етапи заварювання']));
     $('brewProgress').setAttribute('aria-label',ct(['Postęp czasu parzenia','Brewing progress','Перебіг заварювання']));
     $('mainBtn').disabled=run;
