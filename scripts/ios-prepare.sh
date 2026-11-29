@@ -8,6 +8,18 @@ npx tsc --noEmit
 npx vite build --base=/
 npx cap add ios
 npx cap sync ios
+# Set playback session so kitchen alarms can use audio even with the silent switch.
+# Do not enable background audio entitlement; background alarms need separate notifications.
+python3 - <<'PY'
+from pathlib import Path
+p=Path('ios/App/App/AppDelegate.swift')
+s=p.read_text()
+needle='didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {'
+assert needle in s, 'Unexpected Capacitor AppDelegate template'
+s='import AVFoundation\n'+s
+s=s.replace(needle,needle+'\n        do {\n            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])\n            try AVAudioSession.sharedInstance().setActive(true)\n        } catch {\n            NSLog("HomeCraft audio session setup failed: %@", error.localizedDescription)\n        }',1)
+p.write_text(s)
+PY
 # Generate opaque 1024px icon from the existing brand asset.
 icon=ios/App/App/Assets.xcassets/AppIcon.appiconset
 sips -s format jpeg -z 1024 1024 app/public/icon-512.png --out "$RUNNER_TEMP/homecraft-icon.jpg" >/dev/null

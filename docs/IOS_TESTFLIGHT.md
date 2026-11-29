@@ -21,3 +21,6 @@ Never commit signing material. Native iOS project is generated during CI, not ye
 
 ## Updating a beta
 After green CI and merge to main, open Actions > iOS build > Run workflow > main, enable Upload signed build to TestFlight and run. The workflow increments CURRENT_PROJECT_VERSION using GITHUB_RUN_NUMBER; keep marketing version 1.0.0 during beta. Internal testers receive the next build automatically if automatic distribution is enabled, otherwise assign it to HomeCraft Beta. Existing app data should remain when installing an update with the same bundle ID; verify on device. Do not uninstall the previous build.
+
+## Native audio and install hint
+Native Capacitor builds hide the Safari home-screen install prompt. iOS uses a playback audio session with mixWithOthers, and Web Audio resumes on touch/foreground. Verify coffee alert test, kitchen timer completion, silent switch and volume on a real iPhone. Background/locked-screen alarms and spoken prompts are not guaranteed by this change; native notifications remain a separate task.

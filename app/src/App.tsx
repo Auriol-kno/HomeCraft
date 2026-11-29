@@ -48,6 +48,7 @@ const clock=(s:number)=>s<60?`${Math.floor(s)} s`:`${Math.floor(s/60)}:${String(
 const savedCount=():number=>{try{return (JSON.parse(localStorage.getItem('cremalab.iphone.v3')||'{}').hist||[]).length;}catch{return 0;}};
 const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||(navigator as Navigator&{standalone?:boolean}).standalone===true;
+const nativeApp=()=>location.protocol==='capacitor:'||(window as Window & {Capacitor?:{isNativePlatform?:()=>boolean}}).Capacitor?.isNativePlatform?.()===true;
 const hintKey='cremalab.installHint.v1';
 function initialScreen(): Screen {const hash=location.hash.slice(1);return hash in titles ? hash as Screen : 'home';}
 export function App() {
@@ -68,7 +69,7 @@ export function App() {
  const [dock,setDock]=useState(false);
  const [,setLanguage]=useState('');
  const [backupDue,setBackupDue]=useState(false);
- const [installHint,setInstallHint]=useState(()=>{try{return ios()&&!standalone()&&!localStorage.getItem(hintKey);}catch{return false;}});
+ const [installHint,setInstallHint]=useState(()=>{try{return !nativeApp()&&ios()&&!standalone()&&!localStorage.getItem(hintKey);}catch{return false;}});
  const navigate=useCallback((next:string)=>{if(!(next in titles))return;const s=next as Screen;setModule('coffee');setScreen(s);if(location.hash!==`#${s}`)location.hash=s;requestAnimationFrame(()=>{main.current?.scrollTo(0,0);document.getElementById('screen-title')?.focus({preventScroll:true});});},[]);
  useLayoutEffect(()=>{
   const notify=(value:BrewStatus)=>{const stamp=`${value.running}/${value.method}/${Math.floor(value.seconds)}`;if(stamp!==lastStatus.current){lastStatus.current=stamp;setStatus(value);}};

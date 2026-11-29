@@ -45,15 +45,19 @@ let ac: AudioContext | null = null;
 export function unlockAudio() {
   try {
     if (!ac) { const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; ac = new C(); }
-    if (ac.state === 'suspended') void ac.resume();
+    if (ac.state !== 'running' && ac.state !== 'closed') void ac.resume().catch(()=>{});
   } catch { /* no audio */ }
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', unlockAudio, { passive: true });
   document.addEventListener('keydown', unlockAudio);
+  document.addEventListener('touchend', unlockAudio, { passive: true });
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ac)unlockAudio();});
 }
 function beep(freq: number, dur: number, when = 0) {
-  if (!ac) return;
+  if (!ac) unlockAudio();
+  if (!ac || ac.state === 'closed') return;
+  if(ac.state !== 'running') void ac.resume().catch(()=>{});
   const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when;
   o.type = 'square'; o.frequency.value = freq;
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
