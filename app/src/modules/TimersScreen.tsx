@@ -151,7 +151,7 @@ function Minutnik() {
     } catch { /* The shared timers still persist in local storage. */ }
   }, [runId]);
   const cur = timers.find(x => x.id === runId);
-  const shown = cur ? Math.max(0, Math.ceil(remaining(cur))) : sec;
+  const shown = cur ? cur.done ? 0 : Math.max(0, Math.ceil(remaining(cur))) : sec;
   const [half, setHalf] = useState(false), [pre, setPre] = useState(0), [rep, setRep] = useState(1), [sound, setSound] = useState(true), [vib, setVib] = useState(true);
   const { m, s } = parts(sec);
   const adj = (d: number) => setSec(v => Math.min(MAX, Math.max(0, v + d)));
@@ -163,47 +163,62 @@ function Minutnik() {
     setRunId(id);
     setName('');
   };
+  const endTimer = () => {
+    if (cur) actOn(cur.id, cur.done ? 'ack' : 'del');
+    setRunId(null);
+  };
+  const reset = () => {
+    if (cur) setSec(Math.min(MAX, cur.total));
+    else setSec(0);
+    endTimer();
+    setErr('');
+  };
   return <div className="hc-stack">
-    <div className="hc-card hc-setter">
-      {cur ? <KitchenProgress seconds={shown} timer={cur} /> :
-        <Dial value={sec} onChange={setSec}>
-          <b className="clock-time" role="timer">{pad(m)}:{pad(s)}</b>
-          <span>{t('Minutnik')}</span>
-        </Dial>}
-      <div className="technical-actions">
+    <div className="hc-card hc-setter kitchen-countdown">
+      <div className="technical-actions countdown-controls" role="group" aria-label={ct(['Sterowanie minutnikiem', 'Countdown controls', 'Керування таймером'])}>
         <button type="button" className="btn ghost" aria-label={cur ? t('Zeruj timer') : t('Zeruj')}
-          onClick={() => { if (cur) { actOn(cur.id, 'del'); setRunId(null); } else { setSec(0); setErr(''); } }}>{ct(['Zeruj', 'Reset', 'Скинути'])}</button>
+          onClick={reset}>{ct(['Zeruj', 'Reset', 'Скинути'])}</button>
         <button type="button" className="btn main" aria-label={!cur ? t('Uruchom timer') : undefined}
-          disabled={!!cur && !cur.done && !cur.paused}
-          onClick={() => { unlockAudio(); if (!cur) start(); else if (cur.done) { actOn(cur.id, 'ack'); setRunId(null); } else actOn(cur.id, 'pause'); }}>
+          disabled={!!cur && !cur.paused && !cur.done}
+          onClick={() => { unlockAudio(); if (!cur) start(); else if (cur.done) endTimer(); else actOn(cur.id, 'pause'); }}>
           {cur?.done ? ct(['OK, wyłącz', 'OK, dismiss', 'Гаразд, вимкнути']) : cur?.paused ? ct(['Wznów', 'Resume', 'Продовжити']) : t('Start')}
         </button>
         <button type="button" className="btn ghost" disabled={!cur || !!cur.done || !!cur.paused}
           onClick={() => { if (cur) actOn(cur.id, 'pause'); }}>{ct(['Pauza', 'Pause', 'Пауза'])}</button>
+        <button type="button" className="btn ghost" disabled={!cur}
+          onClick={endTimer}>{ct(['Zakończ', 'Finish', 'Завершити'])}</button>
       </div>
+      {cur ? <KitchenProgress seconds={shown} timer={cur} /> :
+        <Dial value={sec} onChange={setSec}>
+          <button type="button" className="clock-time countdown-face-start" onClick={start}
+            aria-label={ct(['Uruchom ustawione odliczanie', 'Start the selected countdown', 'Запустити встановлений відлік'])}>{pad(m)}:{pad(s)}</button>
+          <span>{t('Minutnik')}</span>
+        </Dial>}
       {cur && <div className="lab-buttons"><button type="button" onClick={() => setRunId(null)}>
         {ct(['Ustaw kolejny minutnik', 'Set another timer', 'Налаштувати ще один таймер'])}
       </button></div>}
       {!cur && <div className="hc-legend" aria-hidden="true"><span><i style={{ background: 'var(--cool)' }} />{t('Sekundy')} ({t('zewnętrzny')})</span><span><i style={{ background: 'var(--accent)' }} />{t('Minuty')} ({t('wewnętrzny')})</span></div>}
-      <div className="hc-fine" role="group" aria-label={t('Dokładny czas')}>
-        <button type="button" onClick={() => adj(-60)} aria-label="−1 min">−1m</button><button type="button" onClick={() => adj(-10)} aria-label="−10 s">−10s</button>
-        <button type="button" onClick={() => adj(10)} aria-label="+10 s">+10s</button><button type="button" onClick={() => adj(60)} aria-label="+1 min">+1m</button>
-      </div>
-      <div className="hc-quick">{QUICK.map(q => <button type="button" key={q} onClick={() => setSec(q * 60)} aria-pressed={sec === q * 60}>{q} min</button>)}</div>
-      <input className="hc-input" value={name} onChange={e => setName(e.target.value)} placeholder={t('Nazwa (np. Frytki)')} maxLength={40} aria-label={t('Nazwa timera')} />
-      <details className="hc-adv"><summary>{t('Opcje zaawansowane')}</summary>
-        <div className="hc-row wrap">
-          <label className="hc-field"><span>{t('Minuty')}</span><input className="hc-input hc-num" type="number" inputMode="numeric" min={0} max={99} value={m} onChange={e => setSec(clampSec(Math.max(0, parseInt(e.target.value) || 0) * 60 + s))} aria-label={t('Minuty')} /></label>
-          <label className="hc-field"><span>{t('Sekundy')}</span><input className="hc-input hc-num" type="number" inputMode="numeric" min={0} max={59} value={s} onChange={e => setSec(m * 60 + Math.min(59, Math.max(0, parseInt(e.target.value) || 0)))} aria-label={t('Sekundy')} /></label>
+      {!cur && <>
+        <div className="hc-fine" role="group" aria-label={t('Dokładny czas')}>
+          <button type="button" onClick={() => adj(-60)} aria-label="−1 min">−1m</button><button type="button" onClick={() => adj(-10)} aria-label="−10 s">−10s</button>
+          <button type="button" onClick={() => adj(10)} aria-label="+10 s">+10s</button><button type="button" onClick={() => adj(60)} aria-label="+1 min">+1m</button>
         </div>
-        <div className="hc-field"><span>{t('Alert przed końcem')}</span>
-          <div className="hc-seg" role="group" aria-label={t('Alert przed końcem')}>{PRE.map(p => <button type="button" key={p} aria-pressed={pre === p} onClick={() => setPre(p)}>{p === 0 ? t('Brak') : p >= 60 ? p / 60 + ' min' : p + ' s'}</button>)}</div></div>
-        <div className="hc-field"><span>{t('Powtórzenia (rundy)')}</span>
-          <div className="hc-step"><button type="button" onClick={() => setRep(v => Math.max(1, v - 1))} aria-label={t('Mniej rund')}>−</button><b aria-live="polite">{rep}×</b><button type="button" onClick={() => setRep(v => Math.min(20, v + 1))} aria-label={t('Więcej rund')}>+</button></div></div>
-        <label className="hc-check"><input type="checkbox" checked={half} onChange={e => setHalf(e.target.checked)} /> {t('Przypomnij w połowie, żeby potrząsnąć / obrócić')}</label>
-        <label className="hc-check"><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> {t('Dźwięk')}</label>
-        <label className="hc-check"><input type="checkbox" checked={vib} onChange={e => setVib(e.target.checked)} /> {t('Wibracje')}</label>
-      </details>
+        <div className="hc-quick">{QUICK.map(q => <button type="button" key={q} onClick={() => setSec(q * 60)} aria-pressed={sec === q * 60}>{q} min</button>)}</div>
+        <input className="hc-input" value={name} onChange={e => setName(e.target.value)} placeholder={t('Nazwa (np. Frytki)')} maxLength={40} aria-label={t('Nazwa timera')} />
+        <details className="hc-adv"><summary>{t('Opcje zaawansowane')}</summary>
+          <div className="hc-row wrap">
+            <label className="hc-field"><span>{t('Minuty')}</span><input className="hc-input hc-num" type="number" inputMode="numeric" min={0} max={99} value={m} onChange={e => setSec(clampSec(Math.max(0, parseInt(e.target.value) || 0) * 60 + s))} aria-label={t('Minuty')} /></label>
+            <label className="hc-field"><span>{t('Sekundy')}</span><input className="hc-input hc-num" type="number" inputMode="numeric" min={0} max={59} value={s} onChange={e => setSec(m * 60 + Math.min(59, Math.max(0, parseInt(e.target.value) || 0)))} aria-label={t('Sekundy')} /></label>
+          </div>
+          <div className="hc-field"><span>{t('Alert przed końcem')}</span>
+            <div className="hc-seg" role="group" aria-label={t('Alert przed końcem')}>{PRE.map(p => <button type="button" key={p} aria-pressed={pre === p} onClick={() => setPre(p)}>{p === 0 ? t('Brak') : p >= 60 ? p / 60 + ' min' : p + ' s'}</button>)}</div></div>
+          <div className="hc-field"><span>{t('Powtórzenia (rundy)')}</span>
+            <div className="hc-step"><button type="button" onClick={() => setRep(v => Math.max(1, v - 1))} aria-label={t('Mniej rund')}>−</button><b aria-live="polite">{rep}×</b><button type="button" onClick={() => setRep(v => Math.min(20, v + 1))} aria-label={t('Więcej rund')}>+</button></div></div>
+          <label className="hc-check"><input type="checkbox" checked={half} onChange={e => setHalf(e.target.checked)} /> {t('Przypomnij w połowie, żeby potrząsnąć / obrócić')}</label>
+          <label className="hc-check"><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> {t('Dźwięk')}</label>
+          <label className="hc-check"><input type="checkbox" checked={vib} onChange={e => setVib(e.target.checked)} /> {t('Wibracje')}</label>
+        </details>
+      </>}
       {err && <p className="hc-err" role="alert">{err}</p>}
     </div>
     <div className="hc-stack">

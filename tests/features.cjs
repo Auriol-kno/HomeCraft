@@ -34,16 +34,17 @@ let browser;
   await p.reload();assert.equal(await p.evaluate(()=>document.documentElement.dataset.mode),'light');
   await p.context().close();}
 
- // 2. Extraction preview open: Start/Stop and Reset stay on screen in a dock.
+ // 2. The brewing toolbar remains available during scrolling and extraction preview.
  {const p=await open();await nav(p,1);
-  assert.equal(await p.locator('.control-dock').count(),0);
-  await p.locator('.visual-details summary').click();await p.evaluate(()=>document.querySelector('.app-content').scrollTo(0,0));
   await p.locator('.control-dock').waitFor();
-  await p.locator('.dock-main').click();assert.equal((await p.locator('.dock-main').innerText()).trim(),'Pauza');
-  await p.waitForTimeout(1200);await p.locator('.dock-main').click();assert.equal((await p.locator('.dock-main').innerText()).trim(),'Wznów');
+  await p.locator('.visual-details summary').click();
+  await p.locator('#app-content').evaluate(main=>main.scrollTo(0,main.scrollHeight));
+  await p.locator('#mainBtn').click();
+  await p.waitForTimeout(1200);
+  await p.locator('#brewPause').click();assert.equal((await p.locator('#mainBtn').innerText()).trim(),'Wznów');
   const box=await p.locator('.control-dock').boundingBox(),navBox=await p.locator('nav.bottom-nav:not([hidden])').boundingBox();assert(box.y+box.height<=navBox.y+1,'dock sits above the navigation');
-  await p.locator('.dock-reset').click();assert.equal(await p.locator('#bTime').innerText(),'0,0');
-  await p.locator('.visual-details summary').click();await p.waitForTimeout(100);assert.equal(await p.locator('.control-dock').count(),0);
+  await p.locator('#resetBtn').click();assert.equal(await p.locator('#bTime').innerText(),'0,0');
+  assert(await p.locator('#brewFinish').isVisible());
   await p.context().close();}
 
  // 3. After STOP the app asks for a rating; 4. a single history entry can be deleted.

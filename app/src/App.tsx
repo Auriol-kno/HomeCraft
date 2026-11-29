@@ -2,6 +2,7 @@ import { useRobot } from './modules/RobotDevice';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { initBrewing } from './brewing';
 import home from './screens/home.html?raw';
+import brewActions from './screens/brew-actions.html?raw';
 import timer from './screens/timer.html?raw';
 import visual from './screens/visual.html?raw';
 import grinder from './screens/grinder.html?raw';
@@ -25,6 +26,7 @@ import { TeaScreen } from './modules/TeaScreen';
 import { FermentationScreen } from './modules/FermentationScreen';
 import { KitchenModule, kitchenTabs, type KitchenTab } from './modules/KitchenModule';
 import { coffeeText } from './modules/coffee-lab-language';
+import { CoffeeSpecies } from './modules/CoffeeLabReading';
 import { CoffeeLab } from './modules/CoffeeLab';
 import { CoffeeGearScreen, useSelectedGear, WorkshopGear } from './modules/CoffeeGear';
 import { ProfilesPanel } from './modules/ProfilesPanel';
@@ -71,7 +73,7 @@ export function App() {
  const engine=useRef<ReturnType<typeof initBrewing> | null>(null);
  const main=useRef<HTMLElement>(null);
  const lastStatus=useRef('');
- const [dock,setDock]=useState(false);
+ const dock=screen==='timer'&&module==='coffee';
  const [,setLanguage]=useState('');
  const [backupDue,setBackupDue]=useState(false);
  const [installHint,setInstallHint]=useState(()=>{try{return !nativeApp()&&ios()&&!standalone()&&!localStorage.getItem(hintKey);}catch{return false;}});
@@ -88,16 +90,6 @@ export function App() {
   const change=()=>{const h=parseHash();setModule(h.module);if(h.module==='fryer')setFryerTab(h.fryer);else if(h.module==='dom'){setHomeTab(h.dom);setThermomixView(h.thermomix);}else if(h.module==='shop')setShopTab(h.shop);else if(h.module==='plan')setPlanTab(h.plan);else setScreen(initialScreen());};window.addEventListener('hashchange',change);
   return ()=>{window.removeEventListener('hashchange',change);settings.removeEventListener('change',preferenceChange);settings.removeEventListener('click',preferenceClick);window.removeEventListener('crema:preferences',sync);stopLocalization();};
  },[navigate]);
- useEffect(()=>{
-  // Keep Start/Stop and Reset reachable while the extraction preview pushes them off screen.
-  const btn=document.getElementById('mainBtn'), preview=document.querySelector('.visual-details') as HTMLDetailsElement|null;
-  if(!btn||!preview||!main.current)return;
-  let visible=true;
-  const update=()=>setDock(screen==='timer'&&preview.open&&!visible);
-  const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;update();},{root:main.current,threshold:.6});
-  io.observe(btn);preview.addEventListener('toggle',update);update();
-  return ()=>{io.disconnect();preview.removeEventListener('toggle',update);};
- },[screen]);
  useEffect(()=>{
   const check=()=>{const n=savedCount(),last=lastBackup();setBackupDue(n>=3&&Date.now()-last>21*864e5);};
   check();window.addEventListener('crema:data',check);return ()=>window.removeEventListener('crema:data',check);
@@ -137,13 +129,12 @@ export function App() {
     {installHint&&<div className="hint-card" role="note"><p><b>{t('Dodaj HomeCraft do ekranu początkowego.')}</b> {t('Udostępnij → „Do ekranu początkowego”. Aplikacja otworzy się na pełnym ekranie, a Safari nie wyczyści Twojej historii.')}</p><button onClick={dismissHint} aria-label={t('Ukryj podpowiedź')}>×</button></div>}
     {backupDue&&<div className="hint-card warn" role="note"><p><b>{t('Zrób kopię danych.')}</b> {t('Historia i kalibracja są tylko na tym telefonie.')}</p><button className="hint-action" onClick={openBackup}>{t('Kopia →')}</button></div>}
     <BrewingPanel html={home}/>
-    <button className="wide-link" onClick={()=>navigate('coffee-lab')}>Coffee Lab <span>→</span></button>
+    <details className="details-card"><summary>{coffeeText(['Arabika i robusta','Arabica and Robusta','Арабіка й робуста'])} <span aria-hidden="true">+</span></summary><CoffeeSpecies /></details>
     <div className="home-note"><Icon name="coffee"/><p>{t('Twój przepis, Twoje tempo.')}<br/><span>{t('Ustawienia i historia zostają na tym urządzeniu.')}</span></p></div>
    </section>
    <section hidden={screen!=='timer'} aria-label={t('Parzenie')} className="screen coffee-brew-screen">
     <details className="details-card visual-details"><summary>{coffeeText(['Podgląd ekstrakcji','Extraction preview','Перегляд екстракції'])} <span>+</span></summary><p className="subtle">{coffeeText(['Wizualizacja jest symulacją, nie pomiarem z urządzenia.','The preview simulates extraction. It does not read from the machine.','Попередній перегляд моделює екстракцію без даних із кавоварки.'])}</p><BrewingPanel html={visual}/></details>
     <BrewingPanel html={timer}/>
-    <button className="wide-link" onClick={()=>engine.current?.finish()}>{coffeeText(['Zakończ i oceń kawę','Finish and rate coffee','Завершити й оцінити каву'])} <span>→</span></button>
     <details className="details-card"><summary>{coffeeText(['Etapy parzenia','Brewing stages','Етапи заварювання'])} <span>+</span></summary><BrewingPanel html={steps}/></details>
    </section>
    <section hidden={screen!=='equipment'} aria-label={t('Sprzęt i parametry')} className="screen">
@@ -160,11 +151,9 @@ export function App() {
    <section hidden={screen!=='fermentation'} aria-label={tm('Fermentacja')} className="screen"><FermentationScreen/></section>
    <section hidden={screen!=='rating'} aria-label={t('Ocena kawy')} className="screen"><BrewingPanel html={rating}/><button className="wide-link" onClick={()=>navigate('history')}>{t('Zobacz historię')} <span>→</span></button><button className="wide-link" onClick={()=>navigate('home')}>{t('Przygotuj kolejną kawę')} <span>→</span></button></section>
   </main>
-  {dock&&module==='coffee'&&<div className="control-dock" role="group" aria-label={t('Sterowanie parzeniem')}>
-   <div className="dock-time"><b>{clock(status.seconds)}</b><span>{status.running?t('parzenie trwa'):status.seconds>0?t('pauza'):t('gotowy')}</span></div>
-   <button className="dock-main" onClick={()=>document.getElementById(status.running?'brewPause':'mainBtn')?.click()}>{status.running?coffeeText(['Pauza','Pause','Пауза']):status.seconds>0?coffeeText(['Wznów','Resume','Продовжити']):t('Start')}</button>
-   <button className="dock-reset" onClick={()=>document.getElementById('resetBtn')?.click()}>{t('Zeruj')}</button>
-  </div>}
+  <div hidden={!dock} className="control-dock coffee-controls-dock" role="group" aria-label={t('Sterowanie parzeniem')}>
+   <BrewingPanel html={brewActions}/>
+  </div>
   <FryerModule active={module==='fryer'} tab={fryerTab} onTab={x=>go('fryer',x)} onPlan={()=>go('plan','plan')}/>
   <HomeModule active={module==='dom'} tab={homeTab} thermomixView={thermomixView} onThermomixView={x=>{setThermomixView(x);location.hash=`dom/thermomix/${x}`;}} onTab={x=>go('dom',x)} onPlan={()=>go('plan','plan')} onShop={()=>go('shop','list')} onShortcut={id=>{if(id==='fryer')go('fryer','dishes');else navigate(id==='coffee'?'home':id);}}/>
   <KitchenModule active={module==='plan'} tab={planTab} onTab={x=>go('plan',x)}/>

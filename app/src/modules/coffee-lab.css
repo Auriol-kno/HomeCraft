@@ -245,3 +245,39 @@
   #app-content .coffee-brew-screen, #app-content .coffee-brew-screen > .engine-panel { gap: 8px; }
   #app-content .coffee-brew-screen .technical-actions { margin-block: 0; }
 }
+
+.coffee-recipe-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.coffee-recipe-heading h1 { margin: 0; }
+#openCoffeeLab {
+  flex: none; min-height: 44px; padding-inline: .65rem;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--ink); font: 750 .8rem var(--body);
+}
+.coffee-controls-dock { display: block; margin: 0; padding: 6px 8px; border-width: 1px 0 0; border-radius: 0; }
+.app-shell :is(.brew-controls, .countdown-controls) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch; margin: 0;
+}
+.app-shell :is(.brew-controls, .countdown-controls) .btn {
+  min-height: 48px; font-size: clamp(.72rem, 3.5vw, 1rem); gap: 3px;
+}
+.brew-controls .btn svg { flex: 0 0 14px; height: 14px; width: 14px; }
+.guide .guide-footer { display: grid; gap: 5px; margin-top: auto; padding-bottom: env(safe-area-inset-bottom); }
+.guide-navigation { display: flex; gap: 8px; }
+.guide .guide-navigation button { min-height: 44px; height: 44px; }
+#guideBrewClock .technical-clock { width: min(100%, 316px); }
+#guideBrewClock .clock-stage-hint { margin-top: .5em; }
+.app-shell .kitchen-countdown .countdown-controls {
+  position: sticky; top: 0; z-index: 3;
+  background: var(--surface); padding-block: 4px;
+}
+.hc-dial .countdown-face-start {
+  pointer-events: auto; min-height: 44px;
+  background: transparent; padding: .15em; border: 0; border-radius: 12px;
+  cursor: pointer;
+}
+@media (max-width: 360px) {
+  .brew-controls .btn svg { display: none; }
+}

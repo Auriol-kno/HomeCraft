@@ -390,6 +390,49 @@ function dialStages(d){
   }
   return d.steps.map((step,index)=>({...step,name:step.name||labels[index]}));
 }
+function renderBrewClock(d,prefix=''){
+  const get=id=>$(prefix+id), idle=el===0&&!run;
+  const stages=dialStages(d);
+  const idx=stages.findIndex(step=>el>=step.a&&el<step.b);
+  const done=completed || idx<0 && el>0;
+  const current=stages[Math.max(idx,0)];
+  const title=ct(stageNames[done?'finish':current.name]);
+  const step=d.steps.find(stage=>el>=stage.a&&el<stage.b);
+  const duration=brewLength(d);
+  const left=done?0:current.b-el;
+  const phaseText=title+(!idle&&!run&&!done?' · '+ct(['Pauza','Paused','Пауза']):'');
+  if(get('bPh').dataset.v!==phaseText){setText(get('bPh'),phaseText); get('bPh').dataset.v=phaseText;}
+  const clockText=d.isE && !custom ? (Math.floor(el*10)/10).toFixed(1).replace('.',currentLanguage()==='en'?'.':',') : stamp(left);
+  if(get('bTime').textContent!==clockText) get('bTime').textContent=clockText;
+  get('bTimeU').textContent=d.isE&&!custom?'s':'';
+  const stageCount=stages.length+1;
+  get('bStageNumber').textContent=ct(['Etap','Stage','Етап'])+' '+(done?stageCount:Math.max(0,idx)+1)+' / '+stageCount;
+  get('bStageHint').textContent=step&&!done?(d.lab?step.l:translate(step.l)):'';
+  get('bTarget').textContent='/ '+stamp(d.isE&&!custom?duration:current.b-current.a);
+  get('brewProgress').setAttribute('aria-valuenow',String(Math.round(clamp(el/duration,0,1)*100)));
+  paintDial(get('brewProgress'),el/duration,stages.slice(1).map(stage=>stage.a/duration));
+  const list=stages.map(stage=>({
+    name:ct(stageNames[stage.name]), time:stamp(stage.b-stage.a),
+  })).concat({name:ct(stageNames.finish),time:'✓'});
+  const timeline=list.map((step,index)=>{
+    const state=index===(done?list.length-1:idx)?' aria-current="step"':index<idx||done?' data-done="true"':'';
+    return '<li'+state+'><i aria-hidden="true"></i><b>'+esc(step.name)+'</b><small>'+step.time+'</small></li>';
+  }).join('');
+  if(get('bTimeline').dataset.v!==timeline){get('bTimeline').innerHTML=timeline;get('bTimeline').dataset.v=timeline;}
+  get('bTimeline').setAttribute('aria-label',ct(['Etapy parzenia','Brewing stages','Етапи заварювання']));
+  get('brewProgress').setAttribute('aria-label',ct(['Postęp czasu parzenia','Brewing progress','Перебіг заварювання']));
+}
+function renderBrewControls(prefix=''){
+  const get=id=>$(prefix+id);
+  get('brewPause').disabled=!run;
+  get('mainBtn').disabled=run;
+  get('brewFinish').disabled=prefix ? !run&&el<=0 : false;
+  get('brewFinish').setAttribute('aria-label',prefix ? ct(['Zakończ','Finish','Завершити']) : ct(['Zakończ i oceń kawę','Finish and rate coffee','Завершити й оцінити каву']));
+  get('brewFinishLabel').textContent=ct(['Zakończ','Finish','Завершити']);
+  get('brewPauseLabel').textContent=ct(['Pauza','Pause','Пауза']);
+  get('brewResetLabel').textContent=ct(['Zeruj','Reset','Скинути']);
+  get('brewStartLabel').textContent=completed?ct(['Od nowa','Restart','Спочатку']):el>0&&!run?ct(['Wznów','Resume','Продовжити']):'Start';
+}
 function update(d=model()){
   notify({ running:run, method:S.method==='v60'?'Hario V60':S.method==='turkish'?methodTitle(S.method):M[S.method].name, seconds:el });
   const p=d.p, m=d.m, g=d.g;
@@ -420,51 +463,15 @@ function update(d=model()){
   else if(el>=d.w0){ph={espresso:'OKNO DOCELOWE',aeropress:'PRASOWANIE',v60:'KONIEC SPŁYWANIA',french:'WCIŚNIJ TŁOK',moka:'ZDEJMIJ Z PŁYTY',turkish:'PIANKA ROŚNIE'}[d.k]; col='var(--good)';}
   else{const c=d.steps.find(x=>el>=x.a&&el<x.b)||d.steps[0]; ph=c.l.toUpperCase(); col='var(--accent)';}
   if(!run&&el>0&&!completed) ph+=' · PAUZA';
-  { // new brew panel
-    const stages=dialStages(d);
-    const idx=stages.findIndex(step=>el>=step.a&&el<step.b);
-    const done=idx<0 && el>0;
-    const current=stages[Math.max(idx,0)];
-    const title=ct(stageNames[done?'finish':current.name]);
-    const step=d.steps.find(stage=>el>=stage.a&&el<stage.b);
-    const duration=brewLength(d);
-    const left=done?0:current.b-el;
-    const phaseText=title+(!idle&&!run&&!done?' · '+ct(['Pauza','Paused','Пауза']):'');
-    if($('bPh').dataset.v!==phaseText){setText($('bPh'),phaseText); $('bPh').dataset.v=phaseText;}
-    const clockText=d.isE && !custom ? (Math.floor(el*10)/10).toFixed(1).replace('.',currentLanguage()==='en'?'.':',') : stamp(left);
-    if($('bTime').textContent!==clockText) $('bTime').textContent=clockText;
-    $('bTimeU').textContent=d.isE&&!custom?'s':'';
-    const stageCount=stages.length+1;
-    $('bStageNumber').textContent=ct(['Etap','Stage','Етап'])+' '+(done?stageCount:Math.max(0,idx)+1)+' / '+stageCount;
-    $('bStageHint').textContent=step?(d.lab?step.l:translate(step.l)):'';
-    $('bTarget').textContent='/ '+stamp(d.isE&&!custom?duration:current.b-current.a);
-    $('brewProgress').setAttribute('aria-valuenow',String(Math.round(clamp(el/duration,0,1)*100)));
-    paintDial($('brewProgress'),el/duration,stages.slice(1).map(stage=>stage.a/duration));
-    const list=stages.map(stage=>({
-      name:ct(stageNames[stage.name]), time:stamp(stage.b-stage.a),
-    })).concat({name:ct(stageNames.finish),time:'✓'});
-    const timeline=list.map((step,index)=>{
-      const state=index===(done?list.length-1:idx)?' aria-current="step"':index<idx||done?' data-done="true"':'';
-      return '<li'+state+'><i aria-hidden="true"></i><b>'+esc(step.name)+'</b><small>'+step.time+'</small></li>';
-    }).join('');
-    if($('bTimeline').dataset.v!==timeline){$('bTimeline').innerHTML=timeline;$('bTimeline').dataset.v=timeline;}
-    const units=d.k==='moka'||d.k==='turkish'?' ml':' g';
-    const metrics=[num(p.dose)+' g',num(d.water)+units,m.temp?p.temp+' °C':'—',stamp(duration)];
-    $('bCoffeeLabel').textContent=ct(['Kawa','Coffee','Кава']);
-    $('bTemperatureLabel').textContent=ct(['Temperatura','Temperature','Температура']);
-    $('bTotalLabel').textContent=ct(['Czas całkowity','Total time','Загальний час']);
-    $('bWaterLabel').textContent=d.isE?ct(['Cel naparu','Target yield','Вихід напою']):ct(['Woda','Water','Вода']);
-    for(const [index,value] of metrics.entries()) $('bMetric'+index).textContent=value;
-    const pause=$('brewPause');
-    pause.disabled=!run;
-    $('brewPauseLabel').textContent=ct(['Pauza','Pause','Пауза']);
-    $('brewResetLabel').textContent=ct(['Zeruj','Reset','Скинути']);
-    $('bTimeline').setAttribute('aria-label',ct(['Etapy parzenia','Brewing stages','Етапи заварювання']));
-    $('brewProgress').setAttribute('aria-label',ct(['Postęp czasu parzenia','Brewing progress','Перебіг заварювання']));
-    $('mainBtn').disabled=run;
-    $('brewStartLabel').textContent=completed?ct(['Od nowa','Restart','Спочатку']):el>0&&!run?ct(['Wznów','Resume','Продовжити']):'Start';
-
-  }
+  renderBrewClock(d);
+  renderBrewControls();
+  const units=d.k==='moka'||d.k==='turkish'?' ml':' g';
+  const metrics=[num(p.dose)+' g',num(d.water)+units,m.temp?p.temp+' °C':'—',stamp(brewLength(d))];
+  $('bCoffeeLabel').textContent=ct(['Kawa','Coffee','Кава']);
+  $('bTemperatureLabel').textContent=ct(['Temperatura','Temperature','Температура']);
+  $('bTotalLabel').textContent=ct(['Czas całkowity','Total time','Загальний час']);
+  $('bWaterLabel').textContent=d.isE?ct(['Cel naparu','Target yield','Вихід напою']):ct(['Woda','Water','Вода']);
+  for(const [index,value] of metrics.entries()) $('bMetric'+index).textContent=value;
   const phEl=$('phase'); phEl.style.color=col;
   if(phEl.lastChild.textContent!==ph) setText(phEl.lastChild,ph);
 
@@ -958,7 +965,8 @@ function toggleBrew(){
 }
 $('mainBtn').addEventListener('click',toggleBrew);
 $('brewPause').addEventListener('click',toggleBrew);
-$('resetBtn').addEventListener('click',()=>{clearRun(); update(); renderRating();});
+function resetBrew(){clearRun(); update(); renderRating();}
+$('resetBtn').addEventListener('click',resetBrew);
 $('ratePromptBtn').addEventListener('click',()=>finishBrew());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run){lock();tickBrew();}});
 window.addEventListener('pagehide',()=>{if(run)saveSession();});
@@ -1106,8 +1114,7 @@ function guideSteps(){
     {id:'prep',t:'Przygotuj sprzęt',h:()=>(d.isE?'<div class="g-big"><small>'+(selectedMachine()?.name||'Nie wybrano ekspresu')+'</small><b>'+d.p.temp+' °C</b><span>Temperatura docelowa, jeśli model umożliwia regulację.</span></div>':'')+'<ol class="g-list">'+prepSteps(d).map((x,i)=>'<li><b class="n">'+(i+1)+'</b><span>'+x+'</span></li>').join('')+'</ol>'},
     {id:'grind',t:'Zmiel kawę',h:()=>grindStep(d)},
     {id:'bed',t:d.isE?'Rozprowadź i ubij':'Wsyp kawę',h:()=>'<ol class="g-list">'+bedStep(d).map((x,i)=>'<li><b class="n">'+(i+1)+'</b><span>'+x+'</span></li>').join('')+'</ol>'},
-    {id:'brew',t:'Parzenie',h:()=>'<div class="g-live"><small id="gPh">GOTOWY</small><b id="gT">0</b><span id="gNow"></span></div>'
-       +'<button type="button" class="btn main" id="gRun" style="width:100%"></button>'
+    {id:'brew',t:'Parzenie',h:()=>'<div id="guideBrewClock"></div>'
        +'<p class="g-note">'+(S.alerts.sound||S.alerts.voice||S.alerts.flash?'Dam znać '+[S.alerts.sound?'dźwiękiem':'',S.alerts.voice?'głosem':'',S.alerts.flash?'kolorem ekranu':''].filter(Boolean).join(', ')+' przy każdym kroku i gdy trzeba przerwać parzenie.':'Alerty są wyłączone. Włączysz je w Ustawieniach.')+' Wycisz tryb cichy w iPhonie, żeby słyszeć dźwięk.</p>'
        +'<ol class="g-list" id="gSteps"></ol>'},
     {id:'rate',t:'Oceń kawę',h:()=>'<div class="g-big"><small>CZAS PARZENIA</small><b>'+(el>0?(d.isE?num(r1(el)):mss(el)):'—')+'</b><span>'+(el>0?(d.isE?'sekund':'min:s'):'timer nie był użyty')+'</span></div>'
@@ -1120,11 +1127,8 @@ function guideSteps(){
   return L;
 }
 function guideLive(d){
-  const tm=$('gT'); if(!tm) return;
-  setText(tm,d.isE?num(Math.floor(el*10)/10):mss(el));
-  const ph=$('phase').lastChild.textContent; setText($('gPh'),ph); $('gPh').style.color=$('phase').style.color;
-  const cur=d.steps.find(x=>el>=x.a&&el<x.b); setText($('gNow'),cur?cur.l:(el>0?'Gotowe, zatrzymaj timer':'Naciśnij Start'));
-  setText($('gRun'),run?ct(['Pauza','Pause','Пауза']):completed?ct(['Od nowa','Restart','Спочатку']):el>0?ct(['Wznów','Resume','Продовжити']):'Start'); $('gRun').classList.toggle('run',run);
+  renderBrewClock(d,'guide-');
+  renderBrewControls('guide-');
   const sh=d.steps.map((x,i)=>{const act=el>=x.a&&el<x.b&&(run||el>0), done=el>=x.b;
     return '<li style="'+(act?'border-color:var(--accent)':done?'opacity:.5':'')+'"><b class="n" style="'+(done?'background:var(--good)':'')+'">'+(i+1)+'</b><span><b style="font-family:var(--mono);font-weight:500">'+(d.isE?x.a+' s':mss(x.a))+'</b> · '+x.l+'</span></li>';}).join('');
   if($('gSteps').dataset.v!==sh){setHTML($('gSteps'),sh); $('gSteps').dataset.v=sh;}
@@ -1137,7 +1141,12 @@ function renderGuide(){
   setHTML($('gBody'),st[GI].h());
   $('gBack').style.visibility=GI===0?'hidden':'visible';
   setText($('gNext'),GI===n-1?'OCEŃ KAWĘ':st[GI].id==='brew'?(el>0?'DALEJ':'POMIŃ'):'DALEJ');
-  if(st[GI].id==='brew') guideLive(model());
+  const brewing=st[GI].id==='brew';
+  $('guideBrewActions').hidden=!brewing;
+  if(brewing){
+    $('guideBrewClock').append(guideClock.cloneNode(true),guideHint.cloneNode(true));
+    guideLive(model());
+  }
   $('guide').scrollTop=0;
 }
 function openGuide(){GI=0; $('guide').hidden=false; document.body.style.overflow='hidden'; renderGuide(); $('gClose').focus();}
@@ -1154,11 +1163,12 @@ settingsDialog.addEventListener('click',e=>{
   navigate(target.dataset.jump==='historyCard'?'history':'equipment');
 });
 $('guideCta').addEventListener('click',openGuide);
+$('openCoffeeLab').addEventListener('click',()=>navigate('coffee-lab'));
 $('gClose').addEventListener('click',closeGuide);
 $('gBack').addEventListener('click',()=>{GI--; renderGuide();});
 $('gNext').addEventListener('click',()=>{
   if(GI===guideSteps().length-1){closeGuide(); renderRating(); navigate('rating'); return;}
-  if(GID()==='brew'&&el>0){stopRun(); countShot(); recordBrew(); saveSession(); update(); renderRating();}
+  if(GID()==='brew'&&(run||el>0))completeBrew();
   GI++; renderGuide();
 });
 $('gBody').addEventListener('change',e=>{
@@ -1176,18 +1186,40 @@ $('gBody').addEventListener('click',e=>{
   else if(b.dataset.gp!=null){if(usePreset(+b.dataset.gp))renderGuide();}
   else if(b.dataset.gmk){ S.milk=b.dataset.gmk; persist(); annaUi(); renderGuide(); }
   else if(b.id==='gWarmGo'){ S.warm=Date.now(); persist(); warmUi(); renderGuide(); toast('Licznik rozgrzewania: '+WARM_MIN+' min'); }
-  else if(b.id==='gRun'){ toggleBrew(); guideLive(model()); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('guide').hidden) closeGuide(); });
 
+function guideCopy(node){
+  const copy=node.cloneNode(true);
+  if(copy.id)copy.id='guide-'+copy.id;
+  for(const child of copy.querySelectorAll('[id]'))child.id='guide-'+child.id;
+  return copy;
+}
+const guideClock=guideCopy($('brewTimer'));
+const guideHint=guideCopy($('bStageHint'));
+const guideControls=guideCopy($('mainBtn').parentElement);
+$('guideBrewActions').append(guideControls);
 $('brewProgress').innerHTML=dialMarkup();
+guideClock.querySelector('#guide-brewProgress').innerHTML=dialMarkup();
+$('guide-mainBtn').addEventListener('click',toggleBrew);
+$('guide-brewPause').addEventListener('click',toggleBrew);
+$('guide-resetBtn').addEventListener('click',resetBrew);
+$('guide-brewFinish').addEventListener('click',()=>{$('gNext').click();$('gNext').focus();});
+$('brewFinish').addEventListener('click',finishBrew);
 paintMethods();
 window.addEventListener('crema:preferences',()=>{buildAll();renderHist();renderCoffees();renderCoffeePick();servUi();if(!$('guide').hidden)renderGuide();});
 window.addEventListener('homecraft:gear',e=>{gearSnapshot=e.detail||null;buildAll();if(R.taste)renderRating();if(!$('guide').hidden)renderGuide();});
 window.addEventListener('storage',e=>{if(e.key===GEAR_KEY||e.key===null){gearSnapshot=null;buildAll();if(!$('guide').hidden)renderGuide();}});
 restoreSession(); alertsUi();
 buildAll(); renderHist(); renderCoffees(); renderCoffeePick(); servUi(); requestAnimationFrame(frame);
-function finishBrew(){if(run)el=Math.min((performance.now()-t0)/1000,stopAt(model())); stopRun(); countShot(); recordBrew(); saveSession(); renderRating(); clearTint(); $('ratePrompt').hidden=true; update(); navigate('rating');}
+function completeBrew(){
+  if(run)el=Math.min((performance.now()-t0)/1000,stopAt(model()));
+  stopRun(); completed=el>0;
+  countShot(); recordBrew(); saveSession(); renderRating(); clearTint();
+  $('ratePrompt').hidden=true;
+  update();
+}
+function finishBrew(){completeBrew(); navigate('rating');}
 function applyRecipe(recipe){
   S.method=recipe.method; custom=recipe;
   standardParams={...S.params[S.method]};

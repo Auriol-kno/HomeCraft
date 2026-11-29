@@ -61,11 +61,6 @@ const articles: { title: CoffeeText; body: CoffeeText }[] = [
     'In 1908 Melitta Bentz developed a paper filter using a metal vessel and paper to catch the grounds.',
     'У 1908 році Мелітта Бенц розробила паперовий фільтр, використавши металеву посудину й папір, який затримував гущу.',
   ] },
-  { title: ['Gatunki i odmiany', 'Species and varieties', 'Види й різновиди'], body: [
-    'Arabika i robusta należą do różnych gatunków. Typica i Bourbon to historyczne grupy odmian arabiki. Nazwa Bourbon nawiązuje do dawnej nazwy wyspy Reunion.',
-    'Arabica and robusta belong to different species. Typica and Bourbon are historic Arabica variety groups. Bourbon takes its name from the former name of Réunion.',
-    'Арабіка й робуста належать до різних видів. Типіка й Бурбон — історичні групи різновидів арабіки. Бурбон названо на честь колишньої назви острова Реюньйон.',
-  ] },
   { title: ['Region i plantacja', 'Region and farm', 'Регіон і ферма'], body: [
     'Kraj jest pierwszą wskazówką. Wpływ na smak mają też odmiana, wysokość uprawy, zbiór, obróbka i palenie. Porównaj dwie kawy z tego samego regionu w identycznej recepturze.',
     'Country is a starting point. Variety, elevation, harvest, processing and roast also shape flavour. Compare two coffees from the same region with the same recipe.',
@@ -92,8 +87,31 @@ const articles: { title: CoffeeText; body: CoffeeText }[] = [
     'Заварювання в джезві, зустріч за еспресо та спільна дегустація — різні кавові ритуали. На дегустації куштуйте каву в міру охолодження й записуйте зміни.',
   ] },
 ];
-export function CoffeeReading() {
+const species: { title: CoffeeText; body: CoffeeText }[] = [
+  { title: ['Arabika', 'Arabica', 'Арабіка'], body: [
+    'Coffea arabica pochodzi z Etiopii. Typica i Bourbon to historyczne grupy odmian tego gatunku. Arabikę często uprawia się na wyżej położonych, chłodniejszych stanowiskach. Szukasz owocowych lub kwiatowych nut w przelewie? Zacznij od jasno palonej arabiki i sprawdź opis konkretnej partii.',
+    'Coffea arabica is native to Ethiopia. Typica and Bourbon are historic groups of Arabica varieties. Arabica is often grown at cooler, higher sites. For fruit or floral notes in filter coffee, try a light-roasted Arabica and read the tasting notes for the specific lot.',
+    'Батьківщина Coffea arabica — Ефіопія. Типіка й Бурбон — історичні групи різновидів арабіки. Її часто вирощують у прохолодніших високогірних районах. Якщо шукаєте фруктові або квіткові ноти у фільтр-каві, спробуйте арабіку світлого обсмаження та прочитайте опис конкретної партії.',
+  ] },
+  { title: ['Robusta', 'Robusta', 'Робуста'], body: [
+    'Robusta należy do gatunku Coffea canephora, pochodzącego z tropikalnej Afryki. Dobrze znosi cieplejsze warunki i w przeliczeniu na gram ziarna zwykle zawiera więcej kofeiny niż arabika. W espresso często daje pełniejsze odczucie w ustach i wyraźniejszą gorycz. Spróbuj jej samodzielnie lub w mieszance, także z mlekiem.',
+    'Robusta belongs to Coffea canephora, a species native to tropical Africa. It tolerates warmer conditions and typically contains more caffeine per gram of bean than Arabica. In espresso it can give fuller body and stronger bitterness. Try it on its own or in a blend, including with milk.',
+    'Робуста належить до виду Coffea canephora, що походить із тропічної Африки. Вона добре переносить тепліші умови й зазвичай містить більше кофеїну на грам зерна, ніж арабіка. В еспресо вона може дати відчутніше тіло й виразнішу гіркоту. Спробуйте її окремо або в суміші, зокрема з молоком.',
+  ] },
+  { title: ['Jak porównać oba ziarna?', 'How to compare the two?', 'Як порівняти обидва види?'], body: [
+    'Wybierz dwie kawy o zbliżonym stopniu palenia. Użyj tej samej metody, dawki i wody, a po ostygnięciu porównaj słodycz, gorycz, aromat i pełnię. Zanotuj także obróbkę i pochodzenie. Zawartość kofeiny w filiżance zależy również od dawki i parzenia.',
+    'Choose two coffees roasted to a similar level. Use the same method, dose and water, then compare sweetness, bitterness, aroma and body as they cool. Record processing and origin too. Caffeine per cup also depends on dose and brewing.',
+    'Виберіть дві кави подібного ступеня обсмаження. Використайте однаковий метод, дозу й воду, а після охолодження порівняйте солодкість, гіркоту, аромат і тіло. Запишіть також обробку та походження. Кількість кофеїну в чашці також залежить від дози й заварювання.',
+  ] },
+];
+function ReadingCards({ entries }: { entries: typeof articles }) {
   return <div className="lab-stack">
-    {articles.map(article => <article className="lab-entry" key={article.title[0]}><h3>{t(article.title)}</h3><p>{t(article.body)}</p></article>)}
+    {entries.map(article => <article className="lab-entry" key={article.title[0]}><h3>{t(article.title)}</h3><p>{t(article.body)}</p></article>)}
   </div>;
+}
+export function CoffeeSpecies() {
+  return <ReadingCards entries={species} />;
+}
+export function CoffeeReading() {
+  return <ReadingCards entries={[...species, ...articles]} />;
 }

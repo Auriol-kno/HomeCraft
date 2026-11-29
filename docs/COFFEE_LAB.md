@@ -25,3 +25,4 @@ Coffee Lab data and ordering are included in the existing History → Backup JSO
 - [World Coffee Research on Bourbon](https://varieties.worldcoffeeresearch.org/varieties/bourbon)
 - [IARC background on coffee](https://publications.iarc.who.int/_publications/media/download/1795/80ed75b6fa7c08b03eb98d71809a4cb253b362f9.pdf)
 - [Melitta company history](https://www.melitta-group.com/en/unternehmen/unsere-geschichte)
+- [Przegląd badań nad zawartością kofeiny w kawie](https://doi.org/10.3390/beverages5020037)
