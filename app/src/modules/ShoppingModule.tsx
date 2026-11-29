@@ -10,6 +10,9 @@ export const shopTabs: { id: ShopTab; label: string; icon: string }[] = [
   { id: 'staples', label: 'Produkty', icon: 'M4 5h16M4 12h16M4 19h10M18 17v4m-2-2h4' },
 ];
 const KEY = 'homecraft.shopping.v1';
+const SAVED_KEY='homecraft.shopping.saved.v1';
+type SavedList={id:string;name:string;items:Pick<Item,'name'|'qty'|'cat'>[]};
+function loadSaved():SavedList[]{try{const x=JSON.parse(localStorage.getItem(SAVED_KEY)||'[]');return Array.isArray(x)?x.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string'&&Array.isArray(a.items)).slice(0,50).map(a=>({...a,items:a.items.filter((i:Item)=>i&&typeof i.name==='string').slice(0,300)})):[];}catch{return [];}}
 const load = (): Item[] => {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
@@ -21,6 +24,10 @@ const newId = () => Date.now().toString(36) + (seq++).toString(36);
 
 export function ShoppingModule({ active, tab, onTab }: { active: boolean; tab: ShopTab; onTab: (t: ShopTab) => void }) {
   const [items, setItems] = useState<Item[]>(load);
+  const [saved,setSaved]=useState<SavedList[]>(loadSaved);
+  const [listName,setListName]=useState('');
+  useEffect(()=>{try{localStorage.setItem(SAVED_KEY,JSON.stringify(saved));}catch{}},[saved]);
+  useEffect(()=>{const saveRecipe=(e:Event)=>{const x=(e as CustomEvent<{name:string;items:{name:string;qty:string}[]}>).detail;if(!x?.name||!Array.isArray(x.items))return;setSaved(v=>[{id:newId(),name:x.name.slice(0,80),items:x.items.map(i=>({name:i.name,qty:i.qty,cat:guessCat(i.name)}))},...v].slice(0,50));};window.addEventListener('homecraft:save-shopping-list',saveRecipe);return()=>window.removeEventListener('homecraft:save-shopping-list',saveRecipe);},[]);
   const [text, setText] = useState(''), [note, setNote] = useState('');
   const main = useRef<HTMLElement>(null);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* storage blocked */ } }, [items]);
@@ -73,6 +80,11 @@ export function ShoppingModule({ active, tab, onTab }: { active: boolean; tab: S
           <input className="hc-input" value={text} onChange={e => setText(e.target.value)} placeholder={t('Dodaj produkt, np. 2 l mleko')} maxLength={80} aria-label={t('Nowy produkt')} autoComplete="off" enterKeyHint="done" />
           <button className="hc-primary" type="submit" disabled={!text.trim()}>{t('Dodaj')}</button>
         </form>
+        <details className="hc-card hc-saved-lists"><summary>{t('Zapisane listy')} <span>{saved.length}</span></summary>
+        <form className="hc-add" onSubmit={e=>{e.preventDefault();if(!listName.trim()||!items.length)return;setSaved(v=>[{id:newId(),name:listName.trim(),items:items.map(({name,qty,cat})=>({name,qty,cat}))},...v].slice(0,50));setListName('');}}>
+        <input className="hc-input" value={listName} maxLength={80} onChange={e=>setListName(e.target.value)} placeholder={t('Nazwa listy, np. Rosół')} aria-label={t('Nazwa listy')}/><button className="hc-primary" disabled={!listName.trim()||!items.length}>{t('Zapisz')}</button></form>
+        {saved.map(list=><details key={list.id}><summary>{list.name} · {list.items.length}</summary><ul>{list.items.map((i,n)=><li key={n}>{i.name} {i.qty}</li>)}</ul><div className="hc-shop-actions"><button className="hc-primary" onClick={()=>setItems(v=>{const out=[...v];for(const i of list.items)if(!out.some(j=>!j.done&&j.name.toLowerCase()===i.name.toLowerCase()))out.push({...i,id:newId(),done:false});return out.slice(0,300);})}>{t('Dodaj do zakupów')}</button><button className="hc-ghost" onClick={()=>setSaved(v=>v.filter(x=>x.id!==list.id))}>{t('Usuń listę')}</button></div></details>)}
+        </details>
         {note && <p className="hc-note" role="status">{note}</p>}
         {total > 0 && <div className="hc-shop-prog" role="group" aria-label={t('Postęp zakupów')}>
           <div><b>{done.length}/{total}</b> <span>{t('w koszyku')}</span></div>

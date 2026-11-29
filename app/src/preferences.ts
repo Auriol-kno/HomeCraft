@@ -1,13 +1,13 @@
 export type Theme = 'editorial' | 'pastel';
 export type Density = 'standard' | 'compact';
-export type Language = 'pl' | 'en';
+export type Language = 'pl' | 'en' | 'uk';
 export type Mode = 'system' | 'light' | 'dark';
 export interface Preferences { theme:Theme; density:Density; language:Language; mode:Mode }
 const key='cremalab.preferences.v1';
 const themes:Theme[]=['editorial','pastel'];
 const modes:Mode[]=['system','light','dark'];
 const fallback:Preferences={theme:'editorial',density:'standard',language:'pl',mode:'light'};
-export const readPreferences=():Preferences=>{try{const p=JSON.parse(localStorage.getItem(key)||'{}');const theme=p.theme as Theme;return {theme:themes.includes(theme)?theme:'editorial',density:p.density==='compact'?'compact':'standard',language:p.language==='en'?'en':'pl',mode:modes.includes(p.mode)?p.mode:'light'};}catch{return {...fallback};}};
+export const readPreferences=():Preferences=>{try{const p=JSON.parse(localStorage.getItem(key)||'{}');const theme=p.theme as Theme;return {theme:themes.includes(theme)?theme:'editorial',density:p.density==='compact'?'compact':'standard',language:p.language==='en'||p.language==='uk'?p.language:'pl',mode:modes.includes(p.mode)?p.mode:'light'};}catch{return {...fallback};}};
 const darkQuery=typeof matchMedia==='function'?matchMedia('(prefers-color-scheme: dark)'):null;
 export const isDark=(p:Preferences)=>p.mode==='dark'||(p.mode==='system'&&!!darkQuery?.matches);
 const bars:Record<Theme,[string,string]>={editorial:['#FFFDF9','#242522'],pastel:['#B9C9C4','#18211F']};

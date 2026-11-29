@@ -1,12 +1,15 @@
+import { localEn, localUk } from './locales';
 import { messages } from './messages';
 // Polish is the source language. English is looked up phrase by phrase in messages.ts
 // (gettext style: the Polish phrase is the key; numbers stay dynamic).
-export const currentLanguage=()=>document.documentElement.lang==='en'?'en':'pl';
-const dictionary=new Map(messages.map(([pl,en])=>[pl.toLocaleLowerCase('pl'),en]));
+export const currentLanguage=()=>document.documentElement.lang==='uk'?'uk':document.documentElement.lang==='en'?'en':'pl';
+const dictionary=new Map([...messages,...Object.entries(localEn)].map(([pl,en])=>[pl.toLocaleLowerCase('pl'),en]));
+const ukrainian=new Map(Object.entries(localUk).map(([pl,uk])=>[pl.toLocaleLowerCase('pl'),uk]));
 const escape=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const pattern=new RegExp('(?<![\\p{L}])(?:'+[...dictionary.keys()].sort((a,b)=>b.length-a.length).map(escape).join('|')+')(?![\\p{L}])','giu');
 export function translate(text:string):string {
  if(currentLanguage()==='pl')return text;
+ if(currentLanguage()==='uk')return localUk[text]??ukrainian.get(text.toLocaleLowerCase('pl'))??text;
  return text.replace(pattern,match=>{if(match==='I')return match;const result=dictionary.get(match.toLocaleLowerCase('pl'))||match;if(match.length>1&&match===match.toUpperCase()&&/[\p{L}]/u.test(match))return result.toUpperCase();return result;}).replace(/(\d),(\d)/g,'$1.$2');
 }
 /** For React: translate a Polish UI phrase for the current language. */

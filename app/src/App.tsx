@@ -78,7 +78,7 @@ export function App() {
   const sync=()=>{const p=readPreferences();(document.getElementById('appTheme') as HTMLSelectElement).value=p.theme;(document.getElementById('appMode') as HTMLSelectElement).value=p.mode;(document.getElementById('appDensity') as HTMLSelectElement).value=p.density;document.querySelectorAll<HTMLButtonElement>('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===p.language)));setLanguage(p.language);};
   const settings=document.getElementById('settingsDialog')!;
   const preferenceChange=(event:Event)=>{const el=event.target as HTMLSelectElement;const fields:Record<string,keyof Preferences>={appTheme:'theme',appMode:'mode',appDensity:'density'};const field=fields[el.id];if(field)savePreferences({...readPreferences(),[field]:el.value});};
-  const preferenceClick=(event:Event)=>{const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-language]');if(button?.dataset.language==='pl'||button?.dataset.language==='en')savePreferences({...readPreferences(),language:button.dataset.language});};
+  const preferenceClick=(event:Event)=>{const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-language]');if(button?.dataset.language==='pl'||button?.dataset.language==='en'||button?.dataset.language==='uk')savePreferences({...readPreferences(),language:button.dataset.language});};
   sync();settings.addEventListener('change',preferenceChange);settings.addEventListener('click',preferenceClick);window.addEventListener('crema:preferences',sync);
   const change=()=>{const h=parseHash();setModule(h.module);if(h.module==='fryer')setFryerTab(h.fryer);else if(h.module==='dom'){setHomeTab(h.dom);setThermomixView(h.thermomix);}else if(h.module==='shop')setShopTab(h.shop);else if(h.module==='plan')setPlanTab(h.plan);else setScreen(initialScreen());};window.addEventListener('hashchange',change);
   return ()=>{window.removeEventListener('hashchange',change);settings.removeEventListener('change',preferenceChange);settings.removeEventListener('click',preferenceClick);window.removeEventListener('crema:preferences',sync);stopLocalization();};
@@ -151,7 +151,7 @@ export function App() {
    <button className="dock-reset" onClick={()=>document.getElementById('resetBtn')?.click()}>{t('Zeruj')}</button>
   </div>}
   <FryerModule active={module==='fryer'} tab={fryerTab} onTab={x=>go('fryer',x)} onPlan={()=>go('plan','plan')}/>
-  <HomeModule active={module==='dom'} tab={homeTab} thermomixView={thermomixView} onThermomixView={x=>{setThermomixView(x);location.hash=`dom/thermomix/${x}`;}} onTab={x=>go('dom',x)} onPlan={()=>go('plan','plan')} onShop={()=>go('shop','list')}/>
+  <HomeModule active={module==='dom'} tab={homeTab} thermomixView={thermomixView} onThermomixView={x=>{setThermomixView(x);location.hash=`dom/thermomix/${x}`;}} onTab={x=>go('dom',x)} onPlan={()=>go('plan','plan')} onShop={()=>go('shop','list')} onShortcut={id=>{if(id==='fryer')go('fryer','dishes');else navigate(id==='coffee'?'home':id);}}/>
   <KitchenModule active={module==='plan'} tab={planTab} onTab={x=>go('plan',x)}/>
   <ShoppingModule active={module==='shop'} tab={shopTab} onTab={x=>go('shop',x)}/>
   <div className="nav-stack">

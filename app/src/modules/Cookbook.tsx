@@ -51,12 +51,12 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
   timers.filter(timer=>linked.includes(timer.id)).forEach(timer=>actOn(timer.id,'del'));
   selectKitchenRecipe(r);setConfirm(false);onPlan();
  };
- const star=(r:Recipe)=><button className="hc-ghost hc-book-star" aria-pressed={favourites.includes(r.id)} aria-label={`${t(favourites.includes(r.id)?'Usuń z ulubionych':'Dodaj do ulubionych')}: ${r.name}`} onClick={event=>{event.stopPropagation();const card=event.currentTarget.closest('.hc-book-card'),cards=[...document.querySelectorAll('.hc-book-card')],index=card?cards.indexOf(card):-1;toggleBookFavourite(r.id);if(index>=0)requestAnimationFrame(()=>requestAnimationFrame(()=>{const next=[...document.querySelectorAll<HTMLElement>('.hc-book-card')],target=next[Math.min(index,next.length-1)]?.querySelector<HTMLElement>('.hc-book-open');(target||heading.current)?.focus();}));}}>{favourites.includes(r.id)?'★':'☆'}</button>;
+ const star=(r:Recipe)=><button className="hc-ghost hc-book-star" aria-pressed={favourites.includes(r.id)} aria-label={`${t(favourites.includes(r.id)?'Usuń z ulubionych':'Dodaj do ulubionych')}: ${t(r.name)}`} onClick={event=>{event.stopPropagation();const card=event.currentTarget.closest('.hc-book-card'),cards=[...document.querySelectorAll('.hc-book-card')],index=card?cards.indexOf(card):-1;toggleBookFavourite(r.id);if(index>=0)requestAnimationFrame(()=>requestAnimationFrame(()=>{const next=[...document.querySelectorAll<HTMLElement>('.hc-book-card')],target=next[Math.min(index,next.length-1)]?.querySelector<HTMLElement>('.hc-book-open');(target||heading.current)?.focus();}));}}>{favourites.includes(r.id)?'★':'☆'}</button>;
  if(selected){const info=bookInfo(selected), review=feedback[selected.id];return <section className="screen hc-book" aria-label={t('Szczegóły przepisu')}>
   <button className="hc-ghost" onClick={back}>← {t('Wróć do książki')}</button>
   <article className="hc-card hc-book-detail">
    <div className="hc-book-top"><p className="hc-tag">{t(info.cuisine)} · {t(info.category)}</p>{star(selected)}</div>
-   <h2 ref={heading} tabIndex={-1} className="hc-k-title hc-health-title"><HealthDot recipe={selected}/>{selected.name}</h2>
+   <h2 ref={heading} tabIndex={-1} className="hc-k-title hc-health-title"><HealthDot recipe={selected}/>{t(selected.name)}</h2>
    <p className="hc-book-labels">{info.diets.map(d=><span key={d}>{t(d)}</span>)}{info.devices.map(d=><span key={d}>{t(d)}</span>)}</p>
    <p className="hc-book-facts"><b>≈ {recipeKcal(selected)} {t('kcal / porcję')}</b><span>{selected.servings} {t('porcje')}</span><span>{minLabel(totalMinutes(selected))} · {t('Twoja praca')}: {handsMinutes(selected)} min</span></p>
    <div className="hc-book-feedback">
@@ -65,21 +65,22 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
     <button className="hc-ghost" onClick={()=>recordBookCooking(selected.id)}>{t('Ugotowałem / upiekłem poza planem')} ✓</button>
    </div>
    <CookingTimeline plan={schedule(selected,0)} relative showSteps />
-   <p>{selected.note}</p>
-   <p>{t('Alergeny')}: {info.allergens.length?info.allergens.join(', '):t('Sprawdź etykiety składników.')}</p>
+   <p>{t(selected.note)}</p>
+   <p>{t('Alergeny')}: {info.allergens.length?info.allergens.map(a=>t(a)).join(', '):t('Sprawdź etykiety składników.')}</p>
    <p className="hc-book-note">{t('Kcal są szacunkowe: suma energii składników podzielona przez liczbę porcji. Uwzględniają podany tłuszcz i dodatki. Marki produktów i rzeczywisty uzysk zmieniają wynik.')}</p>
    <button className="hc-primary" onClick={()=>start(selected)}>{getKitchen().recipe===selected.id?t('Otwórz plan gotowania'):t('Zaplanuj ten przepis')} →</button>
    {confirm&&<div className="hc-book-confirm" role="group" aria-label={t('Zmiana przepisu')}>
     <p>{t('Zastąpić obecny plan? Postęp przygotowania i timery tego gotowania zostaną usunięte. Pozostałe timery zostają.')}</p>
     <button className="hc-primary" onClick={()=>replace(selected)}>{t('Zastąp plan')}</button><button className="hc-ghost" onClick={()=>setConfirm(false)}>{t('Anuluj')}</button>
    </div>}
+   <button className="hc-ghost" onClick={()=>{window.dispatchEvent(new CustomEvent('homecraft:save-shopping-list',{detail:{name:selected.name,items:selected.ingredients.map(i=>({name:i.n,qty:i.q}))}}));window.dispatchEvent(new CustomEvent('homecraft:toast',{detail:t('Zapisano listę zakupów')}));}}>{t('Zapisz listę składników')}</button>
    <h3>{t('Składniki')} · {selected.servings} {t('porcje')}</h3>
-   <ul className="hc-book-ingredients">{selected.ingredients.map(i=><li key={i.id}><b>{i.n}</b><span>{i.q}</span></li>)}</ul>
-   <h3>{t('Sprzęt')}</h3><ul>{selected.equipment.map(i=><li key={i.id}>{i.n}</li>)}</ul>
-   <h3>{t('Krok po kroku')}</h3><ol className="hc-book-steps">{selected.tasks.map(task=><li key={task.id}><h4>{task.title} · {task.min} min</h4><p>{task.detail}</p>{task.safety&&<p className="hc-book-note">{task.safety}</p>}</li>)}</ol>
+   <ul className="hc-book-ingredients">{selected.ingredients.map(i=><li key={i.id}><b>{t(i.n)}</b><span>{t(i.q)}</span></li>)}</ul>
+   <h3>{t('Sprzęt')}</h3><ul>{selected.equipment.map(i=><li key={i.id}>{t(i.n)}</li>)}</ul>
+   <h3>{t('Krok po kroku')}</h3><ol className="hc-book-steps">{selected.tasks.map(task=><li key={task.id}><h4>{t(task.title)} · {task.min} min</h4><p>{t(task.detail)}</p>{task.safety&&<p className="hc-book-note">{t(task.safety)}</p>}</li>)}</ol>
    <details><summary>{t('Jak oszacowano kcal i źródła')}</summary>
     <p>{t('Orientacyjne wartości redakcyjne kcal/100 g, nie pomiar laboratoryjny. Masy dotyczą części jadalnych; ryż, kasze i makarony podano na sucho. Przepisy są opracowaniami HomeCraft, a linki służą jako inspiracja i zasady bezpieczeństwa. Nie potwierdzono testem w kuchni.')}</p>
-    <ul>{info.nutrition.map((i,index)=><li key={index}>{i.n}: {i.grams} g × {i.kcal100} kcal/100 g</li>)}</ul>
+    <ul>{info.nutrition.map((i,index)=><li key={index}>{t(i.n)}: {i.grams} g × {i.kcal100} kcal/100 g</li>)}</ul>
     <ul>{info.sources.map(url=><li key={url}><a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname}</a></li>)}</ul>
    </details>
   </article>
@@ -111,9 +112,9 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
   <p role="status">{t('Wyniki')}: {list.length} / {RECIPES.length}</p>
   {!list.length&&<div className="hc-card"><p>{t('Brak pasujących przepisów. Zmień filtry lub dodaj przepisy do ulubionych.')}</p><button className="hc-ghost" onClick={()=>change({...EMPTY_FILTERS})}>{t('Wyczyść filtry')}</button></div>}
   <p className="hc-health-legend"><span><i className="hc-health-dot green"/>{t("Więcej roślin")}</span><span><i className="hc-health-dot moderate"/>{t("Umiarkowanie")}</span><span><i className="hc-health-dot occasional"/>{t("Okazjonalnie")}</span><small>{t("Orientacyjna ocena składników, nie pełna wartość odżywcza.")}</small></p><div className="hc-book-grid">{list.slice(0,limit).map(r=><article key={r.id} className="hc-card hc-book-card">
-   <button type="button" className="hc-book-open" onClick={()=>open(r)} aria-label={`${t('Otwórz przepis')}: ${r.name}`}/>
+   <button type="button" className="hc-book-open" onClick={()=>open(r)} aria-label={`${t('Otwórz przepis')}: ${t(r.name)}`}/>
    <div className="hc-book-top"><p className="hc-tag">{t(bookInfo(r).cuisine)} · {t(bookInfo(r).category)}</p>{star(r)}</div>
-   <h2 className="hc-health-title"><HealthDot recipe={r}/>{r.name}</h2><p className="hc-book-labels">{bookInfo(r).diets.slice(0,2).map(d=><span key={d}>{t(d)}</span>)}{bookInfo(r).devices.slice(0,1).map(d=><span key={d}>{t(d)}</span>)}</p><p className="hc-book-facts"><b>≈ {recipeKcal(r)} {t('kcal / porcję')}</b><span>{minLabel(totalMinutes(r))} · {r.servings} {t('porcje')}</span></p>
+   <h2 className="hc-health-title"><HealthDot recipe={r}/>{t(r.name)}</h2><p className="hc-book-labels">{bookInfo(r).diets.slice(0,2).map(d=><span key={d}>{t(d)}</span>)}{bookInfo(r).devices.slice(0,1).map(d=><span key={d}>{t(d)}</span>)}</p><p className="hc-book-facts"><b>≈ {recipeKcal(r)} {t('kcal / porcję')}</b><span>{minLabel(totalMinutes(r))} · {r.servings} {t('porcje')}</span></p>
    <p className="hc-book-review"><span>{feedback[r.id]?.rating?'★ '+feedback[r.id].rating+'/5':t('Bez oceny')}</span><span>{t(difficultyLabel(r))}</span>{!!feedback[r.id]?.count&&<span>{feedback[r.id].count}× {t('Przygotowano')}</span>}</p>
   </article>)}</div>
   {list.length>limit&&<button className="hc-primary" onClick={()=>setLimit(n=>{rememberedLimit=n+20;return rememberedLimit;})}>{t('Pokaż kolejne 20')}</button>}
