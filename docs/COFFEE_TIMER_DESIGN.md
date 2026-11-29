@@ -1,0 +1,3 @@
+# Approved timer concept 2
+
+Use the second generated mockup as the visual direction for both brewing timer and general kitchen countdown. Implement responsive SVG concentric rings, fine radial ticks, segmented stage progress, prominent tabular time, stage timeline, start/pause/reset controls and theme-driven accent colors. Preserve existing navigation, timer semantics, accessibility, reduced motion and offline operation. Decorative ticks must not imply sensor measurements. Stage durations and progress must reflect actual timer state rather than mockup numbers. No raster mockup as UI. Test light/dark and all themes. Implementation pending.
