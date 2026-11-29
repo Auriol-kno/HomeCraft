@@ -14,8 +14,8 @@ const shots='test-results/menu-timeline';fs.mkdirSync(shots,{recursive:true});le
  const go=async hash=>{await p.goto(url+'#'+hash);await p.reload();await p.locator('.primary-nav').waitFor();};
  await go('home');await p.clock.pauseAt(new Date('2026-11-24T10:00:30+01:00'));
  const nav=p.getByRole('navigation',{name:'Nawigacja główna'});
- assert.deepEqual(await nav.getByRole('button').allInnerTexts(),['Kuchnia','Napoje','Fryer','TM6','Użyteczne','Zakupy']);
- await nav.getByRole('button',{name:'Air Fryer',exact:true}).click();
+ assert.deepEqual(await nav.getByRole('button').allInnerTexts(),['Kuchnia','Książka','Kawa','Użyteczne','Zakupy']);
+ await openModule(p,'Air Fryer');
  const fryerMenu=p.getByRole('navigation',{name:'Menu Air Fryer'});
  assert(await nav.isVisible(),'Global bottom navigation is persistent in Air Fryer');
  assert.deepEqual(await fryerMenu.getByRole('button').allInnerTexts(),['Dania','Timery','Zasady używania']);
@@ -42,7 +42,7 @@ const shots='test-results/menu-timeline';fs.mkdirSync(shots,{recursive:true});le
  await sheet.getByRole('button',{name:'Zamknij',exact:true}).click();
  await nav.getByRole('button',{name:'Użyteczne',exact:true}).click();
  await p.goBack();assert.equal(await p.locator('.hc-dish').count(),57);await p.goForward();await nav.waitFor();
- await nav.getByRole('button',{name:/Thermomix TM6/}).click();const tmMenu=p.getByRole('navigation',{name:'Menu Thermomix'});assert.deepEqual(await tmMenu.getByRole('button').allInnerTexts(),['Przepisy','Timery','Zasady używania']);assert(await nav.isVisible());await tmMenu.getByRole('button',{name:'Zasady używania'}).click();assert.equal(new URL(p.url()).hash,'#dom/thermomix/rules');await p.reload();assert.equal(await tmMenu.getByRole('button',{name:'Zasady używania'}).getAttribute('aria-current'),'page');await p.goBack();assert.equal(await tmMenu.getByRole('button',{name:'Przepisy'}).getAttribute('aria-current'),'page');await p.screenshot({path:shots+'/thermomix-menu-390.png'});
+ await openModule(p,'Thermomix TM6');const tmMenu=p.getByRole('navigation',{name:'Menu Thermomix'});assert.deepEqual(await tmMenu.getByRole('button').allInnerTexts(),['Przepisy','Timery','Zasady używania']);assert(await nav.isVisible());await tmMenu.getByRole('button',{name:'Zasady używania'}).click();assert.equal(new URL(p.url()).hash,'#dom/thermomix/rules');await p.reload();assert.equal(await tmMenu.getByRole('button',{name:'Zasady używania'}).getAttribute('aria-current'),'page');await p.goBack();assert.equal(await tmMenu.getByRole('button',{name:'Przepisy'}).getAttribute('aria-current'),'page');await p.screenshot({path:shots+'/thermomix-menu-390.png'});
  await nav.getByRole('button',{name:/Kuchnia/}).click();await p.getByRole('button',{name:/Książka kucharska/}).click();
  await p.evaluate(()=>{const now=Date.now();localStorage.setItem('homecraft.kitchen.v1',JSON.stringify({v:1,recipe:'book-021',serveAt:now+3600000,cooking:true,started:{s2:now},done:{s1:now},timers:{s2:'preview-keep'},mise:['i0']}));localStorage.setItem('homecraft.timers.v1',JSON.stringify([{id:'preview-keep',name:'Zachowaj timer',total:3600,endAt:now+3600000,paused:false,remain:3600,marks:[],fired:[],act:'Sprawdź',meta:'',done:false,ack:false}]));});
  const before=await p.evaluate(()=>({k:localStorage.getItem('homecraft.kitchen.v1'),t:localStorage.getItem('homecraft.timers.v1')}));
@@ -52,7 +52,7 @@ const shots='test-results/menu-timeline';fs.mkdirSync(shots,{recursive:true});le
  assert.deepEqual(await p.evaluate(()=>({k:localStorage.getItem('homecraft.kitchen.v1'),t:localStorage.getItem('homecraft.timers.v1')})),before,'preview does not replace cooking session');
  await p.reload();assert.deepEqual(await p.evaluate(()=>({k:localStorage.getItem('homecraft.kitchen.v1'),t:localStorage.getItem('homecraft.timers.v1')})),before,'reload preserves active session');
  // Review each width/theme/mode: all lower menu destinations and each kind of timeline.
- for(const width of [320,390,1280])for(const theme of ['editorial','pastel'])for(const mode of ['light','dark']){
+ for(const width of [320,390,1280])for(const theme of ['editorial','pastel','technical'])for(const mode of ['light','dark']){
   await p.setViewportSize({width,height:900});
   await p.evaluate(({theme,mode})=>{localStorage.setItem('homecraft.pastelDefault.v1','1');localStorage.setItem('cremalab.preferences.v1',JSON.stringify({theme,mode,language:'pl',density:'standard'}));},{theme,mode});
   for(const view of ['dom/timers','dom/recipes/book-021','fryer/dishes']){
