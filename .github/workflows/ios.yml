@@ -41,6 +41,9 @@ jobs:
     needs: simulator
     runs-on: macos-26
     environment: testflight
+    concurrency:
+      group: homecraft-testflight-upload
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
