@@ -1,8 +1,10 @@
+<div class="lab-entry" id="customBrew" hidden><strong id="customBrewName"></strong><p id="customBrewDetails"></p></div>
 <section class="coffee-clock" id="brewTimer" aria-label="Timer parzenia">
   <div class="technical-clock">
     <div class="technical-dial" id="brewProgress" role="progressbar" aria-label="Postęp czasu parzenia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
     <div class="technical-clock-center">
-      <span class="clock-stage" id="bPh" aria-live="polite">Gotowy</span>
+      <span class="clock-stage" id="bStageNumber"></span>
+      <span class="clock-phase" id="bPh" aria-live="polite">Gotowy</span>
       <div class="clock-time" role="timer"><b id="bTime">0,0</b><small id="bTimeU">s</small></div>
       <span class="clock-target" id="bTarget"></span>
       <svg class="clock-emblem" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c2 5 7 9 7 13a7 7 0 0 1-14 0c0-4 5-8 7-13Z"/><path d="M8 15a4 4 0 0 0 3 4"/></svg>
@@ -17,9 +19,9 @@
   <button type="button" class="btn ghost" id="brewPause">Pauza</button>
 </div>
 <dl class="coffee-clock-metrics">
-  <div><dt>Kawa</dt><dd id="bMetric0">—</dd></div>
-  <div><dt id="bWaterLabel">Woda</dt><dd id="bMetric1">—</dd></div>
-  <div><dt>Temperatura</dt><dd id="bMetric2">—</dd></div>
-  <div><dt>Czas całkowity</dt><dd id="bMetric3">—</dd></div>
+  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 8-7 11-4s1 8-3 10-9 0-8-6Zm4 5c3-3 2-5 5-7m1-3c1-3 4-5 7-3s2 6 0 8c-1 1-2 2-4 2"/></svg><dt id="bCoffeeLabel">Kawa</dt><dd id="bMetric0">—</dd></div>
+  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C10 8 6 11 6 15a6 6 0 0 0 12 0c0-4-4-7-6-12Z"/></svg><dt id="bWaterLabel">Woda</dt><dd id="bMetric1">—</dd></div>
+  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0Zm2-2v5"/></svg><dt id="bTemperatureLabel">Temperatura</dt><dd id="bMetric2">—</dd></div>
+  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6m-3 0v3m6 1 2 2m-8 2v4l2-2m6 2a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg><dt id="bTotalLabel">Czas całkowity</dt><dd id="bMetric3">—</dd></div>
 </dl>
 <div class="rate-prompt" id="ratePrompt" hidden><span><b>Jak smakowało?</b> Oceń teraz, póki pamiętasz smak.</span><button type="button" id="ratePromptBtn">Oceń kawę →</button></div>

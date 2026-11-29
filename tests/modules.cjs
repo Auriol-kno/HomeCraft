@@ -13,7 +13,7 @@ let browser;
  const global=p.getByRole('navigation',{name:'Nawigacja główna'});
  assert.deepEqual(await global.getByRole('button').allInnerTexts(),['Kuchnia','Książka','Kawa','Użyteczne','Zakupy']);
  const persistent=async()=>{assert(await global.isVisible());assert.equal(await global.getByRole('button').count(),5);};
- await global.getByRole('button',{name:'Kuchnia'}).click();await p.getByRole('button',{name:/Książka kucharska/}).click();await p.locator('.hc-book').waitFor();await persistent();
+ await global.getByRole('button',{name:'Kuchnia'}).click();await p.getByRole('region',{name:'Kuchnia',exact:true}).getByRole('button',{name:'Książka kucharska',exact:true}).click();await p.locator('.hc-book').waitFor();await persistent();
  assert.match(await p.getByRole('status').filter({hasText:'Wyniki'}).innerText(),/600 \/ 600/);
  await openModule(p,'Air Fryer');await p.locator('.hc-dish').first().waitFor();await persistent();
  assert.deepEqual(await p.getByRole('navigation',{name:'Menu Air Fryer'}).getByRole('button').allInnerTexts(),['Dania','Timery','Zasady używania']);

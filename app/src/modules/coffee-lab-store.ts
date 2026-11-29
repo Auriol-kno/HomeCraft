@@ -1,5 +1,6 @@
 import { isMethod, type MethodId } from '../recipes.ts';
 
+export const ACTIVE_BREW_KEY = 'homecraft.activeBrew.v1';
 export const LAB_KEY = 'homecraft.coffeeLab.v1';
 export const LEGACY_KEY = 'cremalab.iphone.v3';
 export const axes = ['aroma', 'aftertaste', 'sweetness', 'acidity', 'body', 'bitterness', 'balance', 'astringency'] as const;
@@ -33,12 +34,12 @@ const empty = (): CoffeeLabData => ({ v: 1, recipes: [], cups: [] });
 const number = (v: unknown, min: number, max: number) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 const nullable = (v: unknown, min: number, max: number) => v === null || number(v, min, max);
 const line = (v: unknown, max: number) => typeof v === 'string' && v.length <= max;
-const details = (d: BrewDetails) => d && isMethod(d.method) && line(d.bean, 160) && number(d.dose, .1, 500)
+export const validBrewDetails = (d: BrewDetails) => d && isMethod(d.method) && line(d.bean, 160) && number(d.dose, .1, 500)
   && nullable(d.water, .1, 5000) && nullable(d.yield, .1, 5000) && nullable(d.temp, 0, 100)
   && nullable(d.seconds, 0, 86400) && line(d.grinder, 160) && line(d.machine, 160)
   && line(d.instructions, 4000) && line(d.notes, 4000);
-export const validRecipe = (r: Recipe) => details(r) && line(r.id, 150) && !!r.id && line(r.name, 100) && !!r.name.trim();
-export const validCup = (c: Cup) => details(c) && line(c.id, 150) && !!c.id && number(c.at, 0, 253402214399999)
+export const validRecipe = (r: Recipe) => validBrewDetails(r) && line(r.id, 150) && !!r.id && line(r.name, 100) && !!r.name.trim() && (r.seconds === null || r.seconds >= 1);
+export const validCup = (c: Cup) => validBrewDetails(c) && line(c.id, 150) && !!c.id && number(c.at, 0, 253402214399999)
   && nullable(c.quality, 1, 10) && nullable(c.cost, 0, 100000) && nullable(c.caffeine, 0, 10000)
   && (c.sensory === null || !!c.sensory && axes.every(axis => number(c.sensory?.[axis], 0, 10)))
   && (c.crema === null || c.method === 'espresso' && !!c.crema && line(c.crema.color, 80)
@@ -126,7 +127,7 @@ export function monthStats(cups: Cup[]) {
 
 const csvCell = (cell: unknown) => {
   const str = String(cell ?? '');
-  const sanitized = typeof cell === 'string' && /^\s*[=+\-@\t\r\n]/.test(str) ? "'" + str : str;
+  const sanitized = typeof cell === 'string' && (/^[\t\r\n]/.test(str) || /^\s*[=+\-@]/.test(str)) ? "'" + str : str;
   return '"' + sanitized.replaceAll('"', '""') + '"';
 };
 export function journalCsv(cups: Cup[]) {

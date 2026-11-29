@@ -1,4 +1,5 @@
 import { dialMarkup, paintDial } from './timer-dial';
+import { coffeeText as ct } from './coffee-lab-language';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KEvent, type PointerEvent as PEvent } from 'react';
 import { t } from './en';
 import { actOn, addTimer, clearPreset, clock, peekPreset, remaining, unlockAudio, useTick, useTimers, type KTimer } from './timers';
@@ -45,11 +46,12 @@ function Dial({ value, onChange, children }: { value: number; onChange: (sec: nu
     if (id === 's') onChange(clampSec(value + step));
     else onChange(clampSec(value + step * 60));
   };
-  return <div className="hc-dial">
+  return <div className="hc-dial editable-clock">
     <svg ref={svg} viewBox="0 0 280 280" role="group" aria-label={t('Pokrętło czasu')}
       onPointerDown={e => { active.current = pick(e); (e.target as Element).setPointerCapture?.(e.pointerId); drag(e, active.current, true); }}
       onPointerMove={e => { if (active.current) drag(e, active.current); }} onPointerUp={() => { active.current = null; }} onPointerCancel={() => { active.current = null; }}>
-      <circle cx="140" cy="140" r="138" className="d-face" />
+      <circle cx="140" cy="140" r="137" className="d-face" />
+      <circle cx="140" cy="140" r="135" className="dial-detail" />
       {RINGS.map(ring => {
         const val = p[ring.id], frac = (ring.id === 'm' ? val % 60 : val) / 60, C2 = 2 * Math.PI * ring.r, [kx, ky] = polar(ring.r, frac);
         return <g key={ring.id} className={'d-ring d-' + ring.id} role="slider" tabIndex={0} aria-label={t(ring.label)} aria-valuemin={0} aria-valuemax={ring.max} aria-valuenow={val} aria-valuetext={`${val} ${ring.unit}`} onKeyDown={e => key(e, ring.id)}>
@@ -93,18 +95,43 @@ function TimerCard({ tm }: { tm: KTimer }) {
 }
 
 const dial = { __html: dialMarkup() };
-function KitchenProgress({ seconds, total, progress, boundaries, label }: { seconds: number; total: number; progress: number; boundaries: number[]; label: string }) {
+function KitchenProgress({ timer, seconds }: { timer: KTimer; seconds: number }) {
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (root.current) paintDial(root.current, progress, boundaries); }, [progress, boundaries]);
-  return <div className="technical-clock hc-dial">
-    <div ref={root} className="technical-dial" role="progressbar" aria-label={label}
-      aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100} dangerouslySetInnerHTML={dial} />
-    <div className="technical-clock-center">
-      <span className="clock-stage">{label}</span>
-      <b className="clock-time" role="timer">{clock(seconds)}</b>
-      <span className="clock-target">/ {clock(total)}</span>
+  const elapsed = timer.done ? timer.total : Math.min(timer.total, Math.max(0, timer.total - remaining(timer)));
+  const progress = elapsed / timer.total;
+  const label = timer.done ? ct(['Gotowe', 'Done', 'Готово']) : timer.paused ? ct(['Pauza', 'Paused', 'Пауза']) : timer.name;
+  const markers = [
+    { at: 0, label: ct(['Odliczanie', 'Countdown', 'Відлік']) },
+    ...timer.marks.map(at => ({ at, label: t(timer.act) })),
+    ...(timer.pre ? [{ at: timer.total - timer.pre, label: ct(['Alert', 'Alert', 'Сповіщення']) }] : []),
+    { at: timer.total, label: ct(['Gotowe', 'Done', 'Готово']) },
+  ].sort((a, b) => a.at - b.at);
+  const step = markers.filter(mark => mark.at <= elapsed).length - 1;
+  useEffect(() => {
+    if (root.current) paintDial(root.current, progress, markers.slice(1, -1).map(mark => mark.at / timer.total));
+  });
+  return <>
+    <div className="technical-clock hc-dial">
+      <div ref={root} className="technical-dial" role="progressbar" aria-label={label}
+        aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100} dangerouslySetInnerHTML={dial} />
+      <div className="technical-clock-center">
+        {timer.rep && timer.rep > 1 ? <span className="clock-stage">{ct(['Runda', 'Round', 'Раунд'])} {timer.rnd || 1} / {timer.rep}</span> : null}
+        <span className="clock-phase">{label}</span>
+        <b className="clock-time" role="timer">{clock(seconds)}</b>
+        <span className="clock-target">/ {clock(timer.total)}</span>
+      </div>
     </div>
-  </div>;
+    <ol className="coffee-timeline" aria-label={ct(['Etapy minutnika', 'Countdown stages', 'Етапи таймера'])}>
+      {markers.map((mark, index) => <li key={index} aria-current={step === index ? 'step' : undefined} data-done={step > index || undefined}>
+        <i aria-hidden="true" /><b>{mark.label}</b><small>{clock(mark.at)}</small>
+      </li>)}
+    </ol>
+  </>;
+}
+
+const DIAL_TIMER_KEY = 'homecraft.dialTimer.v1';
+function readDialTimer() {
+  try { return sessionStorage.getItem(DIAL_TIMER_KEY); } catch { return null; }
 }
 
 const PRE = [0, 10, 30, 60, 120];
@@ -116,7 +143,13 @@ function Minutnik() {
   const [pre0] = useState(peekPreset);
   useEffect(() => { clearPreset(); }, []);
   const [sec, setSec] = useState(pre0 ? Math.min(MAX, pre0.sec) : 600), [name, setName] = useState(pre0?.name || ''), [err, setErr] = useState('');
-  const [runId, setRunId] = useState<string | null>(null);
+  const [runId, setRunId] = useState<string | null>(readDialTimer);
+  useEffect(() => {
+    try {
+      if (runId) sessionStorage.setItem(DIAL_TIMER_KEY, runId);
+      else sessionStorage.removeItem(DIAL_TIMER_KEY);
+    } catch { /* The shared timers still persist in local storage. */ }
+  }, [runId]);
   const cur = timers.find(x => x.id === runId);
   const shown = cur ? Math.max(0, Math.ceil(remaining(cur))) : sec;
   const [half, setHalf] = useState(false), [pre, setPre] = useState(0), [rep, setRep] = useState(1), [sound, setSound] = useState(true), [vib, setVib] = useState(true);
@@ -132,22 +165,21 @@ function Minutnik() {
   };
   return <div className="hc-stack">
     <div className="hc-card hc-setter">
-      {cur ? <KitchenProgress seconds={shown} total={cur.total} progress={cur.done ? 1 : 1 - remaining(cur) / cur.total}
-        boundaries={cur.marks.map(mark => mark / cur.total)} label={cur.done ? t('koniec') : cur.paused ? t('pauza') : cur.name} /> :
+      {cur ? <KitchenProgress seconds={shown} timer={cur} /> :
         <Dial value={sec} onChange={setSec}>
           <b className="clock-time" role="timer">{pad(m)}:{pad(s)}</b>
           <span>{t('Minutnik')}</span>
         </Dial>}
       <div className="technical-actions">
         <button type="button" className="btn ghost" aria-label={cur ? t('Zeruj timer') : t('Zeruj')}
-          onClick={() => { if (cur) { actOn(cur.id, 'del'); setRunId(null); } else { setSec(0); setErr(''); } }}>{t('Zeruj')}</button>
+          onClick={() => { if (cur) { actOn(cur.id, 'del'); setRunId(null); } else { setSec(0); setErr(''); } }}>{ct(['Zeruj', 'Reset', 'Скинути'])}</button>
         <button type="button" className="btn main" aria-label={!cur ? t('Uruchom timer') : undefined}
           disabled={!!cur && !cur.done && !cur.paused}
           onClick={() => { unlockAudio(); if (!cur) start(); else if (cur.done) { actOn(cur.id, 'ack'); setRunId(null); } else actOn(cur.id, 'pause'); }}>
-          {cur?.done ? t('OK, wyłącz') : cur?.paused ? t('Wznów') : t('Start')}
+          {cur?.done ? ct(['OK, wyłącz', 'OK, dismiss', 'Гаразд, вимкнути']) : cur?.paused ? ct(['Wznów', 'Resume', 'Продовжити']) : t('Start')}
         </button>
         <button type="button" className="btn ghost" disabled={!cur || !!cur.done || !!cur.paused}
-          onClick={() => { if (cur) actOn(cur.id, 'pause'); }}>{t('Pauza')}</button>
+          onClick={() => { if (cur) actOn(cur.id, 'pause'); }}>{ct(['Pauza', 'Pause', 'Пауза'])}</button>
       </div>
       {!cur && <div className="hc-legend" aria-hidden="true"><span><i style={{ background: 'var(--cool)' }} />{t('Sekundy')} ({t('zewnętrzny')})</span><span><i style={{ background: 'var(--accent)' }} />{t('Minuty')} ({t('wewnętrzny')})</span></div>}
       <div className="hc-fine" role="group" aria-label={t('Dokładny czas')}>

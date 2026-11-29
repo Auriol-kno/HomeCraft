@@ -24,12 +24,14 @@ import { ShoppingModule, SHOP_ICON, shopTabs, type ShopTab } from './modules/Sho
 import { TeaScreen } from './modules/TeaScreen';
 import { FermentationScreen } from './modules/FermentationScreen';
 import { KitchenModule, kitchenTabs, type KitchenTab } from './modules/KitchenModule';
+import { coffeeText } from './modules/coffee-lab-language';
+import { CoffeeLab } from './modules/CoffeeLab';
 import { CoffeeGearScreen, useSelectedGear, WorkshopGear } from './modules/CoffeeGear';
 import { ProfilesPanel } from './modules/ProfilesPanel';
 import { ICONS, Icon as ModIcon, KitchenAlarm, Toaster } from './modules/ui';
 import { useTimers } from './modules/timers';
 
-type Screen = 'home' | 'timer' | 'equipment' | 'history' | 'rating' | 'tea' | 'fermentation';
+type Screen = 'home' | 'timer' | 'equipment' | 'history' | 'rating' | 'tea' | 'fermentation' | 'coffee-lab';
 type Equipment = 'grinder' | 'anna' | 'service' | 'gear';
 // 'plan' (Kitchen OS) has no tab in the module bar: it opens from "Zaplanuj gotowanie" in Air Fryer and Dom.
 type Module = 'coffee' | 'fryer' | 'dom' | 'shop' | 'plan';
@@ -39,8 +41,8 @@ function parseHash(): {module: Module; fryer: FryerTab; dom: HomeTab; thermomix:
  return {module:a==='fryer'?'fryer':a==='dom'?'dom':a==='shop'?'shop':a==='plan'?'plan':'coffee',plan:kitchenTabs.some(x=>x.id===b)?b as KitchenTab:'plan',fryer:fryerTabs.some(x=>x.id===b)?b as FryerTab:'dishes',dom:(['recipes','fridge','expenses'].includes(b)||homeTabs.some(x=>x.id===b))?b as HomeTab:'kitchen',thermomix:['recipes','timers','rules'].includes(c)?c as ThermomixView:'recipes',shop:shopTabs.some(x=>x.id===b)?b as ShopTab:'list'};
 }
 interface BrewStatus { running: boolean; method: string; seconds: number }
-const titles: Record<Screen,string> = {home:'Twoja codzienna kawa',timer:'Czas na dobry napar',equipment:'Twój warsztat',history:'Ostatnie filiżanki',rating:'Jak smakuje?',tea:'Herbata i napary',fermentation:'Fermentacja domowa'};
-const destinations: {id: Screen; label: string; icon: string}[] = [{id:'home',label:'Kawa',icon:'coffee'},{id:'timer',label:'Parzenie',icon:'timer'},{id:'equipment',label:'Sprzęt',icon:'sliders'},{id:'history',label:'Historia',icon:'history'},{id:'tea',label:'Herbata',icon:'tea'},{id:'fermentation',label:'Ferment',icon:'fermentation'}];
+const titles: Record<Screen,string> = {'coffee-lab':'Coffee Lab',home:'Twoja codzienna kawa',timer:'Czas na dobry napar',equipment:'Twój warsztat',history:'Ostatnie filiżanki',rating:'Jak smakuje?',tea:'Herbata i napary',fermentation:'Fermentacja domowa'};
+const destinations: {id: Screen; label: string; icon: string}[] = [{id:'home',label:'Kawa',icon:'coffee'},{id:'timer',label:'Parzenie',icon:'timer'},{id:'equipment',label:'Sprzęt',icon:'sliders'},{id:'history',label:'Historia',icon:'history'},{id:'tea',label:'Herbata',icon:'tea'},{id:'fermentation',label:'Ferment',icon:'fermentation'},{id:'coffee-lab',label:'Coffee Lab',icon:'coffee'}];
 const paths: Record<string,string> = {fermentation:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8M10 18h.01M14 12h.01',coffee:'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Zm12 1h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v3m4-3v3',timer:'M9 2h6m-3 0v3m7 0 2 2M12 9v5l3 2M21 14a9 9 0 1 1-18 0 9 9 0 0 1 18 0',sliders:'M3 6h18M3 18h18M8 3v6m8 6v6',tea:'M4 9h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm12 1h1.5a2.5 2.5 0 0 1 0 5H16M7 3c0 1.5 1.5 1.5 1.5 3M11 3c0 1.5 1.5 1.5 1.5 3M3 21h14',history:'M3 4v6h6M3 10a9 9 0 1 1 1 9m8-12v6l4 2',settings:'M9.94 4.58L10.32 1.94A10.2 10.2 0 0 1 13.68 1.94L14.06 4.58A7.7 7.7 0 0 1 15.79 5.30L17.92 3.70A10.2 10.2 0 0 1 20.30 6.08L18.70 8.21A7.7 7.7 0 0 1 19.42 9.94L22.06 10.32A10.2 10.2 0 0 1 22.06 13.68L19.42 14.06A7.7 7.7 0 0 1 18.70 15.79L20.30 17.92A10.2 10.2 0 0 1 17.92 20.30L15.79 18.70A7.7 7.7 0 0 1 14.06 19.42L13.68 22.06A10.2 10.2 0 0 1 10.32 22.06L9.94 19.42A7.7 7.7 0 0 1 8.21 18.70L6.08 20.30A10.2 10.2 0 0 1 3.70 17.92L5.30 15.79A7.7 7.7 0 0 1 4.58 14.06L1.94 13.68A10.2 10.2 0 0 1 1.94 10.32L4.58 9.94A7.7 7.7 0 0 1 5.30 8.21L3.70 6.08A10.2 10.2 0 0 1 6.08 3.70L8.21 5.30A7.7 7.7 0 0 1 9.94 4.58ZM15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0Z'};
 function Icon({name}: {name:string}) {return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>}
 // These fixed fragments belong to the retained brewing engine. Memoization keeps
@@ -135,13 +137,14 @@ export function App() {
     {installHint&&<div className="hint-card" role="note"><p><b>{t('Dodaj HomeCraft do ekranu początkowego.')}</b> {t('Udostępnij → „Do ekranu początkowego”. Aplikacja otworzy się na pełnym ekranie, a Safari nie wyczyści Twojej historii.')}</p><button onClick={dismissHint} aria-label={t('Ukryj podpowiedź')}>×</button></div>}
     {backupDue&&<div className="hint-card warn" role="note"><p><b>{t('Zrób kopię danych.')}</b> {t('Historia i kalibracja są tylko na tym telefonie.')}</p><button className="hint-action" onClick={openBackup}>{t('Kopia →')}</button></div>}
     <BrewingPanel html={home}/>
+    <button className="wide-link" onClick={()=>navigate('coffee-lab')}>Coffee Lab <span>→</span></button>
     <div className="home-note"><Icon name="coffee"/><p>{t('Twój przepis, Twoje tempo.')}<br/><span>{t('Ustawienia i historia zostają na tym urządzeniu.')}</span></p></div>
    </section>
    <section hidden={screen!=='timer'} aria-label={t('Parzenie')} className="screen">
-    <details className="details-card visual-details"><summary>{t('Podgląd ekstrakcji')} <span>+</span></summary><p className="subtle">{t('Wizualizacja jest symulacją, nie pomiarem z urządzenia.')}</p><BrewingPanel html={visual}/></details>
+    <details className="details-card visual-details"><summary>{coffeeText(['Podgląd ekstrakcji','Extraction preview','Перегляд екстракції'])} <span>+</span></summary><p className="subtle">{coffeeText(['Wizualizacja jest symulacją, nie pomiarem z urządzenia.','The preview simulates extraction. It does not read from the machine.','Попередній перегляд моделює екстракцію без даних із кавоварки.'])}</p><BrewingPanel html={visual}/></details>
     <BrewingPanel html={timer}/>
-    <button className="wide-link" onClick={()=>engine.current?.finish()}>{t('Zakończ i oceń kawę')} <span>→</span></button>
-    <details className="details-card"><summary>{t('Etapy parzenia')} <span>+</span></summary><BrewingPanel html={steps}/></details>
+    <button className="wide-link" onClick={()=>engine.current?.finish()}>{coffeeText(['Zakończ i oceń kawę','Finish and rate coffee','Завершити й оцінити каву'])} <span>→</span></button>
+    <details className="details-card"><summary>{coffeeText(['Etapy parzenia','Brewing stages','Етапи заварювання'])} <span>+</span></summary><BrewingPanel html={steps}/></details>
    </section>
    <section hidden={screen!=='equipment'} aria-label={t('Sprzęt i parametry')} className="screen">
     <div className="segment" role="group" aria-label={t('Wybór sprzętu')}>{([{id:'grinder',label:gearSel.grinder?.short??'Młynek'},{id:'anna',label:gearSel.machine?.short??'Ekspres'},{id:'service',label:'Serwis'},{id:'gear',label:'Mój sprzęt'}] as const).map(e=><button key={e.id} aria-pressed={equipment===e.id} onClick={()=>setEquipment(e.id)}>{t(e.label)}</button>)}</div>
@@ -152,13 +155,14 @@ export function App() {
     <button className="wide-link" onClick={()=>navigate('timer')}>{t('Wróć do parzenia')} <span>→</span></button>
    </section>
    <section hidden={screen!=='history'} aria-label={t('Historia kaw')} className="screen">{backupDue&&<p className="notice">{t('Ostatnia kopia danych była dawno albo nigdy. Zapisz ją poniżej.')}</p>}<BrewingPanel html={history}/><Backup/></section>
+   <section hidden={screen!=='coffee-lab'} aria-label="Coffee Lab" className="screen"><CoffeeLab onBrew={recipe=>engine.current?.useRecipe(recipe)}/></section>
    <section hidden={screen!=='tea'} aria-label={t('Herbata')} className="screen"><TeaScreen onTimer={()=>go('dom','timers')}/></section>
    <section hidden={screen!=='fermentation'} aria-label={tm('Fermentacja')} className="screen"><FermentationScreen/></section>
    <section hidden={screen!=='rating'} aria-label={t('Ocena kawy')} className="screen"><BrewingPanel html={rating}/><button className="wide-link" onClick={()=>navigate('history')}>{t('Zobacz historię')} <span>→</span></button><button className="wide-link" onClick={()=>navigate('home')}>{t('Przygotuj kolejną kawę')} <span>→</span></button></section>
   </main>
   {dock&&module==='coffee'&&<div className="control-dock" role="group" aria-label={t('Sterowanie parzeniem')}>
    <div className="dock-time"><b>{clock(status.seconds)}</b><span>{status.running?t('parzenie trwa'):status.seconds>0?t('pauza'):t('gotowy')}</span></div>
-   <button className="dock-main" onClick={()=>document.getElementById(status.running?'brewPause':'mainBtn')?.click()}>{status.running?t('Pauza'):status.seconds>0?t('Wznów'):t('Start')}</button>
+   <button className="dock-main" onClick={()=>document.getElementById(status.running?'brewPause':'mainBtn')?.click()}>{status.running?coffeeText(['Pauza','Pause','Пауза']):status.seconds>0?coffeeText(['Wznów','Resume','Продовжити']):t('Start')}</button>
    <button className="dock-reset" onClick={()=>document.getElementById('resetBtn')?.click()}>{t('Zeruj')}</button>
   </div>}
   <FryerModule active={module==='fryer'} tab={fryerTab} onTab={x=>go('fryer',x)} onPlan={()=>go('plan','plan')}/>

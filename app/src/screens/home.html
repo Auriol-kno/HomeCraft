@@ -1,5 +1,12 @@
 <section class="card recipe" aria-label="Przepis">
     <h1>Co dziś parzysz?</h1>
+    <div class="brew-choices">
+      <button type="button" class="guide-cta" id="guideCta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 8-14 8z"/></svg>
+        <span><b>Prowadź mnie</b><small id="guideCtaSub">krok po kroku: od młynka do filiżanki</small></span>
+        <em aria-hidden="true">›</em>
+      </button>
+    </div>
     <div class="tabs" role="tablist" aria-label="Metoda parzenia" id="tabs">
     </div>
     <div class="method-order">
@@ -8,6 +15,7 @@
       <span id="methodOrderStatus" role="status"></span>
     </div>
 
+    <p class="subtle" id="methodInfo" hidden></p>
     <div class="presets" id="presets"></div>
     <div class="coffee-row" id="coffeeRow" hidden><label for="homeCoffee">Kawa</label><select id="homeCoffee"></select></div>
     <div class="coffee-hint" id="coffeeHint" hidden></div>
@@ -16,12 +24,6 @@
       <div class="tile hi"><div id="tWaterK">CEL NAPARU</div><b id="tWater">36<span> g</span></b></div>
       <div class="tile"><div id="tTempK">TEMP.</div><b id="tTemp">93<span> °C</span></b></div>
     </div>
-    <div class="brew-choices">
-      <button type="button" class="guide-cta" id="guideCta">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 8-14 8z"/></svg>
-        <span><b>Prowadź mnie</b><small id="guideCtaSub">krok po kroku: od młynka do filiżanki</small></span>
-        <em aria-hidden="true">›</em>
-      </button>
-    </div>
+
   </section>
 <div class="tip"><span class="eyebrow">WSKAZÓWKA</span><p id="tip"></p></div>

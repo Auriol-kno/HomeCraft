@@ -13,4 +13,16 @@ Branch from main; separate from localization PR #40 and iOS PR #29. No TestFligh
 ## Acceptance gates
 Inspect existing brewing implementation before modifying; test all original and new methods, custom recipe persistence, reorder persistence, history deduplication, calendar month boundaries, radar, CSV, language switching, offline and mobile layouts. Run npm test and npm run build. Do not merge or claim completion until verified.
 
-Status: scope documented; implementation and tests pending.
+## Using Coffee Lab
+
+Open Napoje → Kawa to select a method. Drag a method by its grip, use the arrows below the methods, or focus a method and use Alt + Arrow. Follow the existing guide or open Parzenie. Finishing a timed brew adds one journal entry. To annotate it, open Coffee Lab → Journal and edit the entry. A legacy star rating stays available in History.
+
+Create a recipe under Coffee Lab → Coffee recipes. Brew this recipe opens its configuration in the timer. The recipe’s duration, when set, is the total timer duration. Record cost or caffeine only when you have an amount to enter. Statistics display coverage alongside those totals.
+
+Coffee Lab data and ordering are included in the existing History → Backup JSON. The journal can also export CSV. The references below are optional reading. The app ships the atlas and articles locally.
+
+- [World Coffee Research varieties catalog](https://varieties.worldcoffeeresearch.org/)
+- [World Coffee Research on Bourbon](https://varieties.worldcoffeeresearch.org/varieties/bourbon)
+- [IARC background on coffee](https://publications.iarc.who.int/_publications/media/download/1795/80ed75b6fa7c08b03eb98d71809a4cb253b362f9.pdf)
+- [Melitta company history](https://www.melitta-group.com/en/unternehmen/unsere-geschichte)
+

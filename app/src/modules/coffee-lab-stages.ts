@@ -56,7 +56,7 @@ const pourStarts = {
   wilfa: [35, 140],
 } as const;
 
-/** Stages use the recipe's nominal end time, with a separate tasting step after cupping. */
+/** The total includes cooling for cupping. The last stage ends at the requested time. */
 export function labStages(method: LabMethod, total: number, bloomWater: number, water: number) {
   const starts: [number, keyof typeof guidance, number?][] = [];
   const scale = total / method.seconds;
@@ -68,11 +68,22 @@ export function labStages(method: LabMethod, total: number, bloomWater: number, 
   } else if (method.kind === 'automatic') {
     starts.push([0, 'start'], [12 * scale, 'brew']);
   } else {
-    starts.push([0, 'pour', water], [15 * scale, 'steep'], [total, 'break'], [total + 15, 'cool']);
-    total += 240;
+    const contact = total / 2;
+    starts.push([0, 'pour', water], [total * .035, 'steep'], [contact, 'break'], [total * .54, 'cool']);
   }
   return starts.map(([start, name, grams], index) => ({
     a: Math.round(start), b: Math.round(starts[index + 1]?.[0] ?? total),
     name, instruction: guidance[name], grams,
-  }));
+  })).filter(stage => stage.b > stage.a);
 }
+
+export const methodDescriptions = {
+  chemex: ['Gruby papier i stożkowy dzbanek. Ułóż wielowarstwową część filtra od strony wylewki.', 'Thick paper in a conical carafe. Place the layered side of the filter against the spout.', 'Щільний папір у конічному глечику. Розмістіть багатошаровий бік фільтра біля носика.'],
+  clever: ['Zaparzanie zanurzeniowe, a potem przelew. Postaw zaparzacz na serwerze, by zwolnić zawór.', 'Steep first, then drain. Seat the brewer on the carafe to release its valve.', 'Спочатку настоювання, потім стікання. Поставте заварник на сервер, щоб відкрити клапан.'],
+  kalita: ['Płaskie dno i falisty filtr. Dolewaj wodę krótkimi porcjami nad równą warstwą kawy.', 'Flat base and a wave filter. Pour in short pulses over an even bed.', 'Пласке дно й хвилястий фільтр. Вливайте воду короткими порціями над рівним шаром кави.'],
+  origami: ['Żebrowany dripper mieści filtry stożkowe lub faliste w odpowiednim rozmiarze. Wybór filtra może zmienić spływanie.', 'The ribbed dripper fits correctly sized cone or wave filters. Filter choice can change drawdown.', 'Ребристий дрипер підходить для конічних або хвилястих фільтрів відповідного розміру. Вибір фільтра впливає на стікання.'],
+  batch: ['Automatyczny przelew do serwera. Czas zależy od ilości wody i programu urządzenia.', 'Automatic filter coffee into a carafe. Timing depends on the water volume and the brewer programme.', 'Автоматична фільтр-кава в сервері. Час залежить від кількості води й програми кавоварки.'],
+  switch: ['Przelew z ręcznym zaworem. Zamknij zawór na czas zanurzenia i otwórz zgodnie z etapami.', 'A pour-over with a manual valve. Close it to steep and open it at the release stage.', 'Пролив із ручним клапаном. Закрийте його для настоювання й відкрийте на відповідному етапі.'],
+  wilfa: ['Ręczny przelew Wilfa Svart. Jeśli model ma regulację odpływu, ustaw ją według instrukcji i obserwuj tempo spływania.', 'Wilfa Svart manual pour-over. If your model has flow control, set it according to its manual and watch the drawdown.', 'Ручний пролив Wilfa Svart. Якщо модель регулює потік, налаштуйте його за інструкцією та стежте за стіканням.'],
+  cupping: ['Porównawcza degustacja. Zalewaj próbki tą samą wodą, a po rozbiciu skorupy próbuj ich w trakcie stygnięcia.', 'Comparative tasting. Pour the same water over each sample and taste them as they cool after breaking the crust.', 'Порівняльна дегустація. Заливайте зразки однаковою водою та куштуйте під час охолодження після розбивання кірки.'],
+} satisfies Record<LabMethod['id'], CoffeeText>;
