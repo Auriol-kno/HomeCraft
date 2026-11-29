@@ -1,4 +1,4 @@
-import { localEn, localUk } from '../locales';
+import { localEn, localUk, recipeTranslation } from '../locales';
 // English UI strings for the Air Fryer and Dom modules. Lookup is by the whole Polish phrase
 // (never by fragments), so a phrase without a translation stays readable Polish instead of
 // turning into a mixed sentence. Recipe content (dish names, steps, tips) is Polish only.
@@ -674,4 +674,4 @@ const en: Record<string, string> = {
 };
 export const isEnglish = () => document.documentElement.lang === 'en';
 /** Translate a whole UI phrase; unknown phrases stay Polish. */
-export const t = (pl: string, context?: 'module'): string => document.documentElement.lang==='uk' ? (localUk[pl]??pl) : isEnglish() ? (context==='module'&&pl==='Kuchnia'?'Kitchen':localEn[pl]??en[pl]??pl) : pl;
+export const t = (pl: string, context?: 'module'): string => document.documentElement.lang==='uk' ? (context==='module'&&pl==='Kuchnia'?'Кухня':pl==='Kuchnia'?'Кухня світу':recipeTranslation(pl,'uk')??pl) : isEnglish() ? (context==='module'&&pl==='Kuchnia'?'Kitchen':pl==='Kuchnia'?'Cuisine':en[pl]??recipeTranslation(pl,'en')??pl) : pl;

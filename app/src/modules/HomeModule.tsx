@@ -113,14 +113,14 @@ function Thermomix({ onTimer, view, onView }: { onTimer: () => void; view: Therm
     {list.map(r => <details key={r.id} className="details-card hc-tm"><summary><span><small className="hc-tag">{t(r.c)}</small> <b>{t(r.n)}</b></span> <span>+</span></summary>
       <p className="subtle">{t('Porcje')}: {r.yield}</p>
       <h3 className="hc-h3">{t('Składniki')}</h3>
-      <ul className="hc-ing">{r.ing.map(i => <li key={i}>{i}</li>)}</ul>
+      <ul className="hc-ing">{r.ing.map(i => <li key={i}>{t(i)}</li>)}</ul>
       <h3 className="hc-h3">{t('Kroki')}</h3>
       <ol className="hc-steps">{r.steps.map((st, i) => <li key={i}>
-        <p>{st.text}</p>
+        <p>{t(st.text)}</p>
         {st.set && <div className="hc-set" aria-label={t('Ustawienia na urządzeniu')}>{settingText(st.set)}</div>}
         {st.wait && <button className="hc-chip-btn" onClick={() => { setPreset({ sec: st.wait! * 60, name: r.n, meta: t('odpoczynek') }); onTimer(); }}>⏱ {st.wait} min</button>}
       </li>)}</ol>
-      {r.note && <p className="hc-tip">{r.note}</p>}
+      {r.note && <p className="hc-tip">{t(r.note)}</p>}
     </details>)}
     </div>}
     <p className="subtle">{t('Wartości orientacyjne, oparte na ogólnych zasadach pracy z Thermomix. Sprawdź je w instrukcji swojego urządzenia i dopasuj do składników.')}</p>
