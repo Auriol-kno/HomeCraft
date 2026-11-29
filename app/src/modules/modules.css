@@ -691,3 +691,8 @@ html:root .hc-profile-list .hc-ghost{padding:6px 12px;font-size:14px}
 :root .app-shell .primary-nav:has(.dynamic-module-button) button::before,:root .app-shell .primary-nav:has(.dynamic-module-button) button::after,:root .app-shell .primary-nav:has(.dynamic-module-button) .nav-icon::before,:root .app-shell .primary-nav:has(.dynamic-module-button) .nav-icon::after{content:none!important;display:none!important}
 :root .app-shell .primary-nav:has(.dynamic-module-button) button:not(.dynamic-module-button) .nav-icon{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important}
 :root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button{background:transparent!important;background-image:none!important;overflow:visible!important}
+
+/* Remove rectangular active-state paint behind the central label. */
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button,:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button:is(:hover,:active,:focus,:focus-visible,.active){background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;filter:none!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .dynamic-module-label{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;outline:0!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button:focus-visible .nav-icon{outline:2px solid var(--accent);outline-offset:3px}
