@@ -18,3 +18,6 @@ Open the iOS build pull request. GitHub Actions runs an unsigned iOS Simulator b
 Validate app icon, signing, actual archive privacy manifest and required-reason APIs, privacy disclosures, offline startup, dark mode, safe areas, timers (including suspended/locked app), export/import and photos on a real iPhone. Background notifications, native file sharing and migration of all existing browser data are not implemented here. A packaged web app does not guarantee App Review approval; review Apple's minimum functionality requirements before App Store submission.
 
 Never commit signing material. Native iOS project is generated during CI, not yet checked into source control. This pipeline is a first implementation, not a verified signed build.
+
+## Updating a beta
+After green CI and merge to main, open Actions > iOS build > Run workflow > main, enable Upload signed build to TestFlight and run. The workflow increments CURRENT_PROJECT_VERSION using GITHUB_RUN_NUMBER; keep marketing version 1.0.0 during beta. Internal testers receive the next build automatically if automatic distribution is enabled, otherwise assign it to HomeCraft Beta. Existing app data should remain when installing an update with the same bundle ID; verify on device. Do not uninstall the previous build.

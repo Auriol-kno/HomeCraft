@@ -19,6 +19,10 @@ function save(update: (s: GearState) => GearState) {
   window.dispatchEvent(new CustomEvent('homecraft:gear', { detail: cached }));
 }
 if (typeof window !== 'undefined') window.addEventListener('storage', e => { if (e.key === GEAR_KEY || e.key === null) { cached = read(); listeners.forEach(l => l()); } });
+export function selectCoffeeGear(kind: 'grinder' | 'machine', id: string | null) {
+  if(id!==null && gearById(id)?.kind!==kind)return;
+  save(x=>({...x,[kind]:id}));
+}
 export const useGear = () => useSyncExternalStore(subscribe, get, get);
 
 const date = (ms: number) => new Date(ms).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });

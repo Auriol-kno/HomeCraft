@@ -1,5 +1,6 @@
 import { translate, currentLanguage, setText, setHTML, setAttr } from './i18n';
-import { gearById, parseGear, GEAR_KEY } from './modules/coffee-gear-data';
+import { gearById, parseGear, GEAR_KEY, GRINDERS, MACHINES } from './modules/coffee-gear-data';
+import { selectCoffeeGear } from './modules/CoffeeGear';
 import { M, ORDER, DEF } from './recipes';
 const HIST_MAX=100;
 import { loadStore, saveStore, addCoffee, findById, recent, touch, summarize, bestEntry, loadPhotos, savePhoto, makeThumb } from './coffees';
@@ -847,13 +848,17 @@ function bedStep(d){
     turkish:['Wsyp '+num(p.dose)+' g kawy do zimnej wody w cezve.','Zamieszaj kilka razy, aż kawa opadnie. Potem już nie mieszaj.']
   }[d.k];
 }
+function guideGearPicker(kind,items,label,empty){
+  const selected=selectedGear()[kind];
+  return '<label class="label" for="guideGear-'+kind+'">'+label+'</label><select id="guideGear-'+kind+'" data-guide-gear="'+kind+'" style="width:100%;min-height:44px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px"><option value=""'+(!selected?' selected':'')+'>'+empty+'</option>'+items.map(g=>'<option value="'+esc(g.id)+'"'+(g.id===selected?' selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select>';
+}
 function guideSteps(){
   const d=model();
   const ms=d.isE&&selectedMachine()?.id==='lelit-anna'?milkSteps():null;
   const L=[
     {id:'pick',t:'Co parzysz?',h:()=>'<div class="g-choice" id="gMethods">'+ORDER.map(k=>'<button type="button" data-gm="'+k+'" aria-pressed="'+(k===S.method)+'">'+ICON(k)+mname(k).toUpperCase()+'</button>').join('')+'</div>'
        +'<div class="g-choice" id="gPresets">'+d.m.presets.map((x,i)=>'<button type="button" data-gp="'+i+'" aria-pressed="'+(i===S.pidx[S.method])+'">'+x.n+'</button>').join('')+'</div>'
-       +'<p class="g-note">'+gearSummary()+'</p>'
+       +'<p class="g-note">'+gearSummary()+'</p><div id="guideEquipment" style="display:grid;gap:8px;margin:12px 0">'+guideGearPicker('grinder',GRINDERS,'Młynek do kawy','Nie wybrano / inny młynek')+(S.method==='espresso'?guideGearPicker('machine',MACHINES,'Ekspres do kawy','Nie wybrano / inny ekspres'):'')+'<p class="g-note">Wybrany sprzęt zostanie zapisany w ustawieniach. Bez wyboru otrzymasz ogólne wskazówki.</p></div>'
        +(S.method==='espresso'?'<div class="label" style="margin:4px 0 0">NAPÓJ</div><div class="g-choice" id="gMilk">'+Object.keys(MILK).map(k=>'<button type="button" data-gmk="'+k+'" aria-pressed="'+(S.milk===k)+'">'+MILK[k].n.toUpperCase()+'</button>').join('')+'</div>':'')
        +'<p class="g-note">'+num(d.p.dose)+' g kawy · 1:'+num(d.p.ratio)+' · '+(d.isE?'napój ':'woda ')+num(d.water)+((d.k==='turkish'||d.k==='moka')?' ml':' g')+(d.m.temp?' · '+d.p.temp+' °C':'')+'. Zmienisz to w Parametrach.</p>'},
     {id:'prep',t:'Przygotuj sprzęt',h:()=>(d.isE?'<div class="g-big"><small>'+(selectedMachine()?.name||'Nie wybrano ekspresu')+'</small><b>'+d.p.temp+' °C</b><span>Temperatura docelowa, jeśli model umożliwia regulację.</span></div>':'')+'<ol class="g-list">'+prepSteps(d).map((x,i)=>'<li><b class="n">'+(i+1)+'</b><span>'+x+'</span></li>').join('')+'</ol>'},
@@ -913,6 +918,15 @@ $('gNext').addEventListener('click',()=>{
   if(GI===guideSteps().length-1){closeGuide(); renderRating(); navigate('rating'); return;}
   if(GID()==='brew'&&run){stopRun(); countShot(); update(); renderRating();}
   GI++; renderGuide();
+});
+$('gBody').addEventListener('change',e=>{
+  const kind=e.target.dataset.guideGear;
+  if(kind==='grinder'||kind==='machine'){
+    const scroll=$('guide').scrollTop;
+    selectCoffeeGear(kind,e.target.value||null);
+    $('guide').scrollTop=scroll;
+    $('guideGear-'+kind)?.focus({preventScroll:true});
+  }
 });
 $('gBody').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
