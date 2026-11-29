@@ -1,6 +1,10 @@
 // Polish source phrases used by the retained brewing engine and the React screens.
 // Long instructions take precedence over short labels; numbers stay dynamic.
 export const messages = `
+Nie wybrano / inny młynek|Not selected / other grinder
+Nie wybrano / inny ekspres|Not selected / other machine
+Wybrany sprzęt zostanie zapisany w ustawieniach. Bez wyboru otrzymasz ogólne wskazówki.|Selected equipment is saved in Settings. Without a selection, general guidance is provided.
+
 Ustaw nieco drobniejsze mielenie zgodnie z instrukcją młynka.|Adjust the grind slightly finer according to your grinder manual.
 Ustaw nieco grubsze mielenie zgodnie z instrukcją młynka.|Adjust the grind slightly coarser according to your grinder manual.
 Wybrany młynek jest przeznaczony do espresso. Sprawdź, czy obsługuje wybraną metodę.|The selected grinder is intended for espresso. Check whether it supports this method.
