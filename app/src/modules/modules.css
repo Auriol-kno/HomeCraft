@@ -652,3 +652,24 @@ html:root .hc-profile-list .hc-ghost{padding:6px 12px;font-size:14px}
 
 /* Compact right-aligned language controls; retain existing font and palette. */
 .settings .language-quick{display:flex;align-items:center;justify-content:space-between;gap:8px}.settings .language-quick p{margin:0}.settings .language-buttons{display:flex;flex:0 0 auto;justify-content:flex-end;gap:4px}.settings .language-buttons button{width:44px;min-width:44px;min-height:44px;padding:4px;display:grid;place-items:center;border:0;background:transparent}.settings .language-buttons button span{font:inherit;display:grid;place-items:center;width:32px;height:26px;border-radius:7px;background:var(--surface-2);color:var(--ink)}.settings .language-buttons button[aria-pressed=true] span{background:var(--accent);color:var(--on-accent,#fff)}
+
+
+/* Floating five-slot navigation: override legacy theme-specific button tiles. */
+:root .app-shell .nav-stack:has(.dynamic-module-button){background:transparent;border-top:0;overflow:visible;padding-bottom:env(safe-area-inset-bottom,0px)}
+:root .app-shell .primary-nav:has(.dynamic-module-button){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;margin:16px 12px 8px!important;padding:5px 4px!important;min-height:62px;border-radius:999px!important;border:1px solid var(--line)!important;background:var(--bg)!important;box-shadow:0 5px 20px #0002!important;overflow:visible!important;align-items:center}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button .nav-icon{width:25px;height:25px;background:transparent!important;display:grid;place-items:center}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button .nav-icon svg{width:23px;height:23px}
+:root .app-shell .primary-nav button.dynamic-module-button{position:relative;overflow:visible!important;align-self:center;height:48px}
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-64%);margin:0!important;width:64px!important;height:64px!important;border-radius:50%!important;background:var(--accent)!important;color:var(--bg)!important;box-shadow:0 3px 12px #0003!important;border:3px solid var(--bg)}
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon svg{width:32px!important;height:32px!important}
+
+:root .app-shell .primary-nav:has(.dynamic-module-button){margin-top:30px!important;min-height:70px}
+:root .app-shell .primary-nav button.dynamic-module-button{height:62px;justify-content:flex-end;padding-bottom:1px!important}
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon{width:77px!important;height:77px!important;top:-34px;transform:translateX(-50%)}
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon svg{width:38px!important;height:38px!important}
+:root .app-shell .primary-nav button.dynamic-module-button .dynamic-module-label{position:relative;z-index:1;font-size:10px;line-height:1.1;text-align:center;color:var(--accent);max-width:100%;overflow-wrap:anywhere}
+
+/* Center every dynamic glyph independently of legacy nav icon alignment. */
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon{display:grid!important;place-items:center!important;box-sizing:border-box;padding:0!important;gap:0!important}
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon svg{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;display:block;flex:none}
