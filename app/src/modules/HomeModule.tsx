@@ -24,11 +24,20 @@ const kitchenCards = [
   {id:'plan',title:'Zaplanuj gotowanie',note:'Planowanie jednego dania krok po kroku',icon:ICONS.timer},
   {id:'expenses',title:'Kontrola wydatków',note:'Budżet, kategorie i historia zakupów',icon:ICONS.modes},
 ] as const;
-function KitchenLanding({onTab,onPlan,onShop}:{onTab:(tab:HomeTab)=>void;onPlan?:()=>void;onShop?:()=>void}){
+const shortcuts=[{id:'coffee',title:'Kawa',icon:ICONS.coffee},{id:'tea',title:'Herbata',icon:'M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9m12 1h3v5h-3M8 3v3'},{id:'fermentation',title:'Fermentacja',icon:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8'},{id:'fryer',title:'Air Fryer',icon:ICONS.fryer},{id:'thermomix',title:'Thermomix',icon:ICONS.mixer},{id:'timers',title:'Minutnik',icon:ICONS.timer},...kitchenCards,...homeTabs.filter(x=>['eggs','cook','measures'].includes(x.id)).map(x=>({id:x.id,title:x.label,icon:x.icon}))];
+const shortcutKey='homecraft.shortcuts.v1';
+function KitchenLanding({onTab,onPlan,onShop,onShortcut}:{onTab:(tab:HomeTab)=>void;onPlan?:()=>void;onShop?:()=>void;onShortcut?:(id:string)=>void}){
+ const [order,setOrder]=useState<string[]>(()=>{try{const x=JSON.parse(localStorage.getItem(shortcutKey)||'[]');const valid=Array.isArray(x)?x.filter((id:unknown):id is string=>typeof id==='string'&&shortcuts.some(s=>s.id===id)):[];return [...new Set([...valid,...shortcuts.map(s=>s.id)])];}catch{return shortcuts.map(s=>s.id);}});
+ const [editing,setEditing]=useState(false),[picked,setPicked]=useState<string|null>(null);
+ const swap=(a:string,b:string)=>{setOrder(old=>{const next=[...old],i=next.indexOf(a),j=next.indexOf(b);if(i<0||j<0)return old;[next[i],next[j]]=[next[j],next[i]];return next;});setPicked(null);};
+ useEffect(()=>{try{localStorage.setItem(shortcutKey,JSON.stringify(order));}catch{}},[order]);
+ const activate=(id:string)=>{if(editing){if(picked&&picked!==id)swap(picked,id);else setPicked(picked===id?null:id);return;}if(['coffee','tea','fermentation','fryer'].includes(id))onShortcut?.(id);else if(['thermomix','timers','eggs','cook','measures'].includes(id))onTab(id as HomeTab);else open(id as typeof kitchenCards[number]['id']);};
  const open=(id:typeof kitchenCards[number]['id'])=>{if(id==='recipes'||id==='fridge'||id==='expenses')onTab(id);else if(id==='smart'){onTab('recipes');requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.hc-book input[type="search"]')?.focus()));}else if(id==='shopping')onShop?.();else if(id==='plan')onPlan?.();};
  return <section className="screen hc-kitchen-home" aria-label={t('Kuchnia','module')}>
   <div className="hc-kitchen-intro"><p className="hc-tag">HOMECRAFT</p><h2>{t('Co dziś ugotujemy?')}</h2><p>{t('Od produktów, które masz, do gotowego posiłku.')}</p></div>
-  <div className="hc-kitchen-menu">{kitchenCards.map(card=><button key={card.id} type="button" onClick={()=>open(card.id)}><span className="hc-kitchen-menu-icon"><Icon d={card.icon}/></span><span><b>{t(card.title)}</b><small>{t(card.note)}</small></span><span aria-hidden="true">→</span></button>)}</div>
+  <div className="hc-shortcut-head"><h3>{t('Szybki dostęp')}</h3><button className="hc-ghost" onClick={()=>{setEditing(!editing);setPicked(null);}}>{t(editing?'Gotowe':'Zmień kolejność')}</button></div>
+ {editing&&<p className="subtle">{t('Dotknij dwóch kafelków, aby zamienić je miejscami.')}</p>}
+ <div className="hc-shortcut-grid">{order.map(id=>{const card=shortcuts.find(s=>s.id===id)!;return <button key={id} type="button" data-shortcut={id} aria-pressed={editing?picked===id:undefined} draggable={editing} onDragStart={e=>e.dataTransfer.setData('text/plain',id)} onDragOver={e=>{if(editing)e.preventDefault();}} onDrop={e=>{e.preventDefault();if(editing)swap(e.dataTransfer.getData('text/plain'),id);}} onClick={()=>activate(id)}><Icon d={card.icon}/><b>{t(card.title)}</b></button>;})}</div>
  </section>;
 }
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -163,7 +172,7 @@ function Measures() {
   </section>;
 }
 
-export function HomeModule({ active, tab, thermomixView, onThermomixView, onTab, onPlan, onShop }: { active: boolean; tab: HomeTab; thermomixView: ThermomixView; onThermomixView: (view: ThermomixView) => void; onTab: (t: HomeTab) => void; onPlan?: () => void; onShop?:()=>void }) {
+export function HomeModule({ active, tab, thermomixView, onThermomixView, onTab, onPlan, onShop, onShortcut }: { active: boolean; tab: HomeTab; thermomixView: ThermomixView; onThermomixView: (view: ThermomixView) => void; onTab: (t: HomeTab) => void; onPlan?: () => void; onShop?:()=>void; onShortcut?:(id:string)=>void }) {
   const main = useRef<HTMLElement>(null);
   useEffect(() => { if (active) { main.current?.scrollTo(0, 0); if (tab !== 'recipes') main.current?.querySelector('h1')?.focus({preventScroll:true}); } }, [tab,active]);
   const toTimers = useMemo(() => () => onTab('timers'), [onTab]);
@@ -172,7 +181,7 @@ export function HomeModule({ active, tab, thermomixView, onThermomixView, onTab,
   return <>
     <main ref={main} hidden={!active} className="app-content" aria-label={t('Moduł Kuchnia')}>
       <div className="screen-heading"><p className="overline">{t(heading[tab][0])}</p><h1 tabIndex={-1}>{t(heading[tab][1],tab==='kitchen'?'module':undefined)}</h1></div>
-      {tab === 'kitchen' && <KitchenLanding onTab={onTab} onPlan={onPlan} onShop={onShop}/>}
+      {tab === 'kitchen' && <KitchenLanding onTab={onTab} onPlan={onPlan} onShop={onShop} onShortcut={onShortcut}/>}
       {tab === 'recipes' && active && <Cookbook onPlan={onPlan || (() => {})} />}
       {tab === 'fridge' && active && <PantryScreen />}
       {tab === 'expenses' && active && <ExpensesScreen />}

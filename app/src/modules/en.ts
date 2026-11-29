@@ -2,6 +2,17 @@
 // (never by fragments), so a phrase without a translation stays readable Polish instead of
 // turning into a mixed sentence. Recipe content (dish names, steps, tips) is Polish only.
 const en: Record<string, string> = {
+"Szybki dostęp":"Quick access",
+"Zmień kolejność":"Reorder",
+"Dotknij dwóch kafelków, aby zamienić je miejscami.":"Tap two tiles to swap their positions.",
+"Zapisane listy":"Saved lists",
+"Nazwa listy, np. Rosół":"List name, e.g. chicken soup",
+"Nazwa listy":"List name",
+"Dodaj do zakupów":"Add to shopping",
+"Usuń listę":"Delete list",
+"Zapisz listę składników":"Save ingredient list",
+"Zapisano listę zakupów":"Shopping list saved",
+
 "Fermentacja":"Fermentation",
 "Menu Napojów":"Drinks menu",
 "Kawa":"Coffee",

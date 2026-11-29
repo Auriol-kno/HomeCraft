@@ -150,7 +150,7 @@ export function App() {
    <button className="dock-reset" onClick={()=>document.getElementById('resetBtn')?.click()}>{t('Zeruj')}</button>
   </div>}
   <FryerModule active={module==='fryer'} tab={fryerTab} onTab={x=>go('fryer',x)} onPlan={()=>go('plan','plan')}/>
-  <HomeModule active={module==='dom'} tab={homeTab} thermomixView={thermomixView} onThermomixView={x=>{setThermomixView(x);location.hash=`dom/thermomix/${x}`;}} onTab={x=>go('dom',x)} onPlan={()=>go('plan','plan')} onShop={()=>go('shop','list')}/>
+  <HomeModule active={module==='dom'} tab={homeTab} thermomixView={thermomixView} onThermomixView={x=>{setThermomixView(x);location.hash=`dom/thermomix/${x}`;}} onTab={x=>go('dom',x)} onPlan={()=>go('plan','plan')} onShop={()=>go('shop','list')} onShortcut={id=>{if(id==='fryer')go('fryer','dishes');else navigate(id==='coffee'?'home':id);}}/>
   <KitchenModule active={module==='plan'} tab={planTab} onTab={x=>go('plan',x)}/>
   <ShoppingModule active={module==='shop'} tab={shopTab} onTab={x=>go('shop',x)}/>
   <div className="nav-stack">

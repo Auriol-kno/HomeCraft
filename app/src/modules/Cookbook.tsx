@@ -73,6 +73,7 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
     <p>{t('Zastąpić obecny plan? Postęp przygotowania i timery tego gotowania zostaną usunięte. Pozostałe timery zostają.')}</p>
     <button className="hc-primary" onClick={()=>replace(selected)}>{t('Zastąp plan')}</button><button className="hc-ghost" onClick={()=>setConfirm(false)}>{t('Anuluj')}</button>
    </div>}
+   <button className="hc-ghost" onClick={()=>{window.dispatchEvent(new CustomEvent('homecraft:save-shopping-list',{detail:{name:selected.name,items:selected.ingredients.map(i=>({name:i.n,qty:i.q}))}}));window.dispatchEvent(new CustomEvent('homecraft:toast',{detail:t('Zapisano listę zakupów')}));}}>{t('Zapisz listę składników')}</button>
    <h3>{t('Składniki')} · {selected.servings} {t('porcje')}</h3>
    <ul className="hc-book-ingredients">{selected.ingredients.map(i=><li key={i.id}><b>{i.n}</b><span>{i.q}</span></li>)}</ul>
    <h3>{t('Sprzęt')}</h3><ul>{selected.equipment.map(i=><li key={i.id}>{i.n}</li>)}</ul>
