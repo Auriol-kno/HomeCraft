@@ -72,8 +72,9 @@ function Options({ list, value, onPick }: { list: CoffeeGear[]; value: string | 
   </div>;
 }
 function Picker({ title, list, value, onPick, groups }: { title: string; list: CoffeeGear[]; value: string | null; onPick: (id: string | null) => void; groups?: { label: string; list: CoffeeGear[] }[] }) {
-  return <fieldset className="hc-gear-pick">
+  return <fieldset className={`hc-gear-pick${!value ? " hc-gear-missing" : ""}`}>
     <legend>{t(title)}</legend>
+    {!value && <p className="hc-gear-required" role="status"><strong>⚠ {t("Nie wybrano")}</strong> · {t("Wybór sprzętu")}</p>}
     {groups ? groups.map(g => <div key={g.label} className="hc-gear-group"><p className="hc-gear-group-h">{t(g.label)}</p><Options list={g.list} value={value} onPick={onPick} /></div>)
       : <Options list={list} value={value} onPick={onPick} />}
   </fieldset>;
@@ -92,7 +93,8 @@ const MACHINE_GROUPS = [
 ];
 
 function GearSelect({ id, label, value, groups, onPick }: { id: string; label: string; value: string | null; groups: { label: string; list: CoffeeGear[] }[]; onPick: (id: string | null) => void }) {
-  return <label htmlFor={id}>{t(label)}
+  return <label htmlFor={id} className={!value ? "hc-gear-missing" : undefined}>{t(label)}
+    {!value && <strong className="hc-gear-required">⚠ {t("Nie wybrano")}</strong>}
     <select id={id} value={value ?? ''} onChange={e => onPick(e.target.value || null)}>
       <option value="">{t('Nie wybrano')}</option>
       {groups.map(group => <optgroup key={group.label} label={t(group.label)}>
@@ -120,7 +122,7 @@ export function useSelectedGear() {
 export function WorkshopGear({ kind, part }: { kind: 'grinder' | 'machine'; part: 'about' | 'service' }) {
   const { state, grinder, machine } = useSelectedGear();
   const gear = kind === 'grinder' ? grinder : machine;
-  return gear ? <GearDetail gear={gear} state={state} now={Date.now()} part={part} /> : null;
+  return gear ? <GearDetail gear={gear} state={state} now={Date.now()} part={part} /> : <div className="hc-gear-required" role="status"><strong>⚠ {t("Nie wybrano")}: {t(kind === "grinder" ? "Młynek do kawy" : "Ekspres do kawy")}</strong><p>{t("Wybór sprzętu")} → {t("Mój sprzęt")}</p></div>;
 }
 
 export function CoffeeGearScreen() {
