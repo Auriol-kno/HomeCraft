@@ -27,6 +27,7 @@ import { FermentationScreen } from './modules/FermentationScreen';
 import { KitchenModule, kitchenTabs, type KitchenTab } from './modules/KitchenModule';
 import { coffeeText } from './modules/coffee-lab-language';
 import { CoffeeSpecies } from './modules/CoffeeLabReading';
+import { nav as labTabs, type LabTab } from './modules/coffee-lab-nav';
 import { CoffeeLab } from './modules/CoffeeLab';
 import { CoffeeGearScreen, useSelectedGear, WorkshopGear } from './modules/CoffeeGear';
 import { ProfilesPanel } from './modules/ProfilesPanel';
@@ -44,7 +45,7 @@ function parseHash(): {module: Module; fryer: FryerTab; dom: HomeTab; thermomix:
 }
 interface BrewStatus { running: boolean; method: string; seconds: number }
 const titles: Record<Screen,string> = {'coffee-lab':'Coffee Lab',home:'Twoja codzienna kawa',timer:'Czas na dobry napar',equipment:'Twój warsztat',history:'Ostatnie filiżanki',rating:'Jak smakuje?',tea:'Herbata i napary',fermentation:'Fermentacja domowa'};
-const destinations: {id: Screen; label: string; icon: string}[] = [{id:'home',label:'Kawa',icon:'coffee'},{id:'timer',label:'Parzenie',icon:'timer'},{id:'equipment',label:'Sprzęt',icon:'sliders'},{id:'history',label:'Historia',icon:'history'},{id:'tea',label:'Herbata',icon:'tea'},{id:'fermentation',label:'Ferment',icon:'fermentation'},{id:'coffee-lab',label:'Coffee Lab',icon:'coffee'}];
+const destinations: {id: Screen; label: string; icon: string}[] = [{id:'home',label:'Kawa',icon:'coffee'},{id:'timer',label:'Parzenie',icon:'timer'},{id:'equipment',label:'Sprzęt',icon:'sliders'},{id:'tea',label:'Herbata',icon:'tea'},{id:'fermentation',label:'Ferment',icon:'fermentation'},{id:'coffee-lab',label:'Coffee Lab',icon:'coffee'}];
 const paths: Record<string,string> = {fermentation:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8M10 18h.01M14 12h.01',coffee:'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Zm12 1h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v3m4-3v3',timer:'M9 2h6m-3 0v3m7 0 2 2M12 9v5l3 2M21 14a9 9 0 1 1-18 0 9 9 0 0 1 18 0',sliders:'M3 6h18M3 18h18M8 3v6m8 6v6',tea:'M4 9h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm12 1h1.5a2.5 2.5 0 0 1 0 5H16M7 3c0 1.5 1.5 1.5 1.5 3M11 3c0 1.5 1.5 1.5 1.5 3M3 21h14',history:'M3 4v6h6M3 10a9 9 0 1 1 1 9m8-12v6l4 2',settings:'M9.94 4.58L10.32 1.94A10.2 10.2 0 0 1 13.68 1.94L14.06 4.58A7.7 7.7 0 0 1 15.79 5.30L17.92 3.70A10.2 10.2 0 0 1 20.30 6.08L18.70 8.21A7.7 7.7 0 0 1 19.42 9.94L22.06 10.32A10.2 10.2 0 0 1 22.06 13.68L19.42 14.06A7.7 7.7 0 0 1 18.70 15.79L20.30 17.92A10.2 10.2 0 0 1 17.92 20.30L15.79 18.70A7.7 7.7 0 0 1 14.06 19.42L13.68 22.06A10.2 10.2 0 0 1 10.32 22.06L9.94 19.42A7.7 7.7 0 0 1 8.21 18.70L6.08 20.30A10.2 10.2 0 0 1 3.70 17.92L5.30 15.79A7.7 7.7 0 0 1 4.58 14.06L1.94 13.68A10.2 10.2 0 0 1 1.94 10.32L4.58 9.94A7.7 7.7 0 0 1 5.30 8.21L3.70 6.08A10.2 10.2 0 0 1 6.08 3.70L8.21 5.30A7.7 7.7 0 0 1 9.94 4.58ZM15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0Z'};
 function Icon({name}: {name:string}) {return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>}
 // These fixed fragments belong to the retained brewing engine. Memoization keeps
@@ -56,10 +57,17 @@ const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||(navigator as Navigator&{standalone?:boolean}).standalone===true;
 const nativeApp=()=>location.protocol==='capacitor:'||(window as Window & {Capacitor?:{isNativePlatform?:()=>boolean}}).Capacitor?.isNativePlatform?.()===true;
 const hintKey='cremalab.installHint.v1';
-function initialScreen(): Screen {const hash=location.hash.slice(1);return hash in titles ? hash as Screen : 'home';}
+function coffeeRoute(route: string): { screen: Screen; tab: LabTab } {
+ const [page, section] = route.split('/');
+ if(page==='history')return {screen:'coffee-lab',tab:'journal'};
+ if(page==='rating')return {screen:'coffee-lab',tab:'tasting'};
+ const tab = page==='coffee-lab' && Object.prototype.hasOwnProperty.call(labTabs,section) ? section as LabTab : 'recipes';
+ return {screen:Object.prototype.hasOwnProperty.call(titles,page)?page as Screen:'home',tab};
+}
 export function App() {
  const kitchenTimers=useTimers();
- const [screen,setScreen]=useState<Screen>(initialScreen);
+ const [screen,setScreen]=useState<Screen>(()=>coffeeRoute(location.hash.slice(1)).screen);
+ const [labTab,setLabTab]=useState<LabTab>(()=>coffeeRoute(location.hash.slice(1)).tab);
  const [module,setModule]=useState<Module>(()=>parseHash().module);
  const [fryerTab,setFryerTab]=useState<FryerTab>(()=>parseHash().fryer);
  const [homeTab,setHomeTab]=useState<HomeTab>(()=>parseHash().dom);
@@ -77,7 +85,7 @@ export function App() {
  const [,setLanguage]=useState('');
  const [backupDue,setBackupDue]=useState(false);
  const [installHint,setInstallHint]=useState(()=>{try{return !nativeApp()&&ios()&&!standalone()&&!localStorage.getItem(hintKey);}catch{return false;}});
- const navigate=useCallback((next:string)=>{if(!(next in titles))return;const s=next as Screen;setModule('coffee');setScreen(s);if(location.hash!==`#${s}`)location.hash=s;requestAnimationFrame(()=>{main.current?.scrollTo(0,0);document.getElementById('screen-title')?.focus({preventScroll:true});});},[]);
+ const navigate=useCallback((next:string)=>{if(!(next.split('/')[0] in titles))return;const route=coffeeRoute(next);setModule('coffee');setScreen(route.screen);setLabTab(route.tab);const hash=route.screen==='coffee-lab'&&route.tab!=='recipes'?'coffee-lab/'+route.tab:route.screen;if(location.hash!=='#'+hash)location.hash=hash;requestAnimationFrame(()=>{main.current?.scrollTo(0,0);document.getElementById('screen-title')?.focus({preventScroll:true});});},[]);
  useLayoutEffect(()=>{
   const notify=(value:BrewStatus)=>{const stamp=`${value.running}/${value.method}/${Math.floor(value.seconds)}`;if(stamp!==lastStatus.current){lastStatus.current=stamp;setStatus(value);}};
   engine.current=initBrewing(navigate,notify);
@@ -87,7 +95,7 @@ export function App() {
   const preferenceChange=(event:Event)=>{const el=event.target as HTMLSelectElement;const fields:Record<string,keyof Preferences>={appTheme:'theme',appMode:'mode',appDensity:'density'};const field=fields[el.id];if(field)savePreferences({...readPreferences(),[field]:el.value});};
   const preferenceClick=(event:Event)=>{const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-language]');if(button?.dataset.language==='pl'||button?.dataset.language==='en'||button?.dataset.language==='uk')savePreferences({...readPreferences(),language:button.dataset.language});};
   sync();settings.addEventListener('change',preferenceChange);settings.addEventListener('click',preferenceClick);window.addEventListener('crema:preferences',sync);
-  const change=()=>{const h=parseHash();setModule(h.module);if(h.module==='fryer')setFryerTab(h.fryer);else if(h.module==='dom'){setHomeTab(h.dom);setThermomixView(h.thermomix);}else if(h.module==='shop')setShopTab(h.shop);else if(h.module==='plan')setPlanTab(h.plan);else setScreen(initialScreen());};window.addEventListener('hashchange',change);
+  const change=()=>{const h=parseHash();setModule(h.module);if(h.module==='fryer')setFryerTab(h.fryer);else if(h.module==='dom'){setHomeTab(h.dom);setThermomixView(h.thermomix);}else if(h.module==='shop')setShopTab(h.shop);else if(h.module==='plan')setPlanTab(h.plan);else {const route=coffeeRoute(location.hash.slice(1));setScreen(route.screen);setLabTab(route.tab);}};window.addEventListener('hashchange',change);
   return ()=>{window.removeEventListener('hashchange',change);settings.removeEventListener('change',preferenceChange);settings.removeEventListener('click',preferenceClick);window.removeEventListener('crema:preferences',sync);stopLocalization();};
  },[navigate]);
  useEffect(()=>{
@@ -160,11 +168,12 @@ export function App() {
     {equipment==='gear'&&<CoffeeGearScreen/>}
     <button className="wide-link" onClick={()=>navigate('timer')}>{t('Wróć do parzenia')} <span>→</span></button>
    </section>
-   <section hidden={screen!=='history'} aria-label={t('Historia kaw')} className="screen">{backupDue&&<p className="notice">{t('Ostatnia kopia danych była dawno albo nigdy. Zapisz ją poniżej.')}</p>}<BrewingPanel html={history}/><Backup/></section>
-   <section hidden={screen!=='coffee-lab'} aria-label="Coffee Lab" className="screen"><CoffeeLab onBrew={recipe=>engine.current?.useRecipe(recipe)}/></section>
+   <section hidden={screen!=='coffee-lab'} aria-label="Coffee Lab" className="screen"><CoffeeLab tab={labTab} onTab={tab=>navigate('coffee-lab/'+tab)} onBrew={recipe=>engine.current?.useRecipe(recipe)}/>
+   <section hidden={labTab!=='journal'} aria-label={t('Historia kaw')} className="screen">{backupDue&&<p className="notice">{t('Ostatnia kopia danych była dawno albo nigdy. Zapisz ją poniżej.')}</p>}<details className="details-card"><summary>{coffeeText(['Archiwum ocen i moje ziarna','Rating archive and my beans','Архів оцінок і мої зерна'])}</summary><BrewingPanel html={history}/></details><Backup/></section>
+   <section hidden={labTab!=='tasting'} aria-label={t('Ocena kawy')} className="screen"><BrewingPanel html={rating}/><button className="wide-link" onClick={()=>navigate('history')}>{coffeeText(['Otwórz dziennik kawy','Open coffee journal','Відкрити кавовий щоденник'])} <span>→</span></button><button className="wide-link" onClick={()=>navigate('home')}>{t('Przygotuj kolejną kawę')} <span>→</span></button></section>
+   </section>
    <section hidden={screen!=='tea'} aria-label={t('Herbata')} className="screen"><TeaScreen onTimer={()=>go('dom','timers')}/></section>
    <section hidden={screen!=='fermentation'} aria-label={tm('Fermentacja')} className="screen"><FermentationScreen/></section>
-   <section hidden={screen!=='rating'} aria-label={t('Ocena kawy')} className="screen"><BrewingPanel html={rating}/><button className="wide-link" onClick={()=>navigate('history')}>{t('Zobacz historię')} <span>→</span></button><button className="wide-link" onClick={()=>navigate('home')}>{t('Przygotuj kolejną kawę')} <span>→</span></button></section>
   </main>
   <div hidden={!dock} className="control-dock coffee-controls-dock" role="group" aria-label={t('Sterowanie parzeniem')}>
    <BrewingPanel html={brewActions}/>

@@ -241,8 +241,8 @@ function Tasting({ cups }: { cups: Cup[] }) {
   </div>;
 }
 
-export function CoffeeLab({ onBrew }: { onBrew: (recipe: Recipe) => void }) {
-  const [tab, setTab] = useState<LabTab>('recipes');
+export function CoffeeLab({ onBrew, tab, onTab }: { tab: LabTab; onTab: (tab: LabTab) => void; onBrew: (recipe: Recipe) => void }) {
+  useEffect(() => { setEdit(null); setNotice(null); }, [tab]);
   const [data, setData] = useState(() => readLab());
   const [edit, setEdit] = useState<{ recipe: boolean; item?: Recipe | Cup } | null>(null);
   const [notice, setNotice] = useState<CoffeeText | null>(null);
@@ -275,7 +275,7 @@ export function CoffeeLab({ onBrew }: { onBrew: (recipe: Recipe) => void }) {
   return <div className="lab-stack coffee-lab">
     <div className="hc-shortcut-grid coffee-lab-menu" role="group" aria-label="Coffee Lab">
       {(Object.keys(nav) as (keyof typeof nav)[]).map(id => <button key={id} aria-current={tab === id ? 'page' : undefined}
-        onClick={() => { setTab(id); setEdit(null); setNotice(null); }}><Icon d={labIcons[id]}/><b>{t(nav[id])}</b></button>)}
+        onClick={() => { onTab(id); setEdit(null); setNotice(null); }}><Icon d={labIcons[id]}/><b>{t(nav[id])}</b></button>)}
     </div>
     {notice && <p role="status">{t(notice)}</p>}
     {edit ? <BrewForm key={edit.item?.id ?? tab} recipe={edit.recipe} item={edit.item} save={save} cancel={() => setEdit(null)} /> : <>
