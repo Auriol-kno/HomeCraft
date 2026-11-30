@@ -41,8 +41,8 @@ function startTask(task: Planned) {
   let id: string | undefined;
   if (task.timer) {
     const sec = task.min * 60;
-    id = addTimer(task.timer.name, sec, {
-      marks: (task.timer.marks || []).map(f => Math.round(sec * f)), act: task.timer.act || 'Sprawdź jedzenie',
+    id = addTimer(t(task.timer.name), sec, {
+      marks: (task.timer.marks || []).map(f => Math.round(sec * f)), act: t(task.timer.act || 'Sprawdź jedzenie'),
       meta: task.fryer ? `${task.fryer.mode} · ${task.fryer.temp} °C` : 'Kitchen OS',
     });
   }
@@ -78,14 +78,14 @@ function NowCard({ task, s, st, timers, now, plan, early }: { task: Planned; s: 
   const timer = timers.find(x => x.id === s.timers[task.id]);
   const timerOver = started && !!task.timer && (!timer || timer.done);
   const blocked = st.blocked[task.id];
-  const title = (id: string) => plan.find(x => x.id === id)?.title || id;
-  return <article className={'hc-card hc-k-now l-' + task.lane + (early ? ' is-early' : '')} aria-label={task.title}>
+  const title = (id: string) => t(plan.find(x => x.id === id)?.title || id);
+  return <article className={'hc-card hc-k-now l-' + task.lane + (early ? ' is-early' : '')} aria-label={t(task.title)}>
     {early && <p className="hc-k-early">{st.now.length ? t('Masz wolne ręce.') : t('Jesteś przed planem.')} {t('Możesz zacząć teraz albo poczekać do')} <b>{hhmm(task.start)}</b> ({t('za')} {minLabel(inMin(task.start - now))}).</p>}
     <p className="hc-k-meta"><span className={'hc-k-lane-tag l-' + task.lane}>{laneLabel(task.lane)}</span><span>{hhmm(task.start)}–{hhmm(task.end)} · {task.min} min</span></p>
-    <h2 className="hc-k-title">{task.title}</h2>
-    <p className="hc-k-detail">{task.detail}</p>
+    <h2 className="hc-k-title">{t(task.title)}</h2>
+    <p className="hc-k-detail">{t(task.detail)}</p>
     <FryerSetting task={task} />
-    {task.safety && <p className="hc-k-safety"><b>{t('Bezpieczeństwo')}:</b> {task.safety}</p>}
+    {task.safety && <p className="hc-k-safety"><b>{t('Bezpieczeństwo')}:</b> {t(task.safety)}</p>}
     {blocked && <p className="hc-k-block">{t('Najpierw skończ')}: {blocked.map(title).join(', ')}</p>}
     {started && timer && !timer.done && <div className="hc-k-timer" role="timer" aria-label={t('Pozostało')}><b>{clock(remaining(timer))}</b><span>{timer.paused ? t('pauza') : t('do końca')}</span>
       <button className="hc-ghost" onClick={() => actOn(timer.id, 'pause')}>{timer.paused ? t('Wznów') : t('Pauza')}</button></div>}
@@ -128,22 +128,22 @@ function PlanView({ c, onTab }: { c: ReturnType<typeof useCooking>; onTab: (x: K
   return <section className="screen" aria-label={t('Plan')}>
     {s.cooking && !st.finished && <div className="hc-card hc-k-hero" role="group" aria-label={t('W trakcie')}>
       <p className="hc-tag">{t('W trakcie')} · {st.doneCount}/{st.total}</p>
-      <p className="hc-k-hero-now"><span>{t('Teraz')}:</span> {st.now.length ? st.now.map(x => x.title).join(' + ') : t('nic pilnego')}</p>
-      {st.next[0] && <p className="subtle">{t('Następnie')}: {hhmm(st.next[0].start)} {st.next[0].title}</p>}
+      <p className="hc-k-hero-now"><span>{t('Teraz')}:</span> {st.now.length ? st.now.map(x => t(x.title)).join(' + ') : t('nic pilnego')}</p>
+      {st.next[0] && <p className="subtle">{t('Następnie')}: {hhmm(st.next[0].start)} {t(st.next[0].title)}</p>}
       <p className="hc-k-finish">{t('Koniec o')} <b>{hhmm(st.finishAt)}</b>{st.lateMin > 0 && <em> +{st.lateMin} min</em>}</p>
       <button className="hc-primary" onClick={() => onTab('cook')}>{t('Wróć do gotowania')} →</button>
     </div>}
     <div className="hc-card hc-k-recipe" aria-label={t('Wybrane danie')}>
       <p className="hc-tag">{t('Wybrane danie')}</p><a className="hc-ghost" href="#dom/recipes">{t('Książka kucharska')}</a>
-      <h2 className="hc-h3">{recipe.name}</h2>
+      <h2 className="hc-h3">{t(recipe.name)}</h2>
       <p className="hc-k-facts"><span>{recipe.servings} {t('porcje')}</span><span>{t('razem')} {minLabel(totalMinutes(recipe))}</span><span>{t('Twoja praca')} {handsMinutes(recipe)} min</span>{fryerRuns > 0 && <span>Air Fryer × {fryerRuns}</span>}<span>≈ {recipeKcal(recipe)} {t('kcal / porcję')}</span></p>
-      <p className="subtle">{recipe.note}</p>
+      <p className="subtle">{t(recipe.note)}</p>
     </div>
     <ServeTime s={s} recipe={recipe} now={now} locked={s.cooking} />
     <div className="hc-card">
       <p className="hc-k-summary"><span>{t('Start')} <b>{hhmm(first.start)}</b></span><span>{t('Podanie')} <b>{hhmm(s.serveAt)}</b></span></p>
       <CookingTimeline plan={plan} now={now} />
-      <p className="subtle">{t('Pierwszy krok')}: {first.title}. {t('Plan uwzględnia sprzęt i czas oczekiwania. Ty robisz jedną rzecz naraz.')}</p>
+      <p className="subtle">{t('Pierwszy krok')}: {t(first.title)}. {t('Plan uwzględnia sprzęt i czas oczekiwania. Ty robisz jedną rzecz naraz.')}</p>
     </div>
     <div className="hc-k-cta">
       {!s.cooking && <button className="hc-primary" onClick={() => onTab('mise')}>{t('Dalej: przygotuj składniki')} →</button>}
@@ -180,8 +180,8 @@ function MiseView({ c, onTab }: { c: ReturnType<typeof useCooking>; onTab: (x: K
     {groups.map(g => <div key={g.title} className="hc-card hc-aisle">
       <h3 className="hc-h3">{g.title}</h3>
       <ul className="hc-items">{g.items.map(i => { const on = s.mise.includes(i.id); return <li key={i.id} className={on ? 'is-done' : ''}>
-        <button className={'hc-tick' + (on ? ' on' : '')} role="checkbox" aria-checked={on} aria-label={i.n} onClick={() => toggle(i.id)} />
-        <span className="hc-iname" onClick={() => toggle(i.id)}>{i.n}{i.q && <em>{i.q}</em>}</span>
+        <button className={'hc-tick' + (on ? ' on' : '')} role="checkbox" aria-checked={on} aria-label={t(i.n)} onClick={() => toggle(i.id)} />
+        <span className="hc-iname" onClick={() => toggle(i.id)}>{t(i.n)}{i.q && <em>{t(i.q)}</em>}</span>
       </li>; })}</ul>
     </div>)}
     <div className="hc-k-cta">
@@ -196,7 +196,7 @@ function CookView({ c, onTab }: { c: ReturnType<typeof useCooking>; onTab: (x: K
   const { s, recipe, plan, st, now, timers } = c;
   if (!s.cooking) return <section className="screen" aria-label={t('Gotuj')}>
     <div className="hc-card hc-k-hero"><p className="hc-tag">{t('Jeszcze nie zaczęto')}</p>
-      <h2 className="hc-k-title">{recipe.name}</h2>
+      <h2 className="hc-k-title">{t(recipe.name)}</h2>
       <p>{t('Start o')} <b>{hhmm(plan[0].start)}</b>, {t('podanie o')} <b>{hhmm(s.serveAt)}</b>.</p>
       <button className="hc-primary" onClick={() => setKitchen(x => ({ ...x, cooking: true }))}>{t('Zaczynamy gotowanie')} →</button>
       <button className="hc-ghost" onClick={() => onTab('plan')}>{t('Zmień godzinę podania')}</button>
@@ -223,7 +223,7 @@ function CookView({ c, onTab }: { c: ReturnType<typeof useCooking>; onTab: (x: K
     </div>}
     {st.finished
       ? <div className="hc-card hc-k-hero"><p className="hc-tag">{t('Gotowe')}</p><h2 className="hc-k-title">{t('Smacznego!')}</h2>
-          <p>{recipe.name}. {t('Wszystkie kroki odhaczone.')}</p>
+          <p>{t(recipe.name)}. {t('Wszystkie kroki odhaczone.')}</p>
           <button className="hc-primary" onClick={() => { resetKitchen(); onTab('plan'); }}>{t('Zakończ i zaplanuj kolejne')}</button></div>
       : <>
         <h2 className="hc-k-sect">{t('Teraz')}{st.now.length + (early ? 1 : 0) > 1 && <small> · {st.now.length + (early ? 1 : 0)} {t('równolegle')}</small>}</h2>
@@ -235,7 +235,7 @@ function CookView({ c, onTab }: { c: ReturnType<typeof useCooking>; onTab: (x: K
         {early && <NowCard key={early.id} task={early} s={s} st={st} timers={timers} now={now} plan={plan} early />}
         {upcoming.length > 0 && <>
           <h2 className="hc-k-sect">{t('Następnie')}</h2>
-          <ol className="hc-k-next">{upcoming.map(x => <li key={x.id}><b>{hhmm(x.start)}</b><span>{x.title}<small>{laneLabel(x.lane)} · {x.min} min · {t('za')} {minLabel(inMin(x.start - now))}</small></span></li>)}</ol>
+          <ol className="hc-k-next">{upcoming.map(x => <li key={x.id}><b>{hhmm(x.start)}</b><span>{t(x.title)}<small>{laneLabel(x.lane)} · {x.min} min · {t('za')} {minLabel(inMin(x.start - now))}</small></span></li>)}</ol>
         </>}
       </>}
     <details className="details-card hc-k-all" open={st.finished || undefined}><summary>{t('Cały plan')} ({st.doneCount}/{st.total}) <span>+</span></summary><StepList plan={plan} s={s} now={now} editable timers={timers} /></details>
@@ -248,8 +248,8 @@ function StepList({ plan, s, now, editable, timers }: { plan: Planned[]; s: Kitc
     const done = s.done[x.id] != null, active = !done && s.started[x.id] != null;
     return <li key={x.id} className={(done ? 'is-done ' : '') + (active ? 'is-active ' : '') + 'l-' + x.lane}>
       <span className="hc-k-time">{hhmm(x.start)}</span>
-      <span className="hc-k-step"><b>{x.title}</b><small><span className={'hc-k-lane-tag l-' + x.lane}>{laneLabel(x.lane)}</span> {x.min} min{x.fryer ? ` · ${x.fryer.mode} ${x.fryer.temp} °C` : ''}{active ? ' · ' + t('w toku') : ''}{!done && !active && x.start < now ? ' · ' + t('spóźnione') : ''}</small></span>
-      {editable && <button className={'hc-tick' + (done ? ' on' : '')} role="checkbox" aria-checked={done} aria-label={`${t('Gotowe')}: ${x.title}`} onClick={() => done ? undoTask(x) : finishTask(x, timers || [])} />}
+      <span className="hc-k-step"><b>{t(x.title)}</b><small><span className={'hc-k-lane-tag l-' + x.lane}>{laneLabel(x.lane)}</span> {x.min} min{x.fryer ? ` · ${x.fryer.mode} ${x.fryer.temp} °C` : ''}{active ? ' · ' + t('w toku') : ''}{!done && !active && x.start < now ? ' · ' + t('spóźnione') : ''}</small></span>
+      {editable && <button className={'hc-tick' + (done ? ' on' : '')} role="checkbox" aria-checked={done} aria-label={`${t('Gotowe')}: ${t(x.title)}`} onClick={() => done ? undoTask(x) : finishTask(x, timers || [])} />}
     </li>;
   })}</ol>;
 }
@@ -261,7 +261,7 @@ export function PlanCta({ onOpen }: { onOpen: () => void }) {
   const busy = s.cooking && Object.keys(s.done).length < recipe.tasks.length;
   return <button className="hc-k-entry" onClick={onOpen}>
     <Icon d={KITCHEN_ICON} />
-    <span><b>{busy ? t('Gotowanie w toku') : t('Zaplanuj gotowanie')}</b><small>{isKitchenPending() ? t('Wczytywanie zapisanego gotowania…') : busy ? `${recipe.short} · ${t('podanie')} ${hhmm(s.serveAt)}` : t('Obiad na konkretną godzinę: plan, składniki, kroki i timery')}</small></span>
+    <span><b>{busy ? t('Gotowanie w toku') : t('Zaplanuj gotowanie')}</b><small>{isKitchenPending() ? t('Wczytywanie zapisanego gotowania…') : busy ? `${t(recipe.short)} · ${t('podanie')} ${hhmm(s.serveAt)}` : t('Obiad na konkretną godzinę: plan, składniki, kroki i timery')}</small></span>
     <span aria-hidden="true">→</span>
   </button>;
 }

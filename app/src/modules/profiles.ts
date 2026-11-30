@@ -1,3 +1,5 @@
+import { ROBOT_KEY, isRobotId, type RobotId } from './robot-device.ts';
+
 // User profiles: a named snapshot of every app setting, stored on this device (homecraft.profiles.v1).
 // A profile holds settings only: appearance and language, brewing parameters and alerts, and the
 // "Mój sprzęt" choice with its service intervals. History, coffees, recipes, fridge and expenses are
@@ -12,7 +14,7 @@ export const FRYER_KEY_P = 'homecraft.fryer.device.v1';
 export const BREW_FIELDS = ['method', 'pre', 'pidx', 'params', 'grinder', 'lelit', 'milk', 'roast', 'alerts'] as const;
 export const MAX_PROFILES = 8;
 
-export interface ProfileData { prefs?: Record<string, unknown>; brew?: Record<string, unknown>; gear?: Record<string, unknown>; fryer?: Record<string, unknown> }
+export interface ProfileData { prefs?: Record<string, unknown>; brew?: Record<string, unknown>; gear?: Record<string, unknown>; fryer?: Record<string, unknown>; robot?: RobotId }
 export interface Profile { id: string; name: string; savedAt: number; data: ProfileData }
 export interface ProfilesState { v: 1; active: string | null; list: Profile[] }
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -31,6 +33,7 @@ export function parseProfiles(raw: string | null): ProfilesState {
     if (list.some(x => x.id === o.id) || list.length >= MAX_PROFILES) continue;
     const d: ProfileData = {};
     for (const k of ['prefs', 'brew', 'gear', 'fryer'] as const) { const x = obj(data[k]); if (x) d[k] = x; }
+    if (isRobotId(data.robot)) d.robot = data.robot;
     list.push({ id: o.id, name: cleanName(o.name), savedAt: o.savedAt, data: d });
   }
   const active = typeof v.active === 'string' && list.some(p => p.id === v.active) ? v.active : null;
@@ -45,6 +48,8 @@ export function snapshot(store: Store): ProfileData {
   if (brew) { const b: Record<string, unknown> = {}; for (const k of BREW_FIELDS) if (k in brew) b[k] = brew[k]; out.brew = b; }
   if (gear) out.gear = gear;
   if (fryer) out.fryer = fryer;
+  const robot = store.getItem(ROBOT_KEY);
+  out.robot = isRobotId(robot) ? robot : 'tm6';
   return out;
 }
 
@@ -58,6 +63,7 @@ export function applySnapshot(store: Store, data: ProfileData) {
   }
   if (data.gear) store.setItem(GEAR_KEY_P, JSON.stringify(data.gear));
   if (data.fryer) store.setItem(FRYER_KEY_P, JSON.stringify(data.fryer));
+  if (isRobotId(data.robot)) store.setItem(ROBOT_KEY, data.robot);
 }
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

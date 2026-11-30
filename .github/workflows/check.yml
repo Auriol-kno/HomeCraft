@@ -25,6 +25,7 @@ jobs:
           BOOK_BASE=/ node tests/cookbook.cjs
           BOOK_BASE=/ node tests/menu-timeline.cjs
           HOUSE_BASE=/ node tests/household.cjs
+          COFFEE_BASE=/ node tests/coffee-lab.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

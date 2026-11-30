@@ -652,3 +652,97 @@ html:root .hc-profile-list .hc-ghost{padding:6px 12px;font-size:14px}
 
 /* Compact right-aligned language controls; retain existing font and palette. */
 .settings .language-quick{display:flex;align-items:center;justify-content:space-between;gap:8px}.settings .language-quick p{margin:0}.settings .language-buttons{display:flex;flex:0 0 auto;justify-content:flex-end;gap:4px}.settings .language-buttons button{width:44px;min-width:44px;min-height:44px;padding:4px;display:grid;place-items:center;border:0;background:transparent}.settings .language-buttons button span{font:inherit;display:grid;place-items:center;width:32px;height:26px;border-radius:7px;background:var(--surface-2);color:var(--ink)}.settings .language-buttons button[aria-pressed=true] span{background:var(--accent);color:var(--on-accent,#fff)}
+
+
+/* Floating five-slot navigation: override legacy theme-specific button tiles. */
+:root .app-shell .nav-stack:has(.dynamic-module-button){background:transparent;border-top:0;overflow:visible;padding-bottom:env(safe-area-inset-bottom,0px)}
+:root .app-shell .primary-nav:has(.dynamic-module-button){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;margin:16px 12px 8px!important;padding:5px 4px!important;min-height:62px;border-radius:999px!important;border:1px solid var(--line)!important;background:var(--bg)!important;box-shadow:0 5px 20px #0002!important;overflow:visible!important;align-items:center}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button .nav-icon{width:25px;height:25px;background:transparent!important;display:grid;place-items:center}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button .nav-icon svg{width:23px;height:23px}
+:root .app-shell .primary-nav button.dynamic-module-button{position:relative;overflow:visible!important;align-self:center;height:48px}
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-64%);margin:0!important;width:64px!important;height:64px!important;border-radius:50%!important;background:var(--accent)!important;color:var(--bg)!important;box-shadow:0 3px 12px #0003!important;border:3px solid var(--bg)}
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon svg{width:32px!important;height:32px!important}
+
+:root .app-shell .primary-nav:has(.dynamic-module-button){margin-top:30px!important;min-height:70px}
+:root .app-shell .primary-nav button.dynamic-module-button{height:62px;justify-content:flex-end;padding-bottom:1px!important}
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon{width:77px!important;height:77px!important;top:-34px;transform:translateX(-50%)}
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon svg{width:38px!important;height:38px!important}
+:root .app-shell .primary-nav button.dynamic-module-button .dynamic-module-label{position:relative;z-index:1;font-size:10px;line-height:1.1;text-align:center;color:var(--accent);max-width:100%;overflow-wrap:anywhere}
+
+/* Center every dynamic glyph independently of legacy nav icon alignment. */
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon{display:grid!important;place-items:center!important;box-sizing:border-box;padding:0!important;gap:0!important}
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon svg{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;display:block;flex:none}
+
+/* Raised central navigation button matching the capsule shadow. */
+:root .app-shell .primary-nav button.dynamic-module-button .nav-icon{box-shadow:0 5px 20px #0002,0 2px 5px #0002,inset 0 1px 1px #ffffff35!important;transition:box-shadow .15s ease}
+:root .app-shell .primary-nav button.dynamic-module-button:active .nav-icon{box-shadow:0 2px 6px #0002,inset 0 1px 1px #ffffff25!important}
+
+/* Visible raised relief on the central button across themes. */
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .nav-icon{background:linear-gradient(145deg,color-mix(in srgb,var(--accent),white 24%) 0%,var(--accent) 48%,color-mix(in srgb,var(--accent),black 20%) 100%)!important;box-shadow:0 7px 12px #0004,0 2px 3px #0003,inset 0 2px 3px #ffffff65,inset 0 -3px 4px #0003!important;border:2px solid color-mix(in srgb,var(--accent),white 25%)!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button:active .nav-icon{box-shadow:0 2px 4px #0003,inset 0 1px 2px #ffffff45!important}
+
+/* Sculpted, raised navigation capsule and central control. */
+:root .app-shell .primary-nav:has(.dynamic-module-button){background:linear-gradient(165deg,color-mix(in srgb,var(--bg),white 12%),var(--bg) 48%,color-mix(in srgb,var(--bg),black 12%))!important;box-shadow:0 10px 22px #0004,0 3px 6px #0003,inset 0 2px 2px #ffffff65,inset 0 -4px 6px #0002!important;border:1px solid color-mix(in srgb,var(--bg),white 25%)!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .nav-icon{background:radial-gradient(ellipse at 32% 20%,color-mix(in srgb,var(--accent),white 42%),var(--accent) 46%,color-mix(in srgb,var(--accent),black 32%) 100%)!important;box-shadow:0 10px 16px #0005,0 3px 5px #0004,inset 0 3px 4px #ffffff80,inset 0 -5px 7px #0004!important}
+
+/* Prevent legacy button highlights from spilling outside the floating capsule. */
+:root .app-shell .primary-nav:has(.dynamic-module-button) button:not(.dynamic-module-button){overflow:hidden!important;isolation:isolate;border-radius:20px!important;background:transparent!important;background-image:none!important;box-shadow:none!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button::before,:root .app-shell .primary-nav:has(.dynamic-module-button) button::after,:root .app-shell .primary-nav:has(.dynamic-module-button) .nav-icon::before,:root .app-shell .primary-nav:has(.dynamic-module-button) .nav-icon::after{content:none!important;display:none!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button:not(.dynamic-module-button) .nav-icon{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button{background:transparent!important;background-image:none!important;overflow:visible!important}
+
+/* Remove rectangular active-state paint behind the central label. */
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button,:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button:is(:hover,:active,:focus,:focus-visible,.active){background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;filter:none!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .dynamic-module-label{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;outline:0!important}
+:root .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button:focus-visible .nav-icon{outline:2px solid var(--accent);outline-offset:3px}
+
+.hc-gear-required{display:block;padding:12px 14px;margin:8px 0 12px;border:1px solid #b77928;border-left:4px solid #b77928;border-radius:10px;background:color-mix(in srgb,var(--bg),#e8a23b 15%);color:var(--text,inherit);font-size:14px;line-height:1.45}.hc-gear-required strong{font-weight:700}.hc-gear-required p{margin:5px 0 0}.hc-gear-missing select{border:2px solid #b77928!important;font-weight:600}.hc-gear-pick.hc-gear-missing{border-color:#b77928!important}
+
+/* Technical / Swiss Grid — independent optional theme */
+:root[data-theme="technical"]{color-scheme:light;--bg:#f1f2f0;--surface:#fff;--surface-2:#e2e6e1;--track:#d5dcd6;--line:#a6afa8;--ink:#202421;--soft:#39453e;--muted:#505e55;--dim:#59675e;--accent:#243d32;--on-accent:#fff;--good:#286244;--bad:#9c352d;--cool:#315b78;--wash:#e2e6e1;--stop:#243d32;--on-stop:#fff;--body:system-ui,-apple-system,sans-serif;--timer:var(--body)}
+:root[data-theme="technical"][data-mode="dark"]{color-scheme:dark;--bg:#181c1a;--surface:#222825;--surface-2:#2c3430;--track:#39443e;--line:#53615a;--ink:#f3f5f3;--soft:#d7ded9;--muted:#b3c0b8;--dim:#a9b7ae;--accent:#a8d5bc;--on-accent:#18251e;--good:#a8d5bc;--bad:#ffaaa0;--cool:#a6c9e8;--wash:#30473b;--stop:#a8d5bc;--on-stop:#18251e;}
+@media(prefers-color-scheme:dark){:root[data-theme="technical"][data-mode="system"]{color-scheme:dark;--bg:#181c1a;--surface:#222825;--surface-2:#2c3430;--track:#39443e;--line:#53615a;--ink:#f3f5f3;--soft:#d7ded9;--muted:#b3c0b8;--dim:#a9b7ae;--accent:#a8d5bc;--on-accent:#18251e;--good:#a8d5bc;--bad:#ffaaa0;--cool:#a6c9e8;--wash:#30473b;--stop:#a8d5bc;--on-stop:#18251e;}}
+:root[data-theme="technical"] body,:root[data-theme="technical"] .app-shell{background:var(--bg);color:var(--ink);font-family:var(--body)}
+:root[data-theme="technical"] .app-shell :is(button,select,input,textarea,.card,.details-card,.hc-sheet,.nav-icon,.hc-shortcut-grid),:root[data-theme="technical"] .settings :is(button,select,input,textarea,fieldset){border-radius:0!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-theme="technical"] .app-shell :is(button,select,input,textarea,.card,.details-card,.hc-sheet,.hc-shortcut-grid,.screen-heading){background-image:none!important}
+:root[data-theme="technical"] .app-shell .hc-shortcut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+:root[data-theme="technical"] .app-shell .hc-shortcut-grid button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-height:96px;padding:14px;background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line);text-align:left;font-size:15px}
+:root[data-theme="technical"] .app-shell .hc-shortcut-grid button svg{width:28px;height:28px}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button){margin:0!important;padding:4px!important;min-height:70px!important;gap:0!important;background:var(--surface)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;align-items:stretch!important}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button) button{display:grid!important;grid-template-rows:28px 26px;align-content:center;justify-items:center;align-items:center;gap:3px!important;height:66px!important;min-height:66px!important;padding:3px 1px!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;font-size:11px!important;line-height:13px!important;text-align:center}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button) button[aria-current="page"]{background:var(--accent)!important;color:var(--on-accent)!important}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button) button .nav-icon{position:relative!important;inset:auto!important;transform:none!important;margin:0!important;width:28px!important;height:28px!important;border:0!important;background:transparent!important;color:inherit!important;box-shadow:none!important;border-radius:0!important;display:grid!important;place-items:center!important}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button) button .nav-icon svg{position:static!important;transform:none!important;width:24px!important;height:24px!important;margin:0!important}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button) button>span:last-child{align-self:start;font-size:11px!important;line-height:13px!important;font-weight:500;color:inherit!important;overflow-wrap:anywhere;text-align:center}
+:root[data-theme="technical"] .app-shell .section-nav button{border-radius:0!important;box-shadow:none!important}
+
+/* Technical: preserve functional circular controls and align all five nav cells. */
+:root[data-theme="technical"] .app-shell .hc-dial :is(.hc-start-big,.hc-dc){border-radius:50%!important;box-shadow:none!important}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button){grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button) button{position:relative!important;min-width:0!important;width:100%!important;justify-self:stretch!important;justify-content:stretch!important;grid-template-columns:minmax(0,1fr)!important;align-self:stretch!important}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .nav-icon{position:relative!important;left:auto!important;top:auto!important;transform:none!important;justify-self:center!important;margin:0!important;background:transparent!important;background-image:none!important}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .nav-icon svg{position:static!important;left:auto!important;top:auto!important;transform:none!important}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button) button>span:last-child{width:100%;justify-self:center;align-self:start;text-align:center}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button[aria-current="page"]) button:not(.dynamic-module-button)[aria-current="page"]{background:transparent!important;color:var(--ink)!important}
+:root[data-theme="technical"] .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button[aria-current="page"]{background:var(--accent)!important;color:var(--on-accent)!important}
+
+/* Technical: neutral graphite palette, one consistent blue accent in both modes. */
+:root[data-theme="technical"]{--accent:#315b83;--on-accent:#fff;--cool:var(--accent);--good:var(--accent);--stop:var(--accent);--on-stop:var(--on-accent);--wash:#e2e9ef;--bg:#f2f3f4;--surface:#fff;--surface-2:#e5e8eb;--track:#d3d8dd;--line:#a6afb8;--ink:#20262c;--soft:#39434c;--muted:#505d68;--dim:#596671}
+:root[data-theme="technical"][data-mode="dark"]{--accent:#9dbbd8;--on-accent:#17232e;--cool:var(--accent);--good:var(--accent);--stop:var(--accent);--on-stop:var(--on-accent);--wash:#293b4c;--bg:#191d21;--surface:#22282e;--surface-2:#2c343c;--track:#39434d;--line:#53616e;--ink:#f3f5f7;--soft:#d7dee5;--muted:#b3c0cc;--dim:#a9b7c4}
+@media(prefers-color-scheme:dark){:root[data-theme="technical"][data-mode="system"]{--accent:#9dbbd8;--on-accent:#17232e;--cool:var(--accent);--good:var(--accent);--stop:var(--accent);--on-stop:var(--on-accent);--wash:#293b4c;--bg:#191d21;--surface:#22282e;--surface-2:#2c343c;--track:#39434d;--line:#53616e;--ink:#f3f5f7;--soft:#d7dee5;--muted:#b3c0cc;--dim:#a9b7c4}}
+:root[data-theme="technical"] .app-shell :is(.segment,.hc-seg,.g-choice,.presets,#gGrinders,#gsel,#gMilk,#milkChips) button:is([aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--accent)!important}
+:root[data-theme="technical"] .app-shell :is(#gGrinders,#gsel,#gMilk,#milkChips) button:not([aria-pressed="true"]):not([aria-checked="true"]){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme="technical"] .app-shell :is(.brand-button,.brand-mark,.settings-trigger){background-image:none!important}
+
+/* Technical: shared palette for legacy coffee selectors and module choices. */
+:root[data-theme="technical"] .app-shell :is(#gMilk,#milkChips,#gGrinders,#gsel,.g-choice,.presets,.hc-chips,.hc-seg,.segment,.recipe .tabs) button{background:var(--surface)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+:root[data-theme="technical"] .app-shell :is(#gMilk,#milkChips,#gGrinders,#gsel,.g-choice,.presets,.hc-chips,.hc-seg,.segment,.recipe .tabs) button:is([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],.active,.selected,.on){background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--accent)!important}
+:root[data-theme="technical"] .app-shell :is(#gMilk,#milkChips,#gGrinders,#gsel) button :is(b,small,span){color:inherit!important}
+
+:root:not([data-theme="technical"]) .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .nav-icon{
+  border:0!important;
+  background:linear-gradient(42deg,color-mix(in srgb,var(--accent),white 24%) 8%,var(--accent) 46%,color-mix(in srgb,var(--accent),black 20%) 100%)!important;
+  color:var(--on-accent,#fff)!important;
+  box-shadow:inset -1px 1px 1px #fff,inset 1px -1px 1px #d7d7d7,-1px 2px 2px #0002,-5px 7px 6px -2px #0003,-12px 16px 12px -4px #0003!important;
+}

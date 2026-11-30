@@ -1,4 +1,4 @@
-import { localEn, localUk, recipeTranslation } from '../locales';
+import { recipeTranslation } from '../locales.ts';
 // English UI strings for the Air Fryer and Dom modules. Lookup is by the whole Polish phrase
 // (never by fragments), so a phrase without a translation stays readable Polish instead of
 // turning into a mixed sentence. Recipe content (dish names, steps, tips) is Polish only.
@@ -672,6 +672,17 @@ const en: Record<string, string> = {
   'LELIT — starsze modele': 'LELIT — legacy models',
   'LELIT — profesjonalne': 'LELIT — professional'
 };
-export const isEnglish = () => document.documentElement.lang === 'en';
-/** Translate a whole UI phrase; unknown phrases stay Polish. */
-export const t = (pl: string, context?: 'module'): string => document.documentElement.lang==='uk' ? (context==='module'&&pl==='Kuchnia'?'Кухня':pl==='Kuchnia'?'Кухня світу':recipeTranslation(pl,'uk')??pl) : isEnglish() ? (context==='module'&&pl==='Kuchnia'?'Kitchen':pl==='Kuchnia'?'Cuisine':en[pl]??recipeTranslation(pl,'en')??pl) : pl;
+export type ModuleLanguage = 'pl' | 'en' | 'uk';
+export const moduleLanguage = (): ModuleLanguage =>
+  document.documentElement.lang === 'uk' ? 'uk' : document.documentElement.lang === 'en' ? 'en' : 'pl';
+export const isEnglish = () => moduleLanguage() === 'en';
+
+export function moduleTranslation(source: string, language: ModuleLanguage, context?: 'module'): string {
+  if (language === 'pl') return source;
+  if (source === 'Kuchnia') {
+    return language === 'uk' ? (context === 'module' ? 'Кухня' : 'Кухня світу') : (context === 'module' ? 'Kitchen' : 'Cuisine');
+  }
+  return (language === 'en' ? en[source] : undefined) ?? recipeTranslation(source, language) ?? source;
+}
+
+export const t = (source: string, context?: 'module'): string => moduleTranslation(source, moduleLanguage(), context);

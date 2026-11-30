@@ -22,7 +22,7 @@ jobs:
           const report = JSON.parse(fs.readFileSync('audit-report.json','utf8'));
           for (const [lang,r] of Object.entries(report)) {
             console.log('### '+lang.toUpperCase()+' — '+r.coveragePercent.toFixed(2)+'%');
-            console.log('Complete recipes: '+r.completeRecipes+'/600; missing fields: '+r.missing+'; exempt fields: '+r.exempt);
+            console.log('Complete recipes: '+r.completeRecipes+'/600; missing fields: '+r.missing+'; distinct exceptions: '+r.exceptions.length+'; number differences: '+r.numberMismatches.length);
           }
           JS
       - uses: actions/upload-artifact@v4

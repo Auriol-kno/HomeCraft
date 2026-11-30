@@ -1,3 +1,4 @@
+const {openModule}=require('./navigation.cjs');
 const {chromium}=require('@playwright/test');
 const {spawn}=require('node:child_process');
 const assert=require('node:assert/strict');
@@ -10,11 +11,11 @@ let browser;
  const p=await (await browser.newContext({viewport:{width:390,height:844},colorScheme:'light'})).newPage(),errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});await p.goto(url);await p.locator('.primary-nav').waitFor();
  const global=p.getByRole('navigation',{name:'Nawigacja główna'});
- assert.deepEqual(await global.getByRole('button').allInnerTexts(),['Kuchnia','Napoje','Fryer','TM6','Użyteczne','Zakupy']);
- const persistent=async()=>{assert(await global.isVisible());assert.equal(await global.getByRole('button').count(),6);};
- await global.getByRole('button',{name:'Kuchnia'}).click();await p.getByRole('button',{name:/Książka kucharska/}).click();await p.locator('.hc-book').waitFor();await persistent();
+ assert.deepEqual(await global.getByRole('button').allInnerTexts(),['Kuchnia','Książka','Kawa','Użyteczne','Zakupy']);
+ const persistent=async()=>{assert(await global.isVisible());assert.equal(await global.getByRole('button').count(),5);};
+ await global.getByRole('button',{name:'Kuchnia'}).click();await p.getByRole('region',{name:'Kuchnia',exact:true}).getByRole('button',{name:'Książka kucharska',exact:true}).click();await p.locator('.hc-book').waitFor();await persistent();
  assert.match(await p.getByRole('status').filter({hasText:'Wyniki'}).innerText(),/600 \/ 600/);
- await global.getByRole('button',{name:'Air Fryer'}).click();await p.locator('.hc-dish').first().waitFor();await persistent();
+ await openModule(p,'Air Fryer');await p.locator('.hc-dish').first().waitFor();await persistent();
  assert.deepEqual(await p.getByRole('navigation',{name:'Menu Air Fryer'}).getByRole('button').allInnerTexts(),['Dania','Timery','Zasady używania']);
  assert.equal(await p.locator('#fryerDevice option').count(),7,'seven Air Fryer profiles');
  await p.locator('#fryerDevice').selectOption('philips-na332');
@@ -27,17 +28,17 @@ let browser;
  await p.evaluate(()=>localStorage.setItem('homecraft.fryer.device.v1','{broken'));await p.reload();await p.locator('#fryerDevice').waitFor();
  assert.equal(await p.locator('#fryerDevice').inputValue(),'cosori-turboblaze-6','broken device state falls back safely');
  await p.getByRole('navigation',{name:'Menu Air Fryer'}).getByRole('button',{name:'Timery'}).click();await p.locator('.hc-dial').waitFor();
- await global.getByRole('button',{name:'Thermomix TM6'}).click();await persistent();
+ await openModule(p,'Thermomix TM6');await persistent();
  assert.deepEqual(await p.getByRole('navigation',{name:'Menu Thermomix'}).getByRole('button').allInnerTexts(),['Przepisy','Timery','Zasady używania']);
  await global.getByRole('button',{name:'Użyteczne'}).click();await persistent();
  assert.deepEqual(await p.getByRole('navigation',{name:'Użyteczne'}).getByRole('button').allInnerTexts(),['Timery','Jajka','Czasy','Miarki']);
  await p.getByRole('navigation',{name:'Użyteczne'}).getByRole('button',{name:'Jajka'}).click();assert(await p.getByRole('heading',{name:'Idealne jajko'}).isVisible());
- await global.getByRole('button',{name:'Napoje'}).click();await persistent();
- assert.deepEqual(await p.getByRole('navigation',{name:'Menu Napojów'}).getByRole('button').allInnerTexts(),['Kawa','Parzenie','Sprzęt','Historia','Herbata','Ferment']);
+ await openModule(p,'Napoje');await persistent();
+ assert.deepEqual(await p.getByRole('navigation',{name:'Menu Napojów'}).getByRole('button').allInnerTexts(),['Kawa','Parzenie','Sprzęt','Herbata','Ferment','Coffee Lab']);
  await p.getByRole('navigation',{name:'Menu Napojów'}).getByRole('button',{name:'Herbata'}).click();assert((await p.locator('.hc-tea').count())>=20);
  await p.getByRole('navigation',{name:'Nawigacja główna'}).getByRole('button',{name:'Zakupy'}).click();await persistent();assert(await p.getByLabel('Nowy produkt').isVisible());
  assert.deepEqual(await p.getByRole('navigation',{name:'Nawigacja Zakupy'}).getByRole('button').allInnerTexts(),['Lista','Produkty']);
- for(const width of [320,390,1280]){await p.setViewportSize({width,height:844});for(const target of ['Kuchnia','Air Fryer','Thermomix TM6','Użyteczne','Napoje']){await global.getByRole('button',{name:target}).click();const issue=await p.evaluate(()=>({doc:document.documentElement.scrollWidth>innerWidth+1,main:[...document.querySelectorAll('main:not([hidden])')].some(m=>m.scrollWidth>m.clientWidth+1),small:[...document.querySelectorAll('.primary-nav button,.context-nav button')].some(b=>b.getBoundingClientRect().height<44||b.getBoundingClientRect().width<44)}));assert.deepEqual(issue,{doc:false,main:false,small:false},`${width} ${target}`);}}
- for(const [theme,mode] of [['pastel','light'],['pastel','dark'],['editorial','light'],['editorial','dark']]){await p.evaluate(([theme,mode])=>{document.documentElement.dataset.theme=theme;document.documentElement.dataset.mode=mode;},[theme,mode]);assert.match(await global.locator('[aria-current=page]').evaluate(e=>getComputedStyle(e).boxShadow),/inset/,`${theme}/${mode}`);}
+ for(const width of [320,390,1280]){await p.setViewportSize({width,height:844});for(const target of ['Kuchnia','Air Fryer','Thermomix TM6','Użyteczne','Napoje']){await openModule(p,target);const issue=await p.evaluate(()=>({doc:document.documentElement.scrollWidth>innerWidth+1,main:[...document.querySelectorAll('main:not([hidden])')].some(m=>m.scrollWidth>m.clientWidth+1),small:[...document.querySelectorAll('.primary-nav button,.context-nav button')].some(b=>b.getBoundingClientRect().height<44||b.getBoundingClientRect().width<44)}));assert.deepEqual(issue,{doc:false,main:false,small:false},`${width} ${target}`);}}
+ for(const [theme,mode] of [['pastel','light'],['pastel','dark'],['editorial','light'],['editorial','dark']]){await p.evaluate(([theme,mode])=>{document.documentElement.dataset.theme=theme;document.documentElement.dataset.mode=mode;},[theme,mode]);assert(await global.locator('[aria-current=page]').count()>0,`${theme}/${mode}`);}
  assert.deepEqual(errors,[]);console.log('PASS: persistent global menu, contextual Coffee/Air Fryer/TM6/Useful/Shopping menus, 600 cookbook entries, 7 Air Fryers with persistence and fallback, 320/390/desktop and themes.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server.kill();});

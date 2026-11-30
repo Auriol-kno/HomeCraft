@@ -17,7 +17,10 @@ export const ICONS = {
   coffee: 'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Zm12 1h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v3m4-3v3',
   fryer: 'M5 9h14l-1.2 9a2 2 0 0 1-2 1.7H8.2a2 2 0 0 1-2-1.7L5 9Zm2-4h10a2 2 0 0 1 2 2v2H5V7a2 2 0 0 1 2-2Zm8 7v3',
   home: 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
-  mixer: 'M6 8h12l-1.3 10a2 2 0 0 1-2 1.8H9.3a2 2 0 0 1-2-1.8L6 8Zm-1-3h14v3H5V5Zm7 3v4m-3 2h6',
+  mixer: 'M6 3h11l-1 3H7L6 3ZM7 6l1 8a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3l1-8M17 7h2a2 2 0 0 1 0 4h-2M8 16l-3 4v1h14v-1l-3-4M10 19h4',
+  book: 'M3 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-2H3V4Zm18 0h-6a3 3 0 0 0-3 3v14a4 4 0 0 1 4-2h5V4ZM6 8h3m-3 4h3m6-4h3m-3 4h3',
+  ingredients: 'M4 11h16l-2 9H6l-2-9ZM2 11h20M9 11 6 5m6 6V3m0 4 4-3m0 7 3-5M9 15v2m6-2v2',
+  fridge: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM5 10h14M8 5v2m0 6v4',
 };
 
 /** Bottom sheet dialog used for dish details. */

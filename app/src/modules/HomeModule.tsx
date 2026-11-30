@@ -1,4 +1,5 @@
 import { RobotPicker, RobotNotice, useRobot } from './RobotDevice';
+import { ClassicRobotRecipes, isClassicRobot } from './ClassicRobotRecipes';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from './en';
 import { cToF, convert, EGG_BOIL, EGG_OTHER, EGG_SIZES, EGG_START, EGG_STEAM, EGG_TIPS, eggSeconds, fToC, FOODS, FOOD_CATEGORIES, INGREDIENTS, kitchenGrams, METHODS, ML, num, OVEN_C, OVEN_NOTES, UNITS, type EggMethod, type MethodId, type Unit } from './home-data';
@@ -18,14 +19,14 @@ export const homeTabs: { id: HomeTab; label: string; icon: string }[] = [
 ];
 export const usefulTabs = homeTabs.filter(x=>x.id!=='thermomix');
 const kitchenCards = [
-  {id:'recipes',title:'Książka kucharska',note:'600 przepisów, diety, ulubione i kcal',icon:ICONS.dishes},
-  {id:'fridge',title:'Moja lodówka',note:'Zapasy, terminy przydatności i braki',icon:ICONS.egg},
-  {id:'smart',title:'Szukaj według składników',note:'Wyszukiwanie przepisów i filtrowanie urządzeń',icon:ICONS.pot},
+  {id:'recipes',title:'Książka kucharska',note:'600 przepisów, diety, ulubione i kcal',icon:ICONS.book},
+  {id:'fridge',title:'Moja lodówka',note:'Zapasy, terminy przydatności i braki',icon:ICONS.fridge},
+  {id:'smart',title:'Szukaj według składników',note:'Wyszukiwanie przepisów i filtrowanie urządzeń',icon:ICONS.ingredients},
   {id:'shopping',title:'Lista zakupów',note:'Produkty pogrupowane według działów sklepu',icon:ICONS.scale},
   {id:'plan',title:'Zaplanuj gotowanie',note:'Planowanie jednego dania krok po kroku',icon:ICONS.timer},
   {id:'expenses',title:'Kontrola wydatków',note:'Budżet, kategorie i historia zakupów',icon:ICONS.modes},
 ] as const;
-const shortcuts=[{id:'coffee',title:'Kawa',icon:ICONS.coffee},{id:'tea',title:'Herbata',icon:'M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9m12 1h3v5h-3M8 3v3'},{id:'fermentation',title:'Fermentacja',icon:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8'},{id:'fryer',title:'Air Fryer',icon:ICONS.fryer},{id:'thermomix',title:'Thermomix',icon:'M3 20h18v2H3zM5 20l1-7h12l1 7M8 13 6 5h10l-2 8M5 5h12V3H5zM16 7h3v4h-4M10 16h4v2h-4z'},{id:'timers',title:'Minutnik',icon:ICONS.timer},...kitchenCards,...homeTabs.filter(x=>['eggs','cook','measures'].includes(x.id)).map(x=>({id:x.id,title:x.label,icon:x.icon}))];
+const shortcuts=[{id:'coffee',title:'Kawa',icon:ICONS.coffee},{id:'coffee-lab',title:'Coffee Lab',icon:ICONS.coffee},{id:'tea',title:'Herbata',icon:'M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9m12 1h3v5h-3M8 3v3'},{id:'fermentation',title:'Fermentacja',icon:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8'},{id:'fryer',title:'Air Fryer',icon:ICONS.fryer},{id:'thermomix',title:'Thermomix',icon:ICONS.mixer},{id:'timers',title:'Minutnik',icon:ICONS.timer},...kitchenCards,...homeTabs.filter(x=>['eggs','cook','measures'].includes(x.id)).map(x=>({id:x.id,title:x.label,icon:x.icon}))];
 const shortcutKey='homecraft.shortcuts.v1';
 function KitchenLanding({onTab,onPlan,onShop,onShortcut}:{onTab:(tab:HomeTab)=>void;onPlan?:()=>void;onShop?:()=>void;onShortcut?:(id:string)=>void}){
  const robot=useRobot();
@@ -33,7 +34,7 @@ function KitchenLanding({onTab,onPlan,onShop,onShortcut}:{onTab:(tab:HomeTab)=>v
  const [editing,setEditing]=useState(false),[picked,setPicked]=useState<string|null>(null);
  const swap=(a:string,b:string)=>{setOrder(old=>{const next=[...old],i=next.indexOf(a),j=next.indexOf(b);if(i<0||j<0)return old;[next[i],next[j]]=[next[j],next[i]];return next;});setPicked(null);};
  useEffect(()=>{try{localStorage.setItem(shortcutKey,JSON.stringify(order));}catch{}},[order]);
- const activate=(id:string)=>{if(editing){if(picked&&picked!==id)swap(picked,id);else setPicked(picked===id?null:id);return;}if(['coffee','tea','fermentation','fryer'].includes(id))onShortcut?.(id);else if(['thermomix','timers','eggs','cook','measures'].includes(id))onTab(id as HomeTab);else open(id as typeof kitchenCards[number]['id']);};
+ const activate=(id:string)=>{if(editing){if(picked&&picked!==id)swap(picked,id);else setPicked(picked===id?null:id);return;}if(['coffee','coffee-lab','tea','fermentation','fryer'].includes(id))onShortcut?.(id);else if(['thermomix','timers','eggs','cook','measures'].includes(id))onTab(id as HomeTab);else open(id as typeof kitchenCards[number]['id']);};
  const open=(id:typeof kitchenCards[number]['id'])=>{if(id==='recipes'||id==='fridge'||id==='expenses')onTab(id);else if(id==='smart'){onTab('recipes');requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.hc-book input[type="search"]')?.focus()));}else if(id==='shopping')onShop?.();else if(id==='plan')onPlan?.();};
  return <section className="screen hc-kitchen-home" aria-label={t('Kuchnia','module')}>
   <div className="hc-kitchen-intro"><p className="hc-tag">HOMECRAFT</p><h2>{t('Co dziś ugotujemy?')}</h2><p>{t('Od produktów, które masz, do gotowego posiłku.')}</p></div>
@@ -105,7 +106,7 @@ function Thermomix({ onTimer, view, onView }: { onTimer: () => void; view: Therm
   const robot=useRobot();
   const nq = norm(q.trim());
   const list = TM_RECIPES.filter(r => (cat === 'Wszystkie' || r.c === cat) && (!nq || norm(r.n + ' ' + r.c + ' ' + r.ing.join(' ')).includes(nq)));
-  if(robot.id!=='tm6')return <section className="screen" aria-label={t('Robot kuchenny')}><RobotPicker/>{view==='timers'?<TimersScreen/>:<RobotNotice/>}</section>;
+  if(robot.id!=='tm6')return <section className="screen" aria-label={t('Robot kuchenny')}><RobotPicker/>{view==='timers'?<TimersScreen/>:view==='recipes'&&isClassicRobot(robot.id)?<ClassicRobotRecipes robotId={robot.id}/>:<RobotNotice/>}</section>;
   return <section className="screen" aria-label={t('Thermomix')}><RobotPicker/>
     {view === 'timers' && <div aria-label={t('Timery Thermomix')}><TimersScreen /></div>}
     {view === 'rules' && <div aria-label={t('Zasady używania')} className="hc-card"><h3 className="hc-h3">{t('Zasady używania')}</h3><table className="hc-table"><tbody>{TM_RULES.map(([a, b]) => <tr key={a}><td>{t(a)}</td><td className="left">{t(b)}</td></tr>)}</tbody></table></div>}

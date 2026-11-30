@@ -1,3 +1,4 @@
+import { moduleTranslation, type ModuleLanguage } from './en.ts';
 // Pure cookbook queries and validation; no browser dependencies.
 import { RECIPES, totalMinutes, handsMinutes, isCookbookLoaded } from './kitchen-data.ts';
 import type { Recipe } from './kitchen-types.ts';
@@ -27,16 +28,18 @@ export const difficultyLabel=(r:Recipe)=>['','Łatwy','Średni','Zaawansowany'][
 export type BookSort = 'name' | 'time' | 'kcal' | 'kcal-desc' | 'rating' | 'health' | 'difficulty' | 'cooked' | 'recent';
 export interface BookFilters { query: string; category: string; cuisine: string; diet: string; device: string; quick: boolean; favouritesOnly: boolean; sort: BookSort; ratedOnly?:boolean; difficulty?:string; health?:string }
 export const EMPTY_FILTERS: BookFilters = {query:'',category:'',cuisine:'',diet:'',device:'',quick:false,favouritesOnly:false,sort:'name',ratedOnly:false,difficulty:'',health:''};
-export function filterRecipes(filters: BookFilters, favourites: readonly string[], recipes: readonly Recipe[] = RECIPES, feedback:FeedbackMap = {}): Recipe[] {
+export function filterRecipes(filters: BookFilters, favourites: readonly string[], recipes: readonly Recipe[] = RECIPES, feedback:FeedbackMap = {}, language:ModuleLanguage = 'pl'): Recipe[] {
  const words = normalizeBook(filters.query.trim()).split(/\s+/).filter(Boolean);
  const fav = new Set(favourites);
+ const localized = (source: string) => moduleTranslation(source, language);
+ const collator = new Intl.Collator(language, { sensitivity: 'base' });
  return recipes.filter(r=>{
-  const meta=bookInfo(r), hay=normalizeBook([r.name,meta.cuisine,meta.category,...r.ingredients.map(i=>i.n)].join(' '));
+  const meta=bookInfo(r), hay=normalizeBook([r.name,r.short,meta.cuisine,meta.category,...r.ingredients.map(i=>i.n)].map(localized).join(' '));
   return words.every(w=>hay.includes(w)) && (!filters.category||meta.category===filters.category) && (!filters.cuisine||meta.cuisine===filters.cuisine) && (!filters.diet||meta.diets.includes(filters.diet as never)) && (!filters.device||meta.devices.includes(filters.device as never)) && (!filters.quick||totalMinutes(r)<=30) && (!filters.favouritesOnly||fav.has(r.id)) && (!filters.ratedOnly||(feedback[r.id]?.rating||0)>0) && (!filters.difficulty||String(difficulty(r))===filters.difficulty) && (!filters.health||healthLevel(r)===filters.health);
  }).sort((a,b)=>{
   const favouriteDiff=Number(fav.has(b.id))-Number(fav.has(a.id));
   const diff=filters.sort==='rating'?(feedback[b.id]?.rating||0)-(feedback[a.id]?.rating||0):filters.sort==='health'?healthRank(b)-healthRank(a):filters.sort==='difficulty'?difficulty(a)-difficulty(b):filters.sort==='cooked'?(feedback[b.id]?.count||0)-(feedback[a.id]?.count||0):filters.sort==='recent'?(feedback[b.id]?.last||0)-(feedback[a.id]?.last||0):filters.sort==='time'?totalMinutes(a)-totalMinutes(b):filters.sort==='kcal'?recipeKcal(a)-recipeKcal(b):filters.sort==='kcal-desc'?recipeKcal(b)-recipeKcal(a):0;
-  return favouriteDiff||diff||a.name.localeCompare(b.name,'pl')||a.id.localeCompare(b.id);
+  return favouriteDiff||diff||collator.compare(localized(a.name),localized(b.name))||a.id.localeCompare(b.id);
  });
 }
 /** `known` = valid recipe ids. Before the cookbook chunk is loaded, ids are only format-checked, so saved

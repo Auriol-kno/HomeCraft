@@ -29,7 +29,7 @@ let browser;
  await p.clock.pauseAt(new Date('2026-11-24T16:00:30+01:00'));
 
  // 1. Entry from Air Fryer; the global menu remains available.
- assert.equal(await p.locator('.primary-nav button').count(),6);
+ assert.equal(await p.locator('.primary-nav button').count(),5);
  await openModule(p,'Air Fryer');
  assert.equal(await p.locator('.hc-dish').count(),57,'Air Fryer catalogue includes 20 new recipes');
  await shot('01-air-fryer-entry');

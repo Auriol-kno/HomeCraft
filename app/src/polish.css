@@ -26,7 +26,7 @@
 .h-act{flex-wrap:wrap}
 .h-act .h-del{margin-left:auto;color:var(--bad);border-color:transparent;background:transparent}
 .pid-note{margin:2px 0 0}
-/* Docked Start/Stop + Reset while the extraction preview is open. */
+/* Persistent controls for the brewing screen. */
 .control-dock{margin:0 8px 8px;z-index:11;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr);gap:8px;align-items:center;padding:8px;border:1px solid var(--accent);border-radius:var(--r-card,6px);background:var(--surface);box-shadow:0 -8px 22px -14px #0007}
 /* The dock takes its own grid row between the content and the navigation, so it never covers either. */
 .app-shell[data-dock="on"]{grid-template-rows:auto minmax(0,1fr) auto auto}
