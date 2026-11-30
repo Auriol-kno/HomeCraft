@@ -115,7 +115,7 @@ let browser;
   const saved=await p.evaluate(()=>({c:JSON.parse(localStorage.getItem('cremalab.coffees.v1')),ph:Object.keys(JSON.parse(localStorage.getItem('cremalab.photos.v1'))).length,h:JSON.parse(localStorage.getItem('cremalab.iphone.v3')).hist.map(h=>h.coffee)}));
   assert.equal(saved.c.list.length,1);assert.equal(saved.ph,1);assert.deepEqual(saved.h,[saved.c.list[0].id,saved.c.list[0].id]);
   // The backup carries the coffee list and photos and restores them.
-  await p.locator('.backup summary').click();const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Eksportuj kopię'}).click()]);
+  await journal(p);await p.locator('.backup summary').click();const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Eksportuj kopię'}).click()]);
   const file=require('node:fs').readFileSync(await dl.path());
   await p.evaluate(()=>{localStorage.removeItem('cremalab.coffees.v1');localStorage.removeItem('cremalab.photos.v1');});
   p.once('dialog',d=>d.accept());await p.locator('.backup input[type="file"]').setInputFiles({name:'b.json',mimeType:'application/json',buffer:file});await p.waitForTimeout(800);
