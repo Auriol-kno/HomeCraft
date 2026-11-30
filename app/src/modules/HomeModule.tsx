@@ -1,4 +1,5 @@
 import { RobotPicker, RobotNotice, useRobot } from './RobotDevice';
+import { ClassicRobotRecipes, isClassicRobot } from './ClassicRobotRecipes';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from './en';
 import { cToF, convert, EGG_BOIL, EGG_OTHER, EGG_SIZES, EGG_START, EGG_STEAM, EGG_TIPS, eggSeconds, fToC, FOODS, FOOD_CATEGORIES, INGREDIENTS, kitchenGrams, METHODS, ML, num, OVEN_C, OVEN_NOTES, UNITS, type EggMethod, type MethodId, type Unit } from './home-data';
@@ -105,7 +106,7 @@ function Thermomix({ onTimer, view, onView }: { onTimer: () => void; view: Therm
   const robot=useRobot();
   const nq = norm(q.trim());
   const list = TM_RECIPES.filter(r => (cat === 'Wszystkie' || r.c === cat) && (!nq || norm(r.n + ' ' + r.c + ' ' + r.ing.join(' ')).includes(nq)));
-  if(robot.id!=='tm6')return <section className="screen" aria-label={t('Robot kuchenny')}><RobotPicker/>{view==='timers'?<TimersScreen/>:<RobotNotice/>}</section>;
+  if(robot.id!=='tm6')return <section className="screen" aria-label={t('Robot kuchenny')}><RobotPicker/>{view==='timers'?<TimersScreen/>:view==='recipes'&&isClassicRobot(robot.id)?<ClassicRobotRecipes robotId={robot.id}/>:<RobotNotice/>}</section>;
   return <section className="screen" aria-label={t('Thermomix')}><RobotPicker/>
     {view === 'timers' && <div aria-label={t('Timery Thermomix')}><TimersScreen /></div>}
     {view === 'rules' && <div aria-label={t('Zasady używania')} className="hc-card"><h3 className="hc-h3">{t('Zasady używania')}</h3><table className="hc-table"><tbody>{TM_RULES.map(([a, b]) => <tr key={a}><td>{t(a)}</td><td className="left">{t(b)}</td></tr>)}</tbody></table></div>}
