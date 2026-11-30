@@ -1,3 +1,5 @@
+import { nav as labNav, type LabTab } from './coffee-lab-nav';
+import { coffeeText } from './coffee-lab-language';
 import { RobotPicker, RobotNotice, useRobot } from './RobotDevice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from './en';
@@ -26,6 +28,12 @@ const kitchenCards = [
   {id:'expenses',title:'Kontrola wydatków',note:'Budżet, kategorie i historia zakupów',icon:ICONS.modes},
 ] as const;
 const shortcuts=[{id:'coffee',title:'Kawa',icon:ICONS.coffee},{id:'coffee-lab',title:'Coffee Lab',icon:ICONS.coffee},{id:'tea',title:'Herbata',icon:'M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9m12 1h3v5h-3M8 3v3'},{id:'fermentation',title:'Fermentacja',icon:'M9 3h6M10 3v5l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M8 15h8'},{id:'fryer',title:'Air Fryer',icon:ICONS.fryer},{id:'thermomix',title:'Thermomix',icon:ICONS.mixer},{id:'timers',title:'Minutnik',icon:ICONS.timer},...kitchenCards,...homeTabs.filter(x=>['eggs','cook','measures'].includes(x.id)).map(x=>({id:x.id,title:x.label,icon:x.icon}))];
+const labIcons: Record<LabTab,string> = {
+ recipes: ICONS.book, journal:'M5 3h13v18H5zM8 3v18m3-13h4m-4 4h4',
+ calendar:'M3 5h18v16H3zM3 10h18M7 3v4m10-4v4', tasting: ICONS.star,
+ atlas:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
+ reading:'M12 4a8 8 0 1 1-8 8m0-7v5h5m3-3v5l3 2',
+};
 const shortcutKey='homecraft.shortcuts.v1';
 function KitchenLanding({onTab,onPlan,onShop,onShortcut}:{onTab:(tab:HomeTab)=>void;onPlan?:()=>void;onShop?:()=>void;onShortcut?:(id:string)=>void}){
  const robot=useRobot();
@@ -40,6 +48,10 @@ function KitchenLanding({onTab,onPlan,onShop,onShortcut}:{onTab:(tab:HomeTab)=>v
   <div className="hc-shortcut-head"><h3>{t('Szybki dostęp')}</h3><button className="hc-ghost" onClick={()=>{setEditing(!editing);setPicked(null);}}>{t(editing?'Gotowe':'Zmień kolejność')}</button></div>
  {editing&&<p className="subtle">{t('Dotknij dwóch kafelków, aby zamienić je miejscami.')}</p>}
  <div className="hc-shortcut-grid">{order.map(id=>{const card=shortcuts.find(s=>s.id===id)!;return <button key={id} type="button" data-shortcut={id} aria-pressed={editing?picked===id:undefined} draggable={editing} onDragStart={e=>e.dataTransfer.setData('text/plain',id)} onDragOver={e=>{if(editing)e.preventDefault();}} onDrop={e=>{e.preventDefault();if(editing)swap(e.dataTransfer.getData('text/plain'),id);}} onClick={()=>activate(id)}><Icon d={card.icon}/><b>{id==='thermomix'?t(robot.id==='none'||robot.id==='other'?'Robot kuchenny':robot.name):t(card.title)}</b></button>;})}</div>
+ <h3>Coffee Lab</h3>
+ <div className="hc-shortcut-grid">{(Object.keys(labNav) as LabTab[]).map(id=>
+  <button key={id} type="button" onClick={()=>onShortcut?.('lab/'+id)}><Icon d={labIcons[id]}/><b>{coffeeText(labNav[id])}</b></button>
+ )}</div>
  </section>;
 }
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

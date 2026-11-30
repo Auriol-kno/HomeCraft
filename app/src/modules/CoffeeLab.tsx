@@ -5,14 +5,7 @@ import { axes, journalCsv, LAB_KEY, localDay, monthCups, monthStats, newLabId, r
 import { CoffeeAtlas, CoffeeReading } from './CoffeeLabReading';
 import { useSelectedGear } from './CoffeeGear';
 
-const nav = {
-  recipes: ['Przepisy kawowe', 'Coffee recipes', 'Рецепти кави'],
-  journal: ['Dziennik', 'Journal', 'Щоденник'],
-  calendar: ['Kalendarz', 'Calendar', 'Календар'],
-  tasting: ['Degustacja', 'Tasting', 'Дегустація'],
-  atlas: ['Atlas napojów', 'Drink atlas', 'Атлас напоїв'],
-  reading: ['Ciekawostki i historia', 'History and curiosities', 'Історія та цікавинки'],
-} satisfies Record<string, CoffeeText>;
+import { nav, type LabTab } from './coffee-lab-nav';
 const labels = {
   method: ['Metoda', 'Method', 'Метод'],
   name: ['Nazwa przepisu', 'Recipe name', 'Назва рецепта'],
@@ -241,8 +234,8 @@ function Tasting({ cups }: { cups: Cup[] }) {
   </div>;
 }
 
-export function CoffeeLab({ onBrew }: { onBrew: (recipe: Recipe) => void }) {
-  const [tab, setTab] = useState<keyof typeof nav>('recipes');
+export function CoffeeLab({ onBrew, initialTab }: { initialTab: LabTab; onBrew: (recipe: Recipe) => void }) {
+  const [tab, setTab] = useState<LabTab>(initialTab);
   const [data, setData] = useState(() => readLab());
   const [edit, setEdit] = useState<{ recipe: boolean; item?: Recipe | Cup } | null>(null);
   const [notice, setNotice] = useState<CoffeeText | null>(null);
