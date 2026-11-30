@@ -103,14 +103,29 @@ export function App() {
  };
  // Keep the selected section tab visible in the scrollable row under the header.
  useEffect(()=>{document.querySelector('.section-nav [aria-current="page"]')?.scrollIntoView?.({inline:'nearest',block:'nearest'});},[module,screen,fryerTab,homeTab,thermomixView,shopTab,planTab]);
- const [lastDynamic,setLastDynamic]=useState<'coffee'|'fryer'|'robot'|'tea'|'fermentation'|'plan'|'eggs'|'measures'|'cook'|'timers'|'fridge'|'expenses'>('coffee');
- const activeDynamic=module==='coffee'?(screen==='tea'?'tea':screen==='fermentation'?'fermentation':'coffee'):module==='fryer'?'fryer':module==='plan'?'plan':module==='dom'&&homeTab==='thermomix'?'robot':module==='dom'&&(homeTab==='eggs'||homeTab==='measures'||homeTab==='cook'||homeTab==='timers'||homeTab==='fridge'||homeTab==='expenses')?homeTab:null;
- useEffect(()=>{if(activeDynamic)setLastDynamic(activeDynamic);},[activeDynamic]);
- const dynamicModule=activeDynamic??lastDynamic;
- const dynamicActive=activeDynamic!==null;
- const dynamicLabel=dynamicModule==='eggs'?'Jajka':dynamicModule==='measures'?'Miarki':dynamicModule==='cook'?'Gotowanie':dynamicModule==='timers'?'Timery':dynamicModule==='fridge'?'Moja lodówka':dynamicModule==='expenses'?'Wydatki':dynamicModule==='robot'?robot.short:dynamicModule==='fryer'?'Air Fryer':dynamicModule==='tea'?'Herbata':dynamicModule==='fermentation'?'Ferment':dynamicModule==='plan'?'Kitchen OS':'Kawa';
- const dynamicIcon=dynamicModule==='eggs'?ICONS.egg:dynamicModule==='measures'?ICONS.scale:dynamicModule==='cook'?ICONS.pot:dynamicModule==='timers'?ICONS.timer:dynamicModule==='fridge'?ICONS.fridge:dynamicModule==='expenses'?ICONS.modes:dynamicModule==='robot'?ICONS.mixer:dynamicModule==='fryer'?ICONS.fryer:dynamicModule==='tea'?paths.tea:dynamicModule==='fermentation'?paths.fermentation:dynamicModule==='plan'?ICONS.pot:ICONS.coffee;
- const openDynamic=()=>{if(dynamicModule==='eggs'||dynamicModule==='measures'||dynamicModule==='cook'||dynamicModule==='timers'||dynamicModule==='fridge'||dynamicModule==='expenses')go('dom',dynamicModule);else if(dynamicModule==='robot')go('dom','thermomix');else if(dynamicModule==='fryer')go('fryer');else if(dynamicModule==='plan')go('plan');else if(dynamicModule==='tea'||dynamicModule==='fermentation')navigate(dynamicModule);else go('coffee');};
+ // Resolve the central control from the same route that renders the screen.
+ const currentSection=()=>{
+  switch(module){
+   case 'coffee': {
+    if(screen==='rating')return {label:'Ocena',icon:ICONS.star};
+    const item=destinations.find(x=>x.id===screen)!;
+    return {label:item.label,icon:paths[item.icon]};
+   }
+   case 'shop': return shopTab==='list'?{label:'Zakupy',icon:SHOP_ICON}:shopTabs.find(x=>x.id===shopTab)!;
+   case 'plan': return kitchenTabs.find(x=>x.id===planTab)!;
+   case 'fryer': return fryerTab==='dishes'?{label:'Air Fryer',icon:ICONS.fryer}:fryerTabs.find(x=>x.id===fryerTab)!;
+   case 'dom':
+    switch(homeTab){
+     case 'kitchen': return {label:'Kuchnia',icon:ICONS.dishes};
+     case 'recipes': return {label:'Książka',icon:ICONS.book};
+     case 'fridge': return {label:'Moja lodówka',icon:ICONS.fridge};
+     case 'expenses': return {label:'Wydatki',icon:ICONS.modes};
+     case 'thermomix': return thermomixView==='recipes'?{label:robot.short,icon:ICONS.mixer}:thermomixViews.find(x=>x.id===thermomixView)!;
+     default: return homeTabs.find(x=>x.id===homeTab)!;
+    }
+  }
+ };
+ const {label:dynamicLabel,icon:dynamicIcon}=currentSection();
  const viewingTimers=(module==='fryer'&&fryerTab==='timers')||(module==='dom'&&(homeTab==='timers'||(homeTab==='thermomix'&&thermomixView==='timers')));
  const openBackup=()=>{navigate('history');requestAnimationFrame(()=>{const d=document.getElementById('backupCard') as HTMLDetailsElement|null;if(d){d.open=true;d.scrollIntoView({block:'center'});}});};
  const dismissHint=()=>{try{localStorage.setItem(hintKey,'1');}catch{}setInstallHint(false);};
@@ -168,7 +183,7 @@ export function App() {
    <nav className="bottom-nav primary-nav" style={{gridTemplateColumns:"repeat(5,minmax(0,1fr))",margin:"12px 12px 8px",borderRadius:40,overflow:"visible",boxShadow:"0 4px 18px #0002",padding:"8px 4px",alignItems:"center"}} aria-label={tm('Nawigacja główna')}>
     <button aria-label={tm('Kuchnia','module')} aria-current={module==='dom'&&['kitchen','fridge','expenses'].includes(homeTab)?'page':undefined} onClick={()=>go('dom','kitchen')}><span className="nav-icon"><ModIcon d={ICONS.dishes}/></span><span>{tm('Kuchnia','module')}</span></button>
     <button aria-label={tm('Książka kucharska')} aria-current={module==='dom'&&homeTab==='recipes'?'page':undefined} onClick={()=>go('dom','recipes')}><span className="nav-icon"><ModIcon d={ICONS.book}/></span><span>{tm('Książka')}</span></button>
-    <button className="dynamic-module-button" aria-label={tm(dynamicLabel)} aria-current={dynamicActive?'page':undefined} onClick={openDynamic}><span className="nav-icon" style={{width:64,height:64,borderRadius:'50%',background:'#fff',color:'#252525',display:'grid',placeItems:'center',marginTop:-18,boxShadow:'0 3px 12px #0002'}}><ModIcon d={dynamicIcon}/>{status.running&&dynamicModule==='coffee'&&<i aria-hidden="true"/>}</span><span className="dynamic-module-label">{tm(dynamicLabel)}</span></button>
+    <button className="dynamic-module-button" aria-label={coffeeText(['Bieżąca sekcja','Current section','Поточний розділ'])+' · '+tm(dynamicLabel)} aria-current="page" onClick={()=>main.current?.scrollTo(0,0)}><span className="nav-icon" style={{width:64,height:64,borderRadius:'50%',background:'#fff',color:'#252525',display:'grid',placeItems:'center',marginTop:-18,boxShadow:'0 3px 12px #0002'}}><ModIcon d={dynamicIcon}/>{status.running&&module==='coffee'&&screen!=='tea'&&screen!=='fermentation'&&<i aria-hidden="true"/>}</span><span className="dynamic-module-label">{tm(dynamicLabel)}</span></button>
     <button aria-label={kitchenTimers.some(t=>!t.ack)?`${tm('Użyteczne')} — ${tm('Aktywny timer')}`:tm('Użyteczne')} aria-current={module==='dom'&&!['kitchen','recipes','thermomix','fridge','expenses'].includes(homeTab)?'page':undefined} onClick={()=>go('dom','timers')}><span className="nav-icon"><ModIcon d={ICONS.timer}/>{kitchenTimers.some(t=>!t.ack)&&<i aria-hidden="true"/>}</span><span>{tm('Użyteczne')}</span></button>
     <button aria-label={tm("Zakupy")} aria-current={module==="shop"?"page":undefined} onClick={()=>go("shop","list")}><span className="nav-icon"><ModIcon d={SHOP_ICON}/></span><span>{tm("Zakupy")}</span></button>
    </nav>
