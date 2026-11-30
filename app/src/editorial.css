@@ -155,3 +155,9 @@ html:root[data-theme="editorial"] .app-shell :is(.screen .card,.hc-card,.details
  background-color:var(--surface);
  box-shadow:inset 0 1px 1px #ffffff35,0 2px 3px #35251412,0 7px 13px -6px #35251452;
 }
+
+/* Coffee Lab shares the existing coffee photography and theme gradient. */
+html:root[data-theme="editorial"] .app-shell[data-editorial-section="coffee-lab"]{--ed-art:url('./editorial/coffee.webp');--ed-subtitle:''}
+html:root[data-theme="editorial"] .app-shell[data-editorial-section="coffee-lab"] .screen-heading::after{display:none}
+.lab-hero-subtitle{margin:8px 0 0;font-weight:600;font-size:15px;color:var(--ed-hero-text,var(--ink))}
+.lab-hero-subtitle span{display:block;margin-top:5px;font-size:11px;font-weight:400;color:var(--ed-hero-sub,var(--muted))}
