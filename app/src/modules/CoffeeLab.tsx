@@ -2,10 +2,17 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { M, ORDER, type MethodId } from '../recipes';
 import { coffeeText as t, type CoffeeText } from './coffee-lab-language';
 import { axes, journalCsv, LAB_KEY, localDay, monthCups, monthStats, newLabId, readLab, updateCup, updateLab, validRecipe, type BrewDetails, type Cup, type Recipe, type Sensory } from './coffee-lab-store';
+import { Icon, ICONS } from './ui';
 import { CoffeeAtlas, CoffeeReading } from './CoffeeLabReading';
 import { useSelectedGear } from './CoffeeGear';
 
 import { nav, type LabTab } from './coffee-lab-nav';
+const labIcons: Record<LabTab,string> = {
+ recipes: ICONS.book, journal:'M5 3h13v18H5zM8 3v18m3-13h4m-4 4h4',
+ calendar:'M3 5h18v16H3zM3 10h18M7 3v4m10-4v4', tasting: ICONS.star,
+ atlas:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
+ reading:'M12 4a8 8 0 1 1-8 8m0-7v5h5m3-3v5l3 2',
+};
 const labels = {
   method: ['Metoda', 'Method', 'Метод'],
   name: ['Nazwa przepisu', 'Recipe name', 'Назва рецепта'],
@@ -234,8 +241,8 @@ function Tasting({ cups }: { cups: Cup[] }) {
   </div>;
 }
 
-export function CoffeeLab({ onBrew, initialTab }: { initialTab: LabTab; onBrew: (recipe: Recipe) => void }) {
-  const [tab, setTab] = useState<LabTab>(initialTab);
+export function CoffeeLab({ onBrew }: { onBrew: (recipe: Recipe) => void }) {
+  const [tab, setTab] = useState<LabTab>('recipes');
   const [data, setData] = useState(() => readLab());
   const [edit, setEdit] = useState<{ recipe: boolean; item?: Recipe | Cup } | null>(null);
   const [notice, setNotice] = useState<CoffeeText | null>(null);
@@ -266,9 +273,9 @@ export function CoffeeLab({ onBrew, initialTab }: { initialTab: LabTab; onBrew: 
     setNotice(ok ? tRemoved : labels.error);
   };
   return <div className="lab-stack coffee-lab">
-    <div className="lab-tabs" role="group" aria-label="Coffee Lab">
+    <div className="hc-shortcut-grid coffee-lab-menu" role="group" aria-label="Coffee Lab">
       {(Object.keys(nav) as (keyof typeof nav)[]).map(id => <button key={id} aria-current={tab === id ? 'page' : undefined}
-        onClick={() => { setTab(id); setEdit(null); setNotice(null); }}>{t(nav[id])}</button>)}
+        onClick={() => { setTab(id); setEdit(null); setNotice(null); }}><Icon d={labIcons[id]}/><b>{t(nav[id])}</b></button>)}
     </div>
     {notice && <p role="status">{t(notice)}</p>}
     {edit ? <BrewForm key={edit.item?.id ?? tab} recipe={edit.recipe} item={edit.item} save={save} cancel={() => setEdit(null)} /> : <>

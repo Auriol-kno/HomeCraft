@@ -301,3 +301,5 @@
 .technical-clock .dial-point {fill:#fff7dc;stroke:#efbc86;filter:drop-shadow(0 0 3px #ffaa56)}
 .technical-clock .clock-time {font-weight:500}
 .editable-clock .d-face {filter:drop-shadow(-2px 4px 3px #56362144)}
+
+.coffee-lab-menu button[aria-current="page"]{outline:2px solid var(--accent);outline-offset:-2px}

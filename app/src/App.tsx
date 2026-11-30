@@ -1,4 +1,3 @@
-import { nav as labNav, type LabTab } from './modules/coffee-lab-nav';
 import { useRobot } from './modules/RobotDevice';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { initBrewing } from './brewing';
@@ -63,7 +62,6 @@ export function App() {
  const [screen,setScreen]=useState<Screen>(initialScreen);
  const [module,setModule]=useState<Module>(()=>parseHash().module);
  const [fryerTab,setFryerTab]=useState<FryerTab>(()=>parseHash().fryer);
- const [labEntry,setLabEntry]=useState({tab:'recipes' as LabTab,visit:0});
  const [homeTab,setHomeTab]=useState<HomeTab>(()=>parseHash().dom);
  const [thermomixView,setThermomixView]=useState<ThermomixView>(()=>parseHash().thermomix);
  const [shopTab,setShopTab]=useState<ShopTab>(()=>parseHash().shop);
@@ -148,7 +146,7 @@ export function App() {
     <button className="wide-link" onClick={()=>navigate('timer')}>{t('Wróć do parzenia')} <span>→</span></button>
    </section>
    <section hidden={screen!=='history'} aria-label={t('Historia kaw')} className="screen">{backupDue&&<p className="notice">{t('Ostatnia kopia danych była dawno albo nigdy. Zapisz ją poniżej.')}</p>}<BrewingPanel html={history}/><Backup/></section>
-   <section hidden={screen!=='coffee-lab'} aria-label="Coffee Lab" className="screen"><CoffeeLab key={labEntry.visit} initialTab={labEntry.tab} onBrew={recipe=>engine.current?.useRecipe(recipe)}/></section>
+   <section hidden={screen!=='coffee-lab'} aria-label="Coffee Lab" className="screen"><CoffeeLab onBrew={recipe=>engine.current?.useRecipe(recipe)}/></section>
    <section hidden={screen!=='tea'} aria-label={t('Herbata')} className="screen"><TeaScreen onTimer={()=>go('dom','timers')}/></section>
    <section hidden={screen!=='fermentation'} aria-label={tm('Fermentacja')} className="screen"><FermentationScreen/></section>
    <section hidden={screen!=='rating'} aria-label={t('Ocena kawy')} className="screen"><BrewingPanel html={rating}/><button className="wide-link" onClick={()=>navigate('history')}>{t('Zobacz historię')} <span>→</span></button><button className="wide-link" onClick={()=>navigate('home')}>{t('Przygotuj kolejną kawę')} <span>→</span></button></section>
@@ -157,7 +155,7 @@ export function App() {
    <BrewingPanel html={brewActions}/>
   </div>
   <FryerModule active={module==='fryer'} tab={fryerTab} onTab={x=>go('fryer',x)} onPlan={()=>go('plan','plan')}/>
-  <HomeModule active={module==='dom'} tab={homeTab} thermomixView={thermomixView} onThermomixView={x=>{setThermomixView(x);location.hash=`dom/thermomix/${x}`;}} onTab={x=>go('dom',x)} onPlan={()=>go('plan','plan')} onShop={()=>go('shop','list')} onShortcut={id=>{const tab=id.slice(4);if(id.startsWith('lab/') && tab in labNav){setLabEntry(previous=>({tab:tab as LabTab,visit:previous.visit+1}));navigate('coffee-lab');}else if(id==='fryer')go('fryer','dishes');else navigate(id==='coffee'?'home':id);}}/>
+  <HomeModule active={module==='dom'} tab={homeTab} thermomixView={thermomixView} onThermomixView={x=>{setThermomixView(x);location.hash=`dom/thermomix/${x}`;}} onTab={x=>go('dom',x)} onPlan={()=>go('plan','plan')} onShop={()=>go('shop','list')} onShortcut={id=>{if(id==='fryer')go('fryer','dishes');else navigate(id==='coffee'?'home':id);}}/>
   <KitchenModule active={module==='plan'} tab={planTab} onTab={x=>go('plan',x)}/>
   <ShoppingModule active={module==='shop'} tab={shopTab} onTab={x=>go('shop',x)}/>
   <div className="nav-stack">
