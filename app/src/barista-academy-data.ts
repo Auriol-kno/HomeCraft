@@ -192,5 +192,322 @@ export const baristaAcademyLessons = [
         "На початку введіть повітря, занурте наконечник і створіть вихор. Зупиніться при 55–65°C та обертайте пітчер."
       ]
     }
+  },
+  {
+    "id": "iced-americano",
+    "category": "cold",
+    "title": {
+      "pl": "Mrożone americano",
+      "en": "Iced Americano",
+      "uk": "Айс американо"
+    },
+    "ingredients": [
+      {
+        "id": "espresso",
+        "amount": 36,
+        "unit": "g"
+      },
+      {
+        "id": "water",
+        "amount": 120,
+        "unit": "ml"
+      },
+      {
+        "id": "ice",
+        "amount": 100,
+        "unit": "g"
+      }
+    ],
+    "servings": 1,
+    "equipment": [
+      "espresso-machine",
+      "glass"
+    ],
+    "instructions": {
+      "pl": [
+        "Napełnij szklankę lodem, dodaj wodę i espresso."
+      ],
+      "en": [
+        "Fill a glass with ice, add water and espresso."
+      ],
+      "uk": [
+        "Наповніть склянку льодом, додайте воду та еспресо."
+      ]
+    }
+  },
+  {
+    "id": "iced-latte",
+    "category": "cold",
+    "title": {
+      "pl": "Mrożone latte",
+      "en": "Iced latte",
+      "uk": "Айс лате"
+    },
+    "ingredients": [
+      {
+        "id": "espresso",
+        "amount": 36,
+        "unit": "g"
+      },
+      {
+        "id": "milk",
+        "amount": 150,
+        "unit": "ml"
+      },
+      {
+        "id": "ice",
+        "amount": 100,
+        "unit": "g"
+      }
+    ],
+    "servings": 1,
+    "equipment": [
+      "espresso-machine",
+      "glass"
+    ],
+    "instructions": {
+      "pl": [
+        "Wlej mleko na lód, dodaj espresso i wymieszaj."
+      ],
+      "en": [
+        "Pour milk over ice, add espresso and stir."
+      ],
+      "uk": [
+        "Налийте молоко на лід, додайте еспресо та перемішайте."
+      ]
+    }
+  },
+  {
+    "id": "espresso-tonic",
+    "category": "tonic",
+    "title": {
+      "pl": "Espresso tonic",
+      "en": "Espresso tonic",
+      "uk": "Еспресо-тонік"
+    },
+    "ingredients": [
+      {
+        "id": "espresso",
+        "amount": 36,
+        "unit": "g"
+      },
+      {
+        "id": "tonic",
+        "amount": 150,
+        "unit": "ml"
+      },
+      {
+        "id": "ice",
+        "amount": 100,
+        "unit": "g"
+      }
+    ],
+    "servings": 1,
+    "equipment": [
+      "espresso-machine",
+      "glass"
+    ],
+    "instructions": {
+      "pl": [
+        "Wlej tonik na lód, powoli dodaj espresso. Nie wstrząsaj."
+      ],
+      "en": [
+        "Pour tonic over ice, slowly add espresso. Do not shake."
+      ],
+      "uk": [
+        "Налийте тонік на лід, повільно додайте еспресо. Не збовтуйте."
+      ]
+    }
+  },
+  {
+    "id": "affogato",
+    "category": "dessert",
+    "title": {
+      "pl": "Affogato",
+      "en": "Affogato",
+      "uk": "Афогато"
+    },
+    "ingredients": [
+      {
+        "id": "espresso",
+        "amount": 36,
+        "unit": "g"
+      },
+      {
+        "id": "vanilla-ice-cream",
+        "amount": 60,
+        "unit": "g"
+      }
+    ],
+    "servings": 1,
+    "equipment": [
+      "espresso-machine",
+      "cup"
+    ],
+    "instructions": {
+      "pl": [
+        "Umieść lody w schłodzonej filiżance i polej espresso."
+      ],
+      "en": [
+        "Place ice cream in a chilled cup and pour espresso over it."
+      ],
+      "uk": [
+        "Покладіть морозиво в охолоджену чашку та полийте еспресо."
+      ]
+    }
+  },
+  {
+    "id": "cortado",
+    "category": "world",
+    "title": {
+      "pl": "Cortado",
+      "en": "Cortado",
+      "uk": "Кортадо"
+    },
+    "ingredients": [
+      {
+        "id": "espresso",
+        "amount": 36,
+        "unit": "g"
+      },
+      {
+        "id": "milk",
+        "amount": 40,
+        "unit": "ml"
+      }
+    ],
+    "servings": 1,
+    "equipment": [
+      "espresso-machine",
+      "steam-wand",
+      "pitcher",
+      "cup"
+    ],
+    "instructions": {
+      "pl": [
+        "Podgrzej mleko z minimalną ilością piany i połącz z espresso."
+      ],
+      "en": [
+        "Steam milk with minimal foam and combine with espresso."
+      ],
+      "uk": [
+        "Нагрійте молоко з мінімальною піною та змішайте з еспресо."
+      ]
+    }
+  },
+  {
+    "id": "flat-white",
+    "category": "world",
+    "title": {
+      "pl": "Flat white",
+      "en": "Flat white",
+      "uk": "Флет-вайт"
+    },
+    "ingredients": [
+      {
+        "id": "espresso",
+        "amount": 36,
+        "unit": "g"
+      },
+      {
+        "id": "milk",
+        "amount": 120,
+        "unit": "ml"
+      }
+    ],
+    "servings": 1,
+    "equipment": [
+      "espresso-machine",
+      "steam-wand",
+      "pitcher",
+      "cup"
+    ],
+    "instructions": {
+      "pl": [
+        "Przygotuj cienką mikropiankę i wlej mleko do podwójnego espresso."
+      ],
+      "en": [
+        "Prepare thin microfoam and pour milk into a double espresso."
+      ],
+      "uk": [
+        "Приготуйте тонку мікропіну та влийте молоко в подвійне еспресо."
+      ]
+    }
+  },
+  {
+    "id": "espresso-macchiato",
+    "category": "world",
+    "title": {
+      "pl": "Espresso macchiato",
+      "en": "Espresso macchiato",
+      "uk": "Еспресо макіато"
+    },
+    "ingredients": [
+      {
+        "id": "espresso",
+        "amount": 36,
+        "unit": "g"
+      },
+      {
+        "id": "milk",
+        "amount": 15,
+        "unit": "ml"
+      }
+    ],
+    "servings": 1,
+    "equipment": [
+      "espresso-machine",
+      "steam-wand",
+      "pitcher",
+      "cup"
+    ],
+    "instructions": {
+      "pl": [
+        "Spień mleko i nałóż niewielką porcję piany na espresso."
+      ],
+      "en": [
+        "Foam milk and spoon a small amount onto espresso."
+      ],
+      "uk": [
+        "Спіньте молоко та викладіть трохи піни на еспресо."
+      ]
+    }
+  },
+  {
+    "id": "americano",
+    "category": "world",
+    "title": {
+      "pl": "Americano",
+      "en": "Americano",
+      "uk": "Американо"
+    },
+    "ingredients": [
+      {
+        "id": "espresso",
+        "amount": 36,
+        "unit": "g"
+      },
+      {
+        "id": "water",
+        "amount": 100,
+        "unit": "ml"
+      }
+    ],
+    "servings": 1,
+    "equipment": [
+      "espresso-machine",
+      "cup"
+    ],
+    "instructions": {
+      "pl": [
+        "Dodaj gorącą wodę do espresso, dostosuj ilość do smaku."
+      ],
+      "en": [
+        "Add hot water to espresso, adjusting to taste."
+      ],
+      "uk": [
+        "Додайте гарячу воду до еспресо, регулюючи кількість за смаком."
+      ]
+    }
   }
 ] as const;
