@@ -5,6 +5,7 @@ export const nav = {
   calendar: ['Kalendarz', 'Calendar', 'Календар'],
   tasting: ['Ocena i degustacja', 'Rating and tasting', 'Оцінка й дегустація'],
   atlas: ['Atlas napojów', 'Drink atlas', 'Атлас напоїв'],
+  academy: ['Akademia Baristy', 'Barista Academy', 'Академія бариста'],
   reading: ['Ciekawostki i historia', 'History and curiosities', 'Історія та цікавинки'],
 } satisfies Record<string, CoffeeText>;
 export type LabTab = keyof typeof nav;

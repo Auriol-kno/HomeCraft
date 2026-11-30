@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import { translate, t } from './i18n';
 import { ROBOT_KEY, isRobotId } from './modules/robot-device';
+import { ACADEMY_KEY, parseAcademy } from './barista-academy-store';
 import { isMethod } from './recipes';
 import { LAB_KEY, ACTIVE_BREW_KEY, parseLab } from './modules/coffee-lab-store';
 import { METHOD_ORDER_KEY } from './modules/coffee-lab-methods';
 import { coffeesKey, photosKey, validStore, validPhotos } from './coffees';
-const keys=['cremalab.iphone.v3','cremalab.iphone.v2','cremalab.theme','cremalab.preferences.v1',coffeesKey,photosKey,LAB_KEY,METHOD_ORDER_KEY,ROBOT_KEY] as const;
+const keys=['cremalab.iphone.v3','cremalab.iphone.v2','cremalab.theme','cremalab.preferences.v1',coffeesKey,photosKey,LAB_KEY,METHOD_ORDER_KEY,ROBOT_KEY,ACADEMY_KEY] as const;
 // Keys added after the first backup format: older backups simply do not contain them.
-const optional:string[]=['cremalab.preferences.v1',coffeesKey,photosKey,LAB_KEY,METHOD_ORDER_KEY,ROBOT_KEY];
+const optional:string[]=['cremalab.preferences.v1',coffeesKey,photosKey,LAB_KEY,METHOD_ORDER_KEY,ROBOT_KEY,ACADEMY_KEY];
 function validData(raw: unknown): raw is Record<string,string|null> {
  if(!raw || typeof raw!=='object')return false;
  const values=raw as Record<string,unknown>;
@@ -15,6 +16,7 @@ function validData(raw: unknown): raw is Record<string,string|null> {
  if(typeof values[ROBOT_KEY]==='string'&&!isRobotId(values[ROBOT_KEY]))return false;
  if(values['cremalab.theme']!==null&&!['palarnia','cafe','bar','studio'].includes(String(values['cremalab.theme'])))return false;
  try {
+ if(typeof values[ACADEMY_KEY]==='string'&&!parseAcademy(values[ACADEMY_KEY]))return false;
  if(typeof values[LAB_KEY]==='string'&&!parseLab(values[LAB_KEY]))return false;
  if(typeof values[METHOD_ORDER_KEY]==='string'){
    const order=JSON.parse(values[METHOD_ORDER_KEY]);
