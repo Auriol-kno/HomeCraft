@@ -112,6 +112,12 @@ export function App() {
  // Keep the selected section tab visible in the scrollable row under the header.
  useEffect(()=>{document.querySelector('.section-nav [aria-current="page"]')?.scrollIntoView?.({inline:'nearest',block:'nearest'});},[module,screen,fryerTab,homeTab,thermomixView,shopTab,planTab]);
  // Resolve the central control from the same route that renders the screen.
+ const timerAction=dock ? ()=>document.getElementById(status.running?'brewPause':'mainBtn')?.click()
+  : module==='dom'&&homeTab==='timers' ? ()=>{
+    const start=main.current?.querySelector<HTMLButtonElement>('.countdown-controls .main');
+    if(!start){main.current?.scrollTo(0,0);return;}
+    (start.disabled?start.nextElementSibling as HTMLButtonElement:start)?.click();
+  }:status.running?()=>navigate('timer'):kitchenTimers.some(timer=>!timer.ack)?()=>go('dom','timers'):undefined;
  const currentSection=()=>{
   switch(module){
    case 'coffee': {
@@ -192,7 +198,7 @@ export function App() {
    <nav className="bottom-nav primary-nav" style={{gridTemplateColumns:"repeat(5,minmax(0,1fr))",margin:"12px 12px 8px",borderRadius:40,overflow:"visible",boxShadow:"0 4px 18px #0002",padding:"8px 4px",alignItems:"center"}} aria-label={tm('Nawigacja główna')}>
     <button aria-label={tm('Kuchnia','module')} aria-current={module==='dom'&&['kitchen','fridge','expenses'].includes(homeTab)?'page':undefined} onClick={()=>go('dom','kitchen')}><span className="nav-icon"><ModIcon d={ICONS.dishes}/></span><span>{tm('Kuchnia','module')}</span></button>
     <button aria-label={tm('Książka kucharska')} aria-current={module==='dom'&&homeTab==='recipes'?'page':undefined} onClick={()=>go('dom','recipes')}><span className="nav-icon"><ModIcon d={ICONS.book}/></span><span>{tm('Książka')}</span></button>
-    <button className="dynamic-module-button" aria-label={coffeeText(['Bieżąca sekcja','Current section','Поточний розділ'])+' · '+tm(dynamicLabel)} aria-current="page" onClick={()=>main.current?.scrollTo(0,0)}><span className="nav-icon" style={{width:64,height:64,borderRadius:'50%',background:'#fff',color:'#252525',display:'grid',placeItems:'center',marginTop:-18,boxShadow:'0 3px 12px #0002'}}><ModIcon d={dynamicIcon}/>{status.running&&module==='coffee'&&screen!=='tea'&&screen!=='fermentation'&&<i aria-hidden="true"/>}</span><span className="dynamic-module-label">{tm(dynamicLabel)}</span></button>
+    <button className="dynamic-module-button" aria-label={coffeeText(['Bieżąca sekcja','Current section','Поточний розділ'])+' · '+tm(dynamicLabel)+(timerAction?' · '+tm('Timer'):'')} aria-current="page" onClick={timerAction??(()=>main.current?.scrollTo(0,0))}><span className="nav-icon" style={{width:64,height:64,borderRadius:'50%',background:'#fff',color:'#252525',display:'grid',placeItems:'center',marginTop:-18,boxShadow:'0 3px 12px #0002'}}><ModIcon d={dynamicIcon}/>{status.running&&module==='coffee'&&screen!=='tea'&&screen!=='fermentation'&&<i aria-hidden="true"/>}</span><span className="dynamic-module-label">{tm(dynamicLabel)}</span></button>
     <button aria-label={kitchenTimers.some(t=>!t.ack)?`${tm('Użyteczne')} — ${tm('Aktywny timer')}`:tm('Użyteczne')} aria-current={module==='dom'&&!['kitchen','recipes','thermomix','fridge','expenses'].includes(homeTab)?'page':undefined} onClick={()=>go('dom','timers')}><span className="nav-icon"><ModIcon d={ICONS.timer}/>{kitchenTimers.some(t=>!t.ack)&&<i aria-hidden="true"/>}</span><span>{tm('Użyteczne')}</span></button>
     <button aria-label={tm("Zakupy")} aria-current={module==="shop"?"page":undefined} onClick={()=>go("shop","list")}><span className="nav-icon"><ModIcon d={SHOP_ICON}/></span><span>{tm("Zakupy")}</span></button>
    </nav>

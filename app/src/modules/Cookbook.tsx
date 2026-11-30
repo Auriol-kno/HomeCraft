@@ -1,3 +1,5 @@
+import {RecipeEditor,label} from './RecipeEditor';
+import {applyRecipeEdit,readRecipeEdits,parseRecipeEdits,PERSONAL_RECIPES,type RecipeEdit} from './personal-recipes';
 import { ClassicRobotRecipes, classicRobotOptions, isClassicRobot } from './ClassicRobotRecipes';
 import { useEffect, useRef, useState } from 'react';
 import { CookingTimeline } from './CookingTimeline';
@@ -34,9 +36,12 @@ export function Cookbook({onPlan}:{onPlan:()=>void}){
 function CookbookBook({onPlan}:{onPlan:()=>void}){
  const favourites=useBookFavourites(), feedback=useBookFeedback(), timers=useTimers();
  const [filters,setFilters]=useState({...rememberedFilters}),[limit,setLimit]=useState(rememberedLimit),[selected,setSelected]=useState<Recipe|undefined>(chosen),[confirm,setConfirm]=useState(false);
+ const [editing,setEditing]=useState(false);
+ const [edited,setEdited]=useState(()=>{try{return readRecipeEdits().map(r=>r.id);}catch{return [];}});
+ const badge=(r:Recipe)=>edited.includes(r.id)?<small>{r.id.startsWith('user-')?label('Własny przepis','My recipe','Мій рецепт'):label('Zmieniony przepis','Edited recipe','Змінений рецепт')}</small>:null;
  const [advanced,setAdvanced]=useState(false);
  const heading=useRef<HTMLHeadingElement>(null), lastRecipe=useRef<string|undefined>('');
- useEffect(()=>{const sync=()=>{setSelected(chosen());setConfirm(false);};window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync);},[]);
+ useEffect(()=>{const sync=()=>{setSelected(chosen());setEditing(false);setConfirm(false);};window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync);},[]);
  useEffect(()=>{if(selected?.id!==lastRecipe.current){heading.current?.focus();lastRecipe.current=selected?.id;heading.current?.closest('main')?.scrollTo(0,0);}},[selected]);
  const change=(next:Partial<typeof filters>)=>{setFilters(f=>{rememberedFilters={...f,...next};return rememberedFilters;});rememberedLimit=20;setLimit(20);};
  const open=(r:Recipe)=>{setSelected(r);setConfirm(false);location.hash=`dom/recipes/${r.id}`;};
@@ -53,13 +58,22 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
   selectKitchenRecipe(r);setConfirm(false);onPlan();
  };
  const star=(r:Recipe)=><button className="hc-ghost hc-book-star" aria-pressed={favourites.includes(r.id)} aria-label={`${t(favourites.includes(r.id)?'Usuń z ulubionych':'Dodaj do ulubionych')}: ${t(r.name)}`} onClick={event=>{event.stopPropagation();const card=event.currentTarget.closest('.hc-book-card'),cards=[...document.querySelectorAll('.hc-book-card')],index=card?cards.indexOf(card):-1;toggleBookFavourite(r.id);if(index>=0)requestAnimationFrame(()=>requestAnimationFrame(()=>{const next=[...document.querySelectorAll<HTMLElement>('.hc-book-card')],target=next[Math.min(index,next.length-1)]?.querySelector<HTMLElement>('.hc-book-open');(target||heading.current)?.focus();}));}}>{favourites.includes(r.id)?'★':'☆'}</button>;
+ if(editing)return <RecipeEditor recipe={selected} cancel={()=>setEditing(false)} save={(edit:RecipeEdit)=>{
+  const rows=[...readRecipeEdits().filter(r=>r.id!==edit.id),edit];
+  const raw=JSON.stringify(rows);
+  parseRecipeEdits(raw);
+  localStorage.setItem(PERSONAL_RECIPES,raw);
+  applyRecipeEdit(RECIPES,edit);
+  setEdited(rows.map(r=>r.id));setEditing(false);open(recipeById(edit.id)!);
+ }}/>;
  if(selected){const info=bookInfo(selected), review=feedback[selected.id];return <section className="screen hc-book" aria-label={t('Szczegóły przepisu')}>
   <button className="hc-ghost" onClick={back}>← {t('Wróć do książki')}</button>
   <article className="hc-card hc-book-detail">
    <div className="hc-book-top"><p className="hc-tag">{t(info.cuisine)} · {t(info.category)}</p>{star(selected)}</div>
    <h2 ref={heading} tabIndex={-1} className="hc-k-title hc-health-title"><HealthDot recipe={selected}/>{t(selected.name)}</h2>
+   {badge(selected)} <button className="hc-ghost" onClick={()=>setEditing(true)}>{label('Edytuj przepis','Edit recipe','Редагувати рецепт')}</button>
    <p className="hc-book-labels">{info.diets.map(d=><span key={d}>{t(d)}</span>)}{info.devices.map(d=><span key={d}>{t(d)}</span>)}</p>
-   <p className="hc-book-facts"><b>≈ {recipeKcal(selected)} {t('kcal / porcję')}</b><span>{selected.servings} {t('porcje')}</span><span>{minLabel(totalMinutes(selected))} · {t('Twoja praca')}: {handsMinutes(selected)} min</span></p>
+   <p className="hc-book-facts">{!edited.includes(selected.id)&&<b>≈ {recipeKcal(selected)} {t('kcal / porcję')}</b>}<span>{selected.servings} {t('porcje')}</span><span>{minLabel(totalMinutes(selected))} · {t('Twoja praca')}: {handsMinutes(selected)} min</span></p>
    <div className="hc-book-feedback">
     <div className="hc-rating" role="group" aria-label={t('Twoja ocena')}><span>{t('Twoja ocena')}</span>{[1,2,3,4,5].map(n=><button key={n} type="button" aria-label={n+' / 5'} aria-pressed={review?.rating===n} onClick={()=>rateBookRecipe(selected.id,n)}>{n<=(review?.rating||0)?'★':'☆'}</button>)}{!!review?.rating&&<button className="hc-ghost" onClick={()=>rateBookRecipe(selected.id,0)}>{t('Usuń ocenę')}</button>}</div>
     <p>{t('Trudność (szacunkowa)')}: <b>{t(difficultyLabel(selected))}</b> · {t('Przygotowano')}: {review?.count||0} {t('razy')}{review?.last?' · '+new Date(review.last).toLocaleDateString(document.documentElement.lang==='en'?'en-GB':'pl-PL'):''}</p>
@@ -90,6 +104,7 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
  const list=robotFilter?[]:filterRecipes(filters,favourites,RECIPES,feedback,moduleLanguage());
  return <section className="screen hc-book" aria-label={t('Książka kucharska')}>
   <h2 ref={heading} tabIndex={-1}>{t('Wybierz przepis')}</h2>
+  <button className="hc-primary" onClick={()=>setEditing(true)}>{label('Dodaj własny przepis','Add my recipe','Додати свій рецепт')}</button>
   <p className="hc-book-intro">{RECIPES.length} {t('przepisów do codziennego gotowania. Wybierz danie, przygotuj składniki i gotuj z timerami.')}</p>
   {!robotFilter&&<div className="hc-book-sections" role="group" aria-label={t('Dział książki')}><button className="hc-ghost" aria-pressed={!filters.category} onClick={()=>change({category:''})}>{t('Wszystkie')}</button>{BOOK_CATEGORIES.map(c=><button key={c} className="hc-ghost" aria-pressed={filters.category===c} onClick={()=>change({category:filters.category===c?'':c})}>{t(c)}</button>)}</div>}
   <div className="hc-card hc-book-filters">
@@ -119,7 +134,7 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
   <p className="hc-health-legend"><span><i className="hc-health-dot green"/>{t("Więcej roślin")}</span><span><i className="hc-health-dot moderate"/>{t("Umiarkowanie")}</span><span><i className="hc-health-dot occasional"/>{t("Okazjonalnie")}</span><small>{t("Orientacyjna ocena składników, nie pełna wartość odżywcza.")}</small></p><div className="hc-book-grid">{list.slice(0,limit).map(r=><article key={r.id} className="hc-card hc-book-card">
    <button type="button" className="hc-book-open" onClick={()=>open(r)} aria-label={`${t('Otwórz przepis')}: ${t(r.name)}`}/>
    <div className="hc-book-top"><p className="hc-tag">{t(bookInfo(r).cuisine)} · {t(bookInfo(r).category)}</p>{star(r)}</div>
-   <h2 className="hc-health-title"><HealthDot recipe={r}/>{t(r.name)}</h2><p className="hc-book-labels">{bookInfo(r).diets.slice(0,2).map(d=><span key={d}>{t(d)}</span>)}{bookInfo(r).devices.slice(0,1).map(d=><span key={d}>{t(d)}</span>)}</p><p className="hc-book-facts"><b>≈ {recipeKcal(r)} {t('kcal / porcję')}</b><span>{minLabel(totalMinutes(r))} · {r.servings} {t('porcje')}</span></p>
+   <h2 className="hc-health-title"><HealthDot recipe={r}/>{t(r.name)}</h2>{badge(r)}<p className="hc-book-labels">{bookInfo(r).diets.slice(0,2).map(d=><span key={d}>{t(d)}</span>)}{bookInfo(r).devices.slice(0,1).map(d=><span key={d}>{t(d)}</span>)}</p><p className="hc-book-facts">{!edited.includes(r.id)&&<b>≈ {recipeKcal(r)} {t('kcal / porcję')}</b>}<span>{minLabel(totalMinutes(r))} · {r.servings} {t('porcje')}</span></p>
    <p className="hc-book-review"><span>{feedback[r.id]?.rating?'★ '+feedback[r.id].rating+'/5':t('Bez oceny')}</span><span>{t(difficultyLabel(r))}</span>{!!feedback[r.id]?.count&&<span>{feedback[r.id].count}× {t('Przygotowano')}</span>}</p>
   </article>)}</div>
   {list.length>limit&&<button className="hc-primary" onClick={()=>setLimit(n=>{rememberedLimit=n+20;return rememberedLimit;})}>{t('Pokaż kolejne 20')}</button>}

@@ -1,3 +1,4 @@
+import {applyRecipeEdit, readRecipeEdits} from './personal-recipes.ts';
 // Kitchen OS: one cooking session planned backwards from the serving time.
 // Pure data and scheduling (no DOM, no storage), so it is unit-tested in Node.
 // Three views share it: Plan (Mission Control), Przygotuj (Mise en Place), Gotuj (Cooking Timeline).
@@ -70,6 +71,9 @@ export function registerCookbook(list: readonly Recipe[]) {
   if (cookbookReady) return;
   const known = new Set(RECIPES.map(r => r.id));
   RECIPES.push(...list.filter(r => !known.has(r.id)));
+  if(typeof localStorage!=='undefined'){
+    try{for(const edit of readRecipeEdits())applyRecipeEdit(RECIPES,edit);}catch{ /* Keep the bundled cookbook available when storage is unavailable. */ }
+  }
   cookbookReady = true;
   registryListeners.forEach(l => l());
 }
