@@ -113,7 +113,7 @@ let browser;
  // Editorial is the main look: fresh installs and the previous default migrate once, other choices stay.
  {const pref=t=>`localStorage.getItem('homecraft.pastelDefault.v1')||localStorage.setItem('cremalab.preferences.v1',JSON.stringify({theme:'${t}',mode:'light',density:'standard',language:'pl'}));`;
   const theme=p=>p.evaluate(()=>document.documentElement.dataset.theme);
-  let p=await open();assert.equal(await theme(p),'editorial','fresh install');assert.deepEqual(await p.locator('#appTheme option').evaluateAll(es=>es.map(e=>e.value)),['editorial','pastel']);await p.context().close();
+  let p=await open();assert.equal(await theme(p),'editorial','fresh install');assert.deepEqual(await p.locator('#appTheme option').evaluateAll(es=>es.map(e=>e.value)),['editorial','pastel','technical']);await p.context().close();
   p=await open({},pref('palarnia'));assert.equal(await theme(p),'editorial','old default moves to Editorial');
   await p.evaluate(()=>{localStorage.setItem('cremalab.preferences.v1',JSON.stringify({theme:'palarnia',mode:'light',density:'standard',language:'pl'}));});await p.reload();await p.locator('#tabs button').first().waitFor({state:'attached'});
   assert.equal(await theme(p),'editorial','retired style resolves to Editorial');await p.context().close();
