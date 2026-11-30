@@ -212,9 +212,28 @@ function Tasting({ cups }: { cups: Cup[] }) {
   const rated = cups.filter(cup => cup.sensory !== null);
   const [firstId, setFirst] = useState('');
   const [secondId, setSecond] = useState('');
+  const [draft, setDraft] = useState<{ axis: number; value: number; cup: string } | null>(null);
+  const [editB,setEditB] = useState(false);
+  const [saveError,setSaveError] = useState(false);
   if (rated.length === 0) return <p>{t(['Dodaj profil sensoryczny do wpisu w dzienniku, aby zobaczyć radar.', 'Add a sensory profile to a journal entry to see the radar.', 'Додайте сенсорний профіль до запису, щоб побачити радар.'])}</p>;
   const first = rated.find(cup => cup.id === firstId) ?? rated[0];
   const second = rated.find(cup => cup.id === secondId && cup.id !== first.id);
+  const target = editB && second ? second : first;
+  const write = (index: number, value: number) => {
+    const ok=updateLab(data=>({...data,cups:data.cups.map(cup=>
+      cup.id===target.id && cup.sensory ? {...cup,sensory:{...cup.sensory,[axes[index]]:value}} : cup)}));
+    setSaveError(!ok);
+  };
+  const values = (cup: Cup) => axes.map((axis,i)=>draft?.cup===cup.id && draft.axis===i ? draft.value : cup.sensory![axis]);
+  const readPoint = (e: React.PointerEvent<SVGSVGElement>, fixed?: number) => {
+    const matrix=e.currentTarget.getScreenCTM();
+    if(!matrix)return null;
+    const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+    const x=pos.x-100,y=pos.y-100;
+    const axis=fixed ?? (Math.round(Math.atan2(x,-y)*4/Math.PI)+8)%8;
+    const angle=axis*Math.PI/4;
+    return {axis,value:Math.max(0,Math.min(10,Math.round((x*Math.sin(angle)-y*Math.cos(angle))/8))),cup:target.id};
+  };
   const options = (exclude?: string) => rated.filter(cup => cup.id !== exclude).map(cup =>
     <option key={cup.id} value={cup.id}>{cup.bean || methodName(cup.method)} · {new Date(cup.at).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })}</option>);
   return <div className="lab-stack">
@@ -224,11 +243,21 @@ function Tasting({ cups }: { cups: Cup[] }) {
         <option value="">{t(['Wybierz do porównania', 'Choose to compare', 'Виберіть для порівняння'])}</option>{options(first.id)}
       </select></label>
     </div>
-    <svg className="lab-radar" viewBox="0 0 200 200" aria-hidden="true">
+    <p>{t(['Dotknij osi lub przeciągnij punkt, aby zmienić ocenę (0–10).','Tap an axis or drag a point to change its score (0–10).','Торкніться осі або перетягніть точку, щоб змінити оцінку (0–10).'])}</p>
+    {second && <label>{t(['Edytuj profil','Edit profile','Редагувати профіль'])} <select value={editB?'B':'A'} onChange={e=>setEditB(e.target.value==='B')}><option>A</option><option>B</option></select></label>}
+    {saveError && <p role="alert">{t(labels.error)}</p>}
+    <svg className="lab-radar" viewBox="0 0 200 200" style={{touchAction:'none'}} role="group" aria-label={t(nav.tasting)}
+      onPointerDown={e=>{if(!e.isPrimary || e.button!==0)return; e.currentTarget.setPointerCapture(e.pointerId);setDraft(readPoint(e));}}
+      onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)&&draft)setDraft(readPoint(e,draft.axis));}}
+      onPointerCancel={()=>setDraft(null)}
+      onPointerUp={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)&&draft){const p=readPoint(e,draft.axis);if(p)write(p.axis,p.value);setDraft(null);}}}>
       {[2, 4, 6, 8, 10].map(n => <polygon key={n} className="lab-gridline" points={polygon(axes.map(() => n * 8))} />)}
       {axes.map((axis, i) => { const [x, y] = point(i, 80); const [tx, ty] = point(i, 91); return <g key={axis}><line className="lab-gridline" x1="100" y1="100" x2={x} y2={y}/><text x={tx} y={ty} textAnchor="middle" dominantBaseline="central">{i + 1}</text></g>; })}
-      <polygon className="lab-radar-a" points={polygon(axes.map(axis => (first.sensory?.[axis] ?? 0) * 8))} />
-      {second && <polygon className="lab-radar-b" points={polygon(axes.map(axis => (second.sensory?.[axis] ?? 0) * 8))} />}
+      <polygon className="lab-radar-a" points={polygon(values(first).map(v=>v*8))} />
+      {second && <polygon className="lab-radar-b" points={polygon(values(second).map(v=>v*8))} />}
+      {values(target).map((v,i)=>{const [cx,cy]=point(i,v*8);return <circle key={axes[i]} cx={cx} cy={cy} r="2.8" fill="var(--ink)" stroke="var(--surface)" tabIndex={0} role="slider"
+        aria-label={t(axisLabels[axes[i]])} aria-valuemin={0} aria-valuemax={10} aria-valuenow={v}
+        onKeyDown={e=>{const delta={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(delta){e.preventDefault();write(i,Math.max(0,Math.min(10,v+delta)));}}}/>;})}
     </svg>
     <table className="lab-tasting-table">
       <thead><tr><th scope="col">{t(['Cecha (0–10)', 'Attribute (0–10)', 'Ознака (0–10)'])}</th><th scope="col">A</th>{second && <th scope="col">B</th>}</tr></thead>
@@ -243,6 +272,21 @@ function Tasting({ cups }: { cups: Cup[] }) {
 
 export function CoffeeLab({ onBrew, tab, onTab }: { tab: LabTab; onTab: (tab: LabTab) => void; onBrew: (recipe: Recipe) => void }) {
   useEffect(() => { setEdit(null); setNotice(null); }, [tab]);
+  const [arrange,setArrange]=useState(false);
+  const [picked,setPicked]=useState<LabTab|null>(null);
+  const [order,setOrder]=useState<LabTab[]>(()=>{
+    const defaults:LabTab[]=['tasting','journal','calendar','recipes','atlas','reading'];
+    try{const saved=JSON.parse(localStorage.getItem('homecraft.labMenu.v1')||'[]');
+      return [...new Set([...saved.filter((id:LabTab)=>defaults.includes(id)),...defaults])] as LabTab[];
+    }catch{return defaults;}
+  });
+  function selectTile(id:LabTab){
+    if(!arrange){onTab(id);return;}
+    if(!picked){setPicked(id);return;}
+    const next=order.map(key=>key===id?picked:key===picked?id:key);
+    setOrder(next);setPicked(null);
+    try{localStorage.setItem('homecraft.labMenu.v1',JSON.stringify(next));}catch{setNotice(labels.error);}
+  }
   const [data, setData] = useState(() => readLab());
   const [edit, setEdit] = useState<{ recipe: boolean; item?: Recipe | Cup } | null>(null);
   const [notice, setNotice] = useState<CoffeeText | null>(null);
@@ -273,9 +317,11 @@ export function CoffeeLab({ onBrew, tab, onTab }: { tab: LabTab; onTab: (tab: La
     setNotice(ok ? tRemoved : labels.error);
   };
   return <div className="lab-stack coffee-lab">
+    <button className="hc-ghost" aria-pressed={arrange} onClick={()=>{setArrange(!arrange);setPicked(null);}}>{arrange?t(['Gotowe','Done','Готово']):t(['Zmień kolejność','Reorder tiles','Змінити порядок'])}</button>
+    {arrange&&<p>{t(['Dotknij dwóch kafli, aby zamienić je miejscami.','Tap two tiles to swap them.','Торкніться двох плиток, щоб поміняти їх місцями.'])}</p>}
     <div className="hc-shortcut-grid coffee-lab-menu" role="group" aria-label="Coffee Lab">
-      {(Object.keys(nav) as (keyof typeof nav)[]).map(id => <button key={id} aria-current={tab === id ? 'page' : undefined}
-        onClick={() => { onTab(id); setEdit(null); setNotice(null); }}><Icon d={labIcons[id]}/><b>{t(nav[id])}</b></button>)}
+      {order.map(id => <button key={id} aria-pressed={arrange?picked===id:undefined} aria-current={(arrange?picked:tab) === id ? 'page' : undefined}
+        onClick={() => selectTile(id)}><Icon d={labIcons[id]}/><b>{t(nav[id])}</b></button>)}
     </div>
     {notice && <p role="status">{t(notice)}</p>}
     {edit ? <BrewForm key={edit.item?.id ?? tab} recipe={edit.recipe} item={edit.item} save={save} cancel={() => setEdit(null)} /> : <>

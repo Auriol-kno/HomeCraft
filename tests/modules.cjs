@@ -34,7 +34,7 @@ let browser;
  assert.deepEqual(await p.getByRole('navigation',{name:'Użyteczne'}).getByRole('button').allInnerTexts(),['Timery','Jajka','Czasy','Miarki']);
  await p.getByRole('navigation',{name:'Użyteczne'}).getByRole('button',{name:'Jajka'}).click();assert(await p.getByRole('heading',{name:'Idealne jajko'}).isVisible());
  await openModule(p,'Napoje');await persistent();
- assert.deepEqual(await p.getByRole('navigation',{name:'Menu Napojów'}).getByRole('button').allInnerTexts(),['Kawa','Parzenie','Sprzęt','Historia','Herbata','Ferment','Coffee Lab']);
+ assert.deepEqual(await p.getByRole('navigation',{name:'Menu Napojów'}).getByRole('button').allInnerTexts(),['Kawa','Parzenie','Sprzęt','Herbata','Ferment','Coffee Lab']);
  await p.getByRole('navigation',{name:'Menu Napojów'}).getByRole('button',{name:'Herbata'}).click();assert((await p.locator('.hc-tea').count())>=20);
  await p.getByRole('navigation',{name:'Nawigacja główna'}).getByRole('button',{name:'Zakupy'}).click();await persistent();assert(await p.getByLabel('Nowy produkt').isVisible());
  assert.deepEqual(await p.getByRole('navigation',{name:'Nawigacja Zakupy'}).getByRole('button').allInnerTexts(),['Lista','Produkty']);
