@@ -6,7 +6,7 @@ import { normalizeMethodOrder, moveMethod, METHOD_ORDER_KEY } from './modules/co
 import { coffeeText as ct } from './modules/coffee-lab-language';
 import { labMethod, labStages, labTip, methodDescriptions, preparation, stageNames } from './modules/coffee-lab-stages';
 import { newLabId, readLab, updateCup, migrateLab, validBrewDetails, validRecipe, ACTIVE_BREW_KEY, LEGACY_KEY as KEY } from './modules/coffee-lab-store';
-import { dialMarkup, paintDial } from './modules/timer-dial';
+
 const HIST_MAX=100;
 import { loadStore, saveStore, addCoffee, findById, recent, touch, summarize, bestEntry, loadPhotos, savePhoto, makeThumb } from './coffees';
 import { advise as adviseCore, TASTES, BODIES, tasteOf } from './advice';
@@ -405,21 +405,21 @@ function renderBrewClock(d,prefix=''){
   const clockText=d.isE && !custom ? (Math.floor(el*10)/10).toFixed(1).replace('.',currentLanguage()==='en'?'.':',') : stamp(left);
   if(get('bTime').textContent!==clockText) get('bTime').textContent=clockText;
   get('bTimeU').textContent=d.isE&&!custom?'s':'';
-  const stageCount=stages.length+1;
-  get('bStageNumber').textContent=ct(['Etap','Stage','Етап'])+' '+(done?stageCount:Math.max(0,idx)+1)+' / '+stageCount;
   get('bStageHint').textContent=step&&!done?(d.lab?step.l:translate(step.l)):'';
   get('bTarget').textContent='/ '+stamp(d.isE&&!custom?duration:current.b-current.a);
+  get('brewProgress').style.setProperty('--progress',pct(el/duration));
   get('brewProgress').setAttribute('aria-valuenow',String(Math.round(clamp(el/duration,0,1)*100)));
-  paintDial(get('brewProgress'),el/duration,stages.slice(1).map(stage=>stage.a/duration));
-  const list=stages.map(stage=>({
-    name:ct(stageNames[stage.name]), time:stamp(stage.b-stage.a),
-  })).concat({name:ct(stageNames.finish),time:'✓'});
-  const timeline=list.map((step,index)=>{
-    const state=index===(done?list.length-1:idx)?' aria-current="step"':index<idx||done?' data-done="true"':'';
-    return '<li'+state+'><i aria-hidden="true"></i><b>'+esc(step.name)+'</b><small>'+step.time+'</small></li>';
-  }).join('');
-  if(get('bTimeline').dataset.v!==timeline){get('bTimeline').innerHTML=timeline;get('bTimeline').dataset.v=timeline;}
-  get('bTimeline').setAttribute('aria-label',ct(['Etapy parzenia','Brewing stages','Етапи заварювання']));
+  get('bDot').style.background=run?'var(--good)':'var(--muted)';
+  const g=d.g;
+  let gv,gmax,gb,lbl,val,unit;
+  if(d.isE){gv=g.val; gmax=16; gb=[8,12]; lbl='Symulacja ciśnienia'; val=g.val.toFixed(1).replace('.',currentLanguage()==='en'?'.':','); unit='bar';}
+  else if(d.k==='v60'){gv=g.val; gmax=g.max; gb=[g.max*.95,g.max]; lbl='Woda w dripperze'; val=String(Math.round(g.val)); unit='g';}
+  else {gv=el; gmax=d.w1; gb=[d.w0,d.w1]; lbl=el<d.w0?'Do kolejnego kroku':'Okno'; val=mss(Math.max(0,(el<d.w0?d.w0:d.w1)-el)); unit='';}
+  setText(get('bLbl'),lbl); setText(get('bVal'),val); setText(get('bUnit'),unit);
+  const P=v=>{const a=Math.PI*(1-clamp(v/gmax,0,1)); return [70+52*Math.cos(a),72-52*Math.sin(a)];};
+  const pa=P(gb[0]), pb=P(gb[1]);
+  get('bBand').setAttribute('d','M'+pa[0].toFixed(1)+' '+pa[1].toFixed(1)+' A52 52 0 0 1 '+pb[0].toFixed(1)+' '+pb[1].toFixed(1));
+  const na=Math.PI*(1-clamp(gv/gmax,0,1)); get('bNeedle').setAttribute('x2',(70+44*Math.cos(na)).toFixed(1)); get('bNeedle').setAttribute('y2',(72-44*Math.sin(na)).toFixed(1));
   get('brewProgress').setAttribute('aria-label',ct(['Postęp czasu parzenia','Brewing progress','Перебіг заварювання']));
 }
 function renderBrewControls(prefix=''){
@@ -1195,12 +1195,11 @@ function guideCopy(node){
   for(const child of copy.querySelectorAll('[id]'))child.id='guide-'+child.id;
   return copy;
 }
+(function(){let h='';for(let i=0;i<=8;i++){const a=Math.PI*(1-i/8),c=Math.cos(a),n=Math.sin(a);h+='<line x1="'+(70+40*c).toFixed(1)+'" y1="'+(72-40*n).toFixed(1)+'" x2="'+(70+(i%2?44:46)*c).toFixed(1)+'" y2="'+(72-(i%2?44:46)*n).toFixed(1)+'"/>';}setHTML($('bTicksG'),h);})();
 const guideClock=guideCopy($('brewTimer'));
 const guideHint=guideCopy($('bStageHint'));
 const guideControls=guideCopy($('mainBtn').parentElement);
 $('guideBrewActions').append(guideControls);
-$('brewProgress').innerHTML=dialMarkup();
-guideClock.querySelector('#guide-brewProgress').innerHTML=dialMarkup();
 $('guide-mainBtn').addEventListener('click',toggleBrew);
 $('guide-brewPause').addEventListener('click',toggleBrew);
 $('guide-resetBtn').addEventListener('click',resetBrew);

@@ -1,4 +1,3 @@
-import { dialMarkup, paintDial } from './timer-dial';
 import { coffeeText as ct } from './coffee-lab-language';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KEvent, type PointerEvent as PEvent } from 'react';
 import { t } from './en';
@@ -94,41 +93,6 @@ function TimerCard({ tm }: { tm: KTimer }) {
   </div>;
 }
 
-const dial = { __html: dialMarkup() };
-function KitchenProgress({ timer, seconds }: { timer: KTimer; seconds: number }) {
-  const root = useRef<HTMLDivElement>(null);
-  const elapsed = timer.done ? timer.total : Math.min(timer.total, Math.max(0, timer.total - remaining(timer)));
-  const progress = elapsed / timer.total;
-  const label = timer.done ? ct(['Gotowe', 'Done', 'Готово']) : timer.paused ? ct(['Pauza', 'Paused', 'Пауза']) : timer.name;
-  const markers = [
-    { at: 0, label: ct(['Odliczanie', 'Countdown', 'Відлік']) },
-    ...timer.marks.map(at => ({ at, label: t(timer.act) })),
-    ...(timer.pre ? [{ at: timer.total - timer.pre, label: ct(['Alert', 'Alert', 'Сповіщення']) }] : []),
-    { at: timer.total, label: ct(['Gotowe', 'Done', 'Готово']) },
-  ].sort((a, b) => a.at - b.at);
-  const step = markers.filter(mark => mark.at <= elapsed).length - 1;
-  useEffect(() => {
-    if (root.current) paintDial(root.current, progress, markers.slice(1, -1).map(mark => mark.at / timer.total));
-  });
-  return <>
-    <div className="technical-clock hc-dial">
-      <div ref={root} className="technical-dial" role="progressbar" aria-label={label}
-        aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100} dangerouslySetInnerHTML={dial} />
-      <div className="technical-clock-center">
-        {timer.rep && timer.rep > 1 ? <span className="clock-stage">{ct(['Runda', 'Round', 'Раунд'])} {timer.rnd || 1} / {timer.rep}</span> : null}
-        <span className="clock-phase">{label}</span>
-        <b className="clock-time" role="timer">{clock(seconds)}</b>
-        <span className="clock-target">/ {clock(timer.total)}</span>
-      </div>
-    </div>
-    <ol className="coffee-timeline" aria-label={ct(['Etapy minutnika', 'Countdown stages', 'Етапи таймера'])}>
-      {markers.map((mark, index) => <li key={index} aria-current={step === index ? 'step' : undefined} data-done={step > index || undefined}>
-        <i aria-hidden="true" /><b>{mark.label}</b><small>{clock(mark.at)}</small>
-      </li>)}
-    </ol>
-  </>;
-}
-
 const DIAL_TIMER_KEY = 'homecraft.dialTimer.v1';
 function readDialTimer() {
   try { return sessionStorage.getItem(DIAL_TIMER_KEY); } catch { return null; }
@@ -188,12 +152,13 @@ function Minutnik() {
         <button type="button" className="btn ghost" disabled={!cur}
           onClick={endTimer}>{ct(['Zakończ', 'Finish', 'Завершити'])}</button>
       </div>
-      {cur ? <KitchenProgress seconds={shown} timer={cur} /> :
-        <Dial value={sec} onChange={setSec}>
-          <button type="button" className="clock-time countdown-face-start" onClick={start}
-            aria-label={ct(['Uruchom ustawione odliczanie', 'Start the selected countdown', 'Запустити встановлений відлік'])}>{pad(m)}:{pad(s)}</button>
-          <span>{t('Minutnik')}</span>
-        </Dial>}
+      <Dial value={shown} onChange={v => { if (!cur) setSec(v); }}>
+        {cur ? <b className="hc-dial-time" role="timer">{pad(m)}:{pad(s)}</b> :
+          <button type="button" className="hc-start-big" onClick={start} aria-label={ct(['Uruchom ustawione odliczanie','Start the selected countdown','Запустити встановлений відлік'])}>
+            <b className="hc-dial-time">{pad(m)}:{pad(s)}</b><span>START</span>
+          </button>}
+        <span>{cur ? cur.done ? t('koniec') : cur.paused ? t('pauza') : t('odlicza') : t('Minutnik')}</span>
+      </Dial>
       {cur && <div className="lab-buttons"><button type="button" onClick={() => setRunId(null)}>
         {ct(['Ustaw kolejny minutnik', 'Set another timer', 'Налаштувати ще один таймер'])}
       </button></div>}
@@ -229,6 +194,7 @@ function Minutnik() {
 }
 
 // ---- Stopwatch ---------------------------------------------------------------------------
+const R = 112, C = 2 * Math.PI * R;
 interface SW { start: number; acc: number; running: boolean; laps: number[] }
 const SWKEY = 'homecraft.stopwatch.v1';
 const loadSW = (): SW => {
@@ -243,11 +209,8 @@ function Stoper() {
   useTick(sw.running, 50);
   const ms = sw.acc + (sw.running ? Date.now() - sw.start : 0);
   const f = fmt(ms);
-  const face = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (face.current) paintDial(face.current, (ms % 60000) / 60000,
-      sw.laps.length ? [(sw.laps[sw.laps.length - 1] % 60000) / 60000] : []);
-  }, [ms, sw.laps]);
+  const secAng = (ms % 60000) / 60000 * 360;
+  const lapAng = sw.laps.length ? ((ms - sw.laps[sw.laps.length - 1]) % 60000) / 60000 * 360 : null;
   const toggle = () => { unlockAudio(); setSw(v => v.running ? { ...v, running: false, acc: v.acc + Date.now() - v.start } : { ...v, running: true, start: Date.now() }); };
   const lap = () => setSw(v => v.running ? { ...v, laps: [...v.laps, v.acc + Date.now() - v.start] } : v);
   const reset = () => setSw({ start: 0, acc: 0, running: false, laps: [] });
@@ -255,13 +218,19 @@ function Stoper() {
   const best = splits.length > 1 ? Math.min(...splits) : -1, worst = splits.length > 1 ? Math.max(...splits) : -1;
   return <div className="hc-stack">
     <div className="hc-card hc-setter">
-      <div className="technical-clock hc-dial">
-        <div ref={face} className="technical-dial" aria-hidden="true" dangerouslySetInnerHTML={dial} />
-        <div className="technical-clock-center">
-          <span className="clock-stage">{t('Stoper')}</span>
-          <b className="clock-time" role="timer" aria-label={t('Stoper')}>{f.m}:{f.s}<small>.{f.c}</small></b>
-          <span className="clock-target">{sw.laps.length ? `${t('okrążenie')} ${sw.laps.length + 1}` : t('min : s')}</span>
-        </div>
+      <div className="hc-dial">
+        <svg viewBox="0 0 280 280" role="img" aria-label={t('Stoper')}>
+          <circle cx="140" cy="140" r="132" className="d-face" />
+          <circle cx="140" cy="140" r={R} className="d-track" />
+          <circle cx="140" cy="140" r={R} className="d-prog" strokeDasharray={`${ms % 60000 / 60000 * C} ${C}`} transform="rotate(-90 140 140)" />
+          {Array.from({ length: 60 }, (_, i) => { const a = i / 60 * 2 * Math.PI - Math.PI / 2, big = i % 5 === 0, r1 = big ? 90 : 95; return <line key={i} className={big ? 'd-tick big' : 'd-tick'} x1={140 + r1 * Math.cos(a)} y1={140 + r1 * Math.sin(a)} x2={140 + 101 * Math.cos(a)} y2={140 + 101 * Math.sin(a)} />; })}
+          {[0, 15, 30, 45].map(n => { const a = n / 60 * 2 * Math.PI - Math.PI / 2; return <text key={n} className="d-num" x={140 + 78 * Math.cos(a)} y={140 + 78 * Math.sin(a) + 4} textAnchor="middle">{n === 0 ? 60 : n}</text>; })}
+          {lapAng !== null && <line className="d-hand lap" x1="140" y1="140" x2="140" y2="52" transform={`rotate(${lapAng} 140 140)`} />}
+          <line className="d-hand" x1="140" y1="154" x2="140" y2="44" transform={`rotate(${secAng} 140 140)`} />
+          <circle cx="140" cy="140" r="7" className="d-knob" />
+        </svg>
+        {/* Below the pivot, on its own backing, so the sweeping hand never covers the digits. */}
+        <div className="hc-dial-mid sm hc-sw-mid"><b className="hc-dial-time" role="timer" aria-label={t('Stoper')}>{f.m}:{f.s}<small>.{f.c}</small></b><span>{sw.laps.length ? `${t('okrążenie')} ${sw.laps.length + 1}` : t('min : s')}</span></div>
       </div>
       <div className="hc-sw-ctrl">
         <button type="button" onClick={sw.running ? lap : reset} disabled={!sw.running && ms === 0}>{sw.running ? t('Okrążenie') : t('Zeruj')}</button>
