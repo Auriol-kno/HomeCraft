@@ -13,7 +13,18 @@ let browser;
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{})});
  const errors=[];
  const open=async(opts={},init)=>{const ctx=await browser.newContext({viewport:{width:390,height:844},...opts});const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));if(init)await p.addInitScript(init);await p.goto(url);await p.locator('#tabs button').first().waitFor({state:'attached'});return p;};
- const nav=(p,i)=>p.locator('nav button').nth(i).click();
+ const drinks=p=>p.getByRole('navigation',{name:'Menu Napojów'});
+ const brew=p=>drinks(p).getByRole('button',{name:/^Parzenie/}).click();
+ const coffee=p=>drinks(p).getByRole('button',{name:'Kawa',exact:true}).click();
+ const journal=async p=>{
+  await drinks(p).getByRole('button',{name:'Coffee Lab',exact:true}).click();
+  await p.getByRole('button',{name:'Dziennik kawy',exact:true}).click();
+ };
+ const archive=async p=>{
+  await journal(p);
+  await p.getByText('Archiwum ocen i moje ziarna',{exact:true}).click();
+  await p.locator('#historyCard').waitFor();
+ };
  // body has a short colour transition (tints during brewing); read the target colour after it settles.
  const bg=async p=>{await p.waitForTimeout(600);return p.evaluate(()=>getComputedStyle(document.body).backgroundColor);};
 
@@ -34,33 +45,34 @@ let browser;
   await p.reload();assert.equal(await p.evaluate(()=>document.documentElement.dataset.mode),'light');
   await p.context().close();}
 
- // 2. Extraction preview open: Start/Stop and Reset stay on screen in a dock.
- {const p=await open();await nav(p,1);
-  assert.equal(await p.locator('.control-dock').count(),0);
-  await p.locator('.visual-details summary').click();await p.evaluate(()=>document.querySelector('.app-content').scrollTo(0,0));
+ // 2. The brewing toolbar remains available during scrolling and extraction preview.
+ {const p=await open();await brew(p);
   await p.locator('.control-dock').waitFor();
-  await p.locator('.dock-main').click();assert.equal((await p.locator('.dock-main').innerText()).trim(),'Stop');
-  await p.waitForTimeout(1200);await p.locator('.dock-main').click();assert.equal((await p.locator('.dock-main').innerText()).trim(),'Wznów');
+  await p.locator('.visual-details summary').click();
+  await p.locator('#app-content').evaluate(main=>main.scrollTo(0,main.scrollHeight));
+  await p.locator('#mainBtn').click();
+  await p.waitForTimeout(1200);
+  await p.locator('#brewPause').click();assert.equal((await p.locator('#mainBtn').innerText()).trim(),'Wznów');
   const box=await p.locator('.control-dock').boundingBox(),navBox=await p.locator('nav.bottom-nav:not([hidden])').boundingBox();assert(box.y+box.height<=navBox.y+1,'dock sits above the navigation');
-  await p.locator('.dock-reset').click();assert.equal(await p.locator('#bTime').innerText(),'0,0');
-  await p.locator('.visual-details summary').click();await p.waitForTimeout(100);assert.equal(await p.locator('.control-dock').count(),0);
+  await p.locator('#resetBtn').click();assert.equal(await p.locator('#bTime').innerText(),'0,0');
+  assert(await p.locator('#brewFinish').isVisible());
   await p.context().close();}
 
  // 3. After STOP the app asks for a rating; 4. a single history entry can be deleted.
- {const p=await open({},fastClock);await nav(p,1);
-  await p.click('#mainBtn');await p.waitForTimeout(800);await p.click('#mainBtn');
+ {const p=await open({},fastClock);await brew(p);
+  await p.click('#mainBtn');await p.waitForTimeout(800);await p.click('#brewPause');
   assert(await p.locator('#ratePrompt').isVisible(),'rating prompt after stop');
   await p.click('#ratePromptBtn');assert(await p.locator('#rateCard').isVisible());
   await p.locator('#stars button').nth(3).click();await p.locator('#tasteChips [data-t="ok"]').click();await p.click('#saveBtn');
-  await nav(p,1);await p.click('#resetBtn');assert(await p.locator('#ratePrompt').isHidden());
-  await nav(p,3);assert.equal(await p.locator('#hist .h').count(),1);
+  await brew(p);await p.click('#resetBtn');assert(await p.locator('#ratePrompt').isHidden());
+  await archive(p);assert.equal(await p.locator('#hist .h').count(),1);
   p.once('dialog',d=>d.accept());await p.locator('#hist .h-del').click();
   assert.equal(await p.locator('#hist .h').count(),0);
   assert.equal((await p.evaluate(()=>JSON.parse(localStorage.getItem('cremalab.iphone.v3')))).hist.length,0);
   await p.context().close();}
 
  // 5. A stop alert that passed while the screen was locked is shown on return.
- {const p=await open({},fastClock);await nav(p,1);
+ {const p=await open({},fastClock);await brew(p);
   await p.evaluate(()=>{window.__raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;});
   await p.click('#mainBtn');await p.waitForTimeout(2500);
   await p.evaluate(()=>{window.requestAnimationFrame=window.__raf;Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});
@@ -76,7 +88,7 @@ let browser;
   await p.reload();await p.waitForTimeout(500);
   await p.context().setOffline(true);await p.reload();
   await p.locator('#tabs button').first().waitFor({state:'attached'});
-  assert.equal(await p.locator('#tabs button').count(),6,'app starts offline');
+  assert.equal(await p.locator('#tabs button').count(),14,'app starts offline');
   await p.context().setOffline(false);await p.context().close();}
 
  // 7. Home: the guide button is visible without scrolling on a small phone.
@@ -87,7 +99,7 @@ let browser;
  // 8. Coffee database: name and package photo at rating, best settings on Kawa, "Twoje kawy" list.
  {const p=await open();
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANBAEB0fWA6QAAAABJRU5ErkJggg==','base64');
-  const rate=async(stars)=>{await nav(p,1);await p.click('#resetBtn');await p.click('#mainBtn');await p.waitForTimeout(400);await p.click('#mainBtn');await p.getByRole('button',{name:'Zakończ i oceń kawę'}).click();
+  const rate=async(stars)=>{await brew(p);await p.click('#resetBtn');await p.click('#mainBtn');await p.waitForTimeout(400);await p.click('#brewPause');await p.getByRole('button',{name:'Zakończ i oceń kawę'}).click();
    await p.click(`#stars [data-s="${stars}"]`);await p.click('#tasteChips [data-t="ok"]');await p.click('#bodyChips [data-b="ok"]');};
   await rate(5);await p.fill('#coffeeName','Hayb Brazylia');await p.click('#coffeeAdd');
   assert.equal(await p.locator('#coffeeChips button[aria-pressed="true"]').innerText(),'Hayb Brazylia');
@@ -96,14 +108,14 @@ let browser;
   await p.click('#saveBtn');
   // second rating: the coffee is offered as a chip and stays selected
   await rate(3);assert.equal(await p.locator('#coffeeChips button').count(),1);assert.equal(await p.locator('#coffeeChips button[aria-pressed="true"]').count(),1);await p.click('#saveBtn');
-  await nav(p,3);assert.equal(await p.locator('#hist .h-coffee').count(),2);assert.equal(await p.locator('#hist .h-thumb').count(),2);
+  await archive(p);assert.equal(await p.locator('#hist .h-coffee').count(),2);assert.equal(await p.locator('#hist .h-thumb').count(),2);
   assert.match(await p.locator('#coffees .cf').innerText(),/Hayb Brazylia[\s\S]*2 napary/);assert.equal(await p.locator('#coffees img.cf-thumb').count(),1);
-  await nav(p,0);assert(await p.locator('#coffeeRow').isVisible());assert.equal(await p.locator('#homeCoffee').inputValue()!=='',true);
+  await coffee(p);assert(await p.locator('#coffeeRow').isVisible());assert.equal(await p.locator('#homeCoffee').inputValue()!=='',true);
   assert.match(await p.locator('#coffeeHint').innerText(),/★★★★★/);
   const saved=await p.evaluate(()=>({c:JSON.parse(localStorage.getItem('cremalab.coffees.v1')),ph:Object.keys(JSON.parse(localStorage.getItem('cremalab.photos.v1'))).length,h:JSON.parse(localStorage.getItem('cremalab.iphone.v3')).hist.map(h=>h.coffee)}));
   assert.equal(saved.c.list.length,1);assert.equal(saved.ph,1);assert.deepEqual(saved.h,[saved.c.list[0].id,saved.c.list[0].id]);
   // The backup carries the coffee list and photos and restores them.
-  await nav(p,3);await p.locator('.backup summary').click();const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Eksportuj kopię'}).click()]);
+  await journal(p);await p.locator('.backup summary').click();const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Eksportuj kopię'}).click()]);
   const file=require('node:fs').readFileSync(await dl.path());
   await p.evaluate(()=>{localStorage.removeItem('cremalab.coffees.v1');localStorage.removeItem('cremalab.photos.v1');});
   p.once('dialog',d=>d.accept());await p.locator('.backup input[type="file"]').setInputFiles({name:'b.json',mimeType:'application/json',buffer:file});await p.waitForTimeout(800);

@@ -880,8 +880,9 @@ const DAY = 86400000;
 
 /** Validate saved data: unknown gear ids, wrong kinds, bad numbers and unknown task keys are dropped. */
 export function parseGear(raw: string | null): GearState {
+  if (raw === null) return { ...EMPTY_GEAR, grinder: '1zpresso-kultra', machine: 'lelit-anna', done: {}, every: {} };
   try {
-    const v: unknown = JSON.parse(raw || 'null');
+    const v: unknown = JSON.parse(raw);
     if (!v || typeof v !== 'object' || (v as { v?: unknown }).v !== 1) return { ...EMPTY_GEAR, done: {}, every: {} };
     const o = v as Record<string, unknown>;
     const pick = (id: unknown, kind: CoffeeGear['kind']) => typeof id === 'string' && gearById(id)?.kind === kind ? id : null;

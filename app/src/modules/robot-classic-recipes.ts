@@ -1,4 +1,5 @@
 export const classicRobotIds = ['tm5','tm7','monsieur','cookit','icoook','maxcook','cookeasy'] as const;
+export type ClassicRobotId = typeof classicRobotIds[number];
 export const classicRecipes = [
   {
     "id": "tomato",
@@ -13,9 +14,9 @@ export const classicRecipes = [
       "uk": "500 г помідорів; 300 мл бульйону; 1 цибулина; 15 г оливкової олії"
     },
     "instructions": {
-      "pl": "Posiekaj cebulę, zeszklij na oliwie, dodaj pomidory i bulion. Gotuj do miękkości, zmiksuj zgodnie z instrukcją urządzenia.",
-      "en": "Chop onion, soften in oil, add tomatoes and stock. Cook until tender and blend according to the appliance manual.",
-      "uk": "Подрібніть цибулю, припустіть в олії, додайте помідори й бульйон. Варіть до м'якості та збийте згідно з інструкцією приладу."
+      "pl": "Posiekaj cebulę, zeszklij na oliwie, dodaj pomidory i bulion. Gotuj w garnku do miękkości. Zdejmij z ognia, przestudź i zmiksuj blenderem zgodnie z jego instrukcją.",
+      "en": "Chop onion, soften in oil, add tomatoes and stock. Simmer in a pot until tender. Remove from the heat, let cool and blend following your blender manual.",
+      "uk": "Подрібніть цибулю, припустіть в олії, додайте помідори й бульйон. Варіть у каструлі до м’якості. Зніміть з вогню, дайте охолонути й подрібніть за інструкцією блендера."
     },
     "minutes": 30,
     "servings": 4
@@ -33,9 +34,9 @@ export const classicRecipes = [
       "uk": "600 г гарбуза; 400 мл бульйону; 1 цибулина; 15 г олії"
     },
     "instructions": {
-      "pl": "Pokrój dynię i cebulę, dodaj oliwę i bulion. Gotuj do miękkości, następnie zmiksuj bezpiecznie.",
-      "en": "Dice pumpkin and onion, add oil and stock. Cook until tender, then blend safely.",
-      "uk": "Наріжте гарбуз і цибулю, додайте олію та бульйон. Варіть до м'якості, потім безпечно збийте."
+      "pl": "Pokrój dynię i cebulę, dodaj oliwę i bulion. Gotuj w garnku do miękkości. Zdejmij z ognia i przestudź przed zmiksowaniem.",
+      "en": "Dice pumpkin and onion, add oil and stock. Simmer in a pot until tender. Remove from heat and let cool before blending.",
+      "uk": "Наріжте гарбуз і цибулю, додайте олію та бульйон. Варіть у каструлі до м’якості. Зніміть з вогню та дайте охолонути перед подрібненням."
     },
     "minutes": 35,
     "servings": 4
@@ -113,9 +114,9 @@ export const classicRecipes = [
       "uk": "400 г борошна; 250 мл води; 7 г сухих дріжджів; 8 г солі; 15 г олії"
     },
     "instructions": {
-      "pl": "Połącz składniki, wyrabiaj w trybie do ciasta w granicach instrukcji urządzenia. Odstaw na 60 min do wyrośnięcia.",
-      "en": "Combine ingredients and knead using the dough mode within appliance limits. Leave to rise for 60 min.",
-      "uk": "З'єднайте інгредієнти, замісіть у режимі тіста в межах інструкції приладу. Залиште на 60 хв для підйому."
+      "pl": "Połącz składniki, wyrabiaj ręcznie, aż ciasto będzie gładkie i sprężyste. Odstaw na 60 min do wyrośnięcia.",
+      "en": "Combine ingredients and knead by hand until smooth and elastic. Leave to rise for 60 min.",
+      "uk": "З'єднайте інгредієнти, вимісіть руками до гладкості й еластичності. Залиште на 60 хв для підйому."
     },
     "minutes": 75,
     "servings": 4
@@ -153,9 +154,9 @@ export const classicRecipes = [
       "uk": "240 г вареного нуту; 30 г тахіні; 20 мл лимонного соку; 30 мл води"
     },
     "instructions": {
-      "pl": "Zmiksuj składniki na pastę, w razie potrzeby zatrzymaj urządzenie i zgarnij masę ze ścianek.",
-      "en": "Blend into a paste; stop the appliance and scrape down the sides if needed.",
-      "uk": "Збийте до пасти; за потреби зупиніть прилад і зберіть масу зі стінок."
+      "pl": "Zmiksuj składniki na pastę, używając blendera zgodnie z instrukcją. Zatrzymaj ostrze przed zgarnięciem masy ze ścianek.",
+      "en": "Blend into a paste; follow your blender manual and stop the blade before scraping down the sides.",
+      "uk": "Збийте до пасти; дотримуйтеся інструкції блендера й зупиніть ніж перед тим, як зібрати масу зі стінок."
     },
     "minutes": 10,
     "servings": 4

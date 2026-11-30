@@ -1,3 +1,4 @@
+import { ClassicRobotRecipes, classicRobotOptions, isClassicRobot } from './ClassicRobotRecipes';
 import { useEffect, useRef, useState } from 'react';
 import { CookingTimeline } from './CookingTimeline';
 import { loadCookbook, useCookbookReady } from './cookbook-load';
@@ -67,7 +68,7 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
    <CookingTimeline plan={schedule(selected,0)} relative showSteps />
    <p>{t(selected.note)}</p>
    <p>{t('Alergeny')}: {info.allergens.length?info.allergens.map(a=>t(a)).join(', '):t('Sprawdź etykiety składników.')}</p>
-   <p className="hc-book-note">{t('Kcal są szacunkowe: suma energii składników podzielona przez liczbę porcji. Uwzględniają podany tłuszcz i dodatki. Marki produktów i rzeczywisty uzysk zmieniają wynik.')}</p>
+  <p className="hc-book-note">{t('Kcal są szacunkowe: suma energii składników podzielona przez liczbę porcji. Uwzględniają podany tłuszcz i dodatki. Marki produktów i rzeczywisty uzysk zmieniają wynik.')}</p>
    <button className="hc-primary" onClick={()=>start(selected)}>{getKitchen().recipe===selected.id?t('Otwórz plan gotowania'):t('Zaplanuj ten przepis')} →</button>
    {confirm&&<div className="hc-book-confirm" role="group" aria-label={t('Zmiana przepisu')}>
     <p>{t('Zastąpić obecny plan? Postęp przygotowania i timery tego gotowania zostaną usunięte. Pozostałe timery zostają.')}</p>
@@ -85,30 +86,34 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
    </details>
   </article>
  </section>;}
- const list=filterRecipes(filters,favourites,RECIPES,feedback);
+ const robotFilter=isClassicRobot(filters.device)?filters.device:null;
+ const list=robotFilter?[]:filterRecipes(filters,favourites,RECIPES,feedback);
  return <section className="screen hc-book" aria-label={t('Książka kucharska')}>
   <h2 ref={heading} tabIndex={-1}>{t('Wybierz przepis')}</h2>
   <p className="hc-book-intro">{RECIPES.length} {t('przepisów do codziennego gotowania. Wybierz danie, przygotuj składniki i gotuj z timerami.')}</p>
-  <div className="hc-book-sections" role="group" aria-label={t('Dział książki')}><button className="hc-ghost" aria-pressed={!filters.category} onClick={()=>change({category:''})}>{t('Wszystkie')}</button>{BOOK_CATEGORIES.map(c=><button key={c} className="hc-ghost" aria-pressed={filters.category===c} onClick={()=>change({category:filters.category===c?'':c})}>{t(c)}</button>)}</div>
+  {!robotFilter&&<div className="hc-book-sections" role="group" aria-label={t('Dział książki')}><button className="hc-ghost" aria-pressed={!filters.category} onClick={()=>change({category:''})}>{t('Wszystkie')}</button>{BOOK_CATEGORIES.map(c=><button key={c} className="hc-ghost" aria-pressed={filters.category===c} onClick={()=>change({category:filters.category===c?'':c})}>{t(c)}</button>)}</div>}
   <div className="hc-card hc-book-filters">
    <label className="hc-field"><span>{t('Szukaj przepisu lub składnika')}</span><input className="hc-input" type="search" aria-label={t('Szukaj przepisu lub składnika')} value={filters.query} onChange={e=>change({query:e.target.value})} placeholder={t('Np. kurczak, pierogi, tofu…')}/></label>
    <button type="button" className="hc-ghost hc-editorial-filter-toggle" aria-expanded={advanced} aria-controls="book-advanced-filters" onClick={()=>setAdvanced(v=>!v)}><span aria-hidden="true">☷</span> {t('Filtry i sortowanie')} {advanced?'−':'+'}</button>
    <div id="book-advanced-filters" className={'hc-editorial-advanced'+(advanced?' is-open':'')}>
+    <label className="hc-field"><span>{t('Urządzenie')}</span><select className="hc-input" aria-label={t('Urządzenie')} value={filters.device} onChange={e=>change({device:e.target.value})}><option value="">{t('Wszystkie')}</option>{BOOK_DEVICES.map(d=><option key={d} value={d}>{t(d)}</option>)}{classicRobotOptions.map(robot=><option key={robot.id} value={robot.id}>{robot.name}</option>)}</select></label>
+   {!robotFilter&&<>
    <div className="hc-book-filter-row">
     <label className="hc-field"><span>{t('Kuchnia')}</span><select className="hc-input" aria-label={t('Kuchnia')} value={filters.cuisine} onChange={e=>change({cuisine:e.target.value})}><option value="">{t('Wszystkie')}</option>{BOOK_CUISINES.map(c=><option key={c} value={c}>{t(c)}</option>)}</select></label>
     <label className="hc-field"><span>{t('Rodzaj posiłku')}</span><select className="hc-input" aria-label={t('Rodzaj posiłku')} value={filters.category} onChange={e=>change({category:e.target.value})}><option value="">{t('Wszystkie')}</option>{BOOK_CATEGORIES.map(c=><option key={c} value={c}>{t(c)}</option>)}</select></label>
    </div>
    <div className="hc-book-filter-row">
     <label className="hc-field"><span>{t('Dieta')}</span><select className="hc-input" aria-label={t('Dieta')} value={filters.diet} onChange={e=>change({diet:e.target.value})}><option value="">{t('Wszystkie')}</option>{BOOK_DIETS.map(d=><option key={d} value={d}>{t(d)}</option>)}</select></label>
-    <label className="hc-field"><span>{t('Urządzenie')}</span><select className="hc-input" aria-label={t('Urządzenie')} value={filters.device} onChange={e=>change({device:e.target.value})}><option value="">{t('Wszystkie')}</option>{BOOK_DEVICES.map(d=><option key={d} value={d}>{t(d)}</option>)}</select></label>
    </div>
    <label className="hc-field"><span>{t('Sortowanie')}</span><select className="hc-input" aria-label={t('Sortowanie')} aria-describedby="book-sort-help" value={filters.sort} onChange={e=>change({sort:e.target.value as BookSort})}>
     <option value="name">{t('Nazwa A–Z')}</option><option value="time">{t('Najkrótszy czas')}</option><option value="kcal">{t('Najmniej kcal na porcję')}</option><option value="kcal-desc">{t('Najwięcej kcal na porcję')}</option><option value="rating">{t('Najwyżej ocenione')}</option><option value="health">{t('Więcej składników roślinnych')}</option><option value="difficulty">{t('Najłatwiejsze')}</option><option value="cooked">{t('Najczęściej przygotowywane')}</option><option value="recent">{t('Ostatnio przygotowywane')}</option>
    </select><small id="book-sort-help">{t('Ulubione zawsze na początku listy.')}</small></label>
    <div className="hc-book-filter-row"><label className="hc-field"><span>{t('Trudność')}</span><select className="hc-input" value={filters.difficulty||''} onChange={e=>change({difficulty:e.target.value})}><option value="">{t('Wszystkie')}</option>{['Łatwy','Średni','Zaawansowany'].map((x,i)=><option key={x} value={i+1}>{t(x)}</option>)}</select></label><label className="hc-field"><span>{t('Wskaźnik składników')}</span><select className="hc-input" value={filters.health||''} onChange={e=>change({health:e.target.value})}><option value="">{t('Wszystkie')}</option><option value="green">{t('Więcej roślin')}</option><option value="moderate">{t('Umiarkowanie')}</option><option value="occasional">{t('Okazjonalnie')}</option></select></label></div>
+   </>}
    </div>
-   <div className="hc-book-switches"><button className="hc-ghost" aria-pressed={!!filters.ratedOnly} onClick={()=>change({ratedOnly:!filters.ratedOnly})}>{t('Ocenione')}</button><button className="hc-ghost" aria-pressed={filters.quick} onClick={()=>change({quick:!filters.quick})}>{t('Do 30 min')}</button><button className="hc-ghost" aria-pressed={filters.favouritesOnly} onClick={()=>change({favouritesOnly:!filters.favouritesOnly})}>★ {t('Ulubione')} ({favourites.length})</button></div>
+   {!robotFilter&&<div className="hc-book-switches"><button className="hc-ghost" aria-pressed={!!filters.ratedOnly} onClick={()=>change({ratedOnly:!filters.ratedOnly})}>{t('Ocenione')}</button><button className="hc-ghost" aria-pressed={filters.quick} onClick={()=>change({quick:!filters.quick})}>{t('Do 30 min')}</button><button className="hc-ghost" aria-pressed={filters.favouritesOnly} onClick={()=>change({favouritesOnly:!filters.favouritesOnly})}>★ {t('Ulubione')} ({favourites.length})</button></div>}
   </div>
+  {robotFilter?<ClassicRobotRecipes robotId={robotFilter} query={filters.query}/>:<>
   <p role="status">{t('Wyniki')}: {list.length} / {RECIPES.length}</p>
   {!list.length&&<div className="hc-card"><p>{t('Brak pasujących przepisów. Zmień filtry lub dodaj przepisy do ulubionych.')}</p><button className="hc-ghost" onClick={()=>change({...EMPTY_FILTERS})}>{t('Wyczyść filtry')}</button></div>}
   <p className="hc-health-legend"><span><i className="hc-health-dot green"/>{t("Więcej roślin")}</span><span><i className="hc-health-dot moderate"/>{t("Umiarkowanie")}</span><span><i className="hc-health-dot occasional"/>{t("Okazjonalnie")}</span><small>{t("Orientacyjna ocena składników, nie pełna wartość odżywcza.")}</small></p><div className="hc-book-grid">{list.slice(0,limit).map(r=><article key={r.id} className="hc-card hc-book-card">
@@ -118,6 +123,7 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
    <p className="hc-book-review"><span>{feedback[r.id]?.rating?'★ '+feedback[r.id].rating+'/5':t('Bez oceny')}</span><span>{t(difficultyLabel(r))}</span>{!!feedback[r.id]?.count&&<span>{feedback[r.id].count}× {t('Przygotowano')}</span>}</p>
   </article>)}</div>
   {list.length>limit&&<button className="hc-primary" onClick={()=>setLimit(n=>{rememberedLimit=n+20;return rememberedLimit;})}>{t('Pokaż kolejne 20')}</button>}
+  </>}
   <p className="hc-book-note">{t('Kcal i czasy są orientacyjne. Przepisy nie zostały przetestowane na fizycznych urządzeniach. Większe ilości mogą wymagać kilku partii i dłuższego czasu.')}</p>
  </section>;
 }
