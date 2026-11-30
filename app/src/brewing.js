@@ -853,8 +853,8 @@ function events(d){
   if(d.lab||custom){
     add(brewLength(d),'done',ct(stageNames[d.lab?.kind==='tasting'?'taste':'finish']),ct(labTip));
   }else if(d.k==='espresso'){
-    add(d.w0,'near','Okno ekstrakcji','Patrz na wagę: cel '+num(d.water)+' g','Okno. Patrz na wagę');
-    add(mid,'stop','Zatrzymaj pompę','Napój ≈ '+num(d.water)+' g · PUMP w dół','Zatrzymaj ekstrakcję');
+    add(d.w0,'near','Okno ekstrakcji',translate('Patrz na wagę: cel')+' '+num(d.water)+' g','Okno. Patrz na wagę');
+    add(mid,'stop','Zatrzymaj pompę',translate('Napój')+' ≈ '+num(d.water)+' g · '+translate('PUMP w dół'),'Zatrzymaj ekstrakcję');
     add(d.w1,'over','Za długo!','Zatrzymaj teraz. Następnym razem zmiel grubiej','Za długo, zatrzymaj');
   }else if(d.k==='aeropress'){
     add(d.w0-10,'near','Za 10 s prasowanie','Przygotuj dłonie na tłoku','Za dziesięć sekund prasowanie');
@@ -883,7 +883,7 @@ function checkAlerts(d){
   let missed=null;
   events(d).forEach(ev=>{ const id=ev.k+'@'+ev.t.toFixed(1); if(fired[id]||el<ev.t) return; fired[id]=1; if(el<ev.t+3) fire(ev); else if(ev.k!=='step') missed=ev; });
   // Screen lock or app switch: rAF pauses, so show the latest important moment that passed.
-  if(missed) fire(Object.assign({},missed,{sub:'POMINIĘTY ALERT',hint:'Spóźnienie: '+mss(el-missed.t)+'. '+(missed.hint||'')}));
+  if(missed) fire(Object.assign({},missed,{sub:'POMINIĘTY ALERT',hint:translate('Spóźnienie:')+' '+mss(el-missed.t)+'. '+translate(missed.hint||'')}));
 }
 function resetAlerts(){shotCounted=false; fired={}; clearTint(); $('flash').hidden=true;}
 function clearRun(){

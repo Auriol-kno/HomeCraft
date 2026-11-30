@@ -8,7 +8,7 @@ import { bookInfo, BOOK_CATEGORIES, BOOK_CUISINES, BOOK_DIETS, BOOK_DEVICES, EMP
 import { toggleBookFavourite, useBookFavourites, useBookFeedback, rateBookRecipe, recordBookCooking } from './cookbook-store';
 import { getKitchen, selectKitchenRecipe } from './kitchen-store';
 import { actOn, useTimers } from './timers';
-import { t } from './en';
+import { t, moduleLanguage } from './en';
 import './cookbook.css';
 let rememberedFilters = {...EMPTY_FILTERS};
 let rememberedLimit = 20;
@@ -87,7 +87,7 @@ function CookbookBook({onPlan}:{onPlan:()=>void}){
   </article>
  </section>;}
  const robotFilter=isClassicRobot(filters.device)?filters.device:null;
- const list=robotFilter?[]:filterRecipes(filters,favourites,RECIPES,feedback);
+ const list=robotFilter?[]:filterRecipes(filters,favourites,RECIPES,feedback,moduleLanguage());
  return <section className="screen hc-book" aria-label={t('Książka kucharska')}>
   <h2 ref={heading} tabIndex={-1}>{t('Wybierz przepis')}</h2>
   <p className="hc-book-intro">{RECIPES.length} {t('przepisów do codziennego gotowania. Wybierz danie, przygotuj składniki i gotuj z timerami.')}</p>

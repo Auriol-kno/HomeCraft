@@ -18,33 +18,33 @@ function TeaCard({ tea, ml, onTimer }: { tea: Tea; ml: number; onTimer: () => vo
   const [info, setInfo] = useState(false);
   const g = leafGrams(tea.g100, ml), sp = teaspoons(g);
   return <details className="details-card hc-tea">
-    <summary><span><small className="hc-tag">{t(tea.c)}</small> <b>{tea.n}</b><em>{t(tea.line)}</em></span> <span>+</span></summary>
+    <summary><span><small className="hc-tag">{t(tea.c)}</small> <b>{t(tea.n)}</b><em>{t(tea.line)}</em></span> <span>+</span></summary>
     <div className="hc-brew" aria-label={t('Parametry parzenia')}>
       <div><small>{t('Woda')}</small><b>{tea.temp} °C</b></div>
       <div><small>{t('Liście')}</small><b>{g} g</b><span>≈ {sp} {t('łyżeczki')}</span></div>
       <div><small>{t('Zalania')}</small><b>{tea.steps.length}×</b></div>
     </div>
     <div className="hc-infs" role="group" aria-label={t('Czasy zalewania')}>
-      {tea.steps.map((s, i) => <button key={i} className="hc-tea-time" aria-label={`${t('Ustaw timer')} ${tea.n} ${fmt(s)}`}
-        onClick={() => { setPreset({ sec: s, name: tea.n, meta: `${tea.temp} °C · ${g} g` }); onTimer(); }}>
+      {tea.steps.map((s, i) => <button key={i} className="hc-tea-time" aria-label={`${t('Ustaw timer')} ${t(tea.n)} ${fmt(s)}`}
+        onClick={() => { setPreset({ sec: s, name: t(tea.n), meta: `${tea.temp} °C · ${g} g` }); onTimer(); }}>
         {tea.stepLabel ? t(tea.stepLabel) : `${i + 1}.`} ⏱ {fmt(s)}</button>)}
     </div>
     <p className="subtle">{t('Dotknięcie czasu ustawia go w minutniku. Jeśli opakowanie podaje inne wartości, trzymaj się opakowania.')}</p>
     {tea.ox && <Oxidation range={tea.ox} />}
     <button className="hc-info-btn" aria-expanded={info} onClick={() => setInfo(v => !v)}>{info ? t('Zwiń informacje') : t('Info i ciekawostki')}</button>
     {info && <div className="hc-tea-info">
-      <h3 className="hc-h3">{t('Czym jest')}</h3><p>{tea.what}</p>
+      <h3 className="hc-h3">{t('Czym jest')}</h3><p>{t(tea.what)}</p>
       <h3 className="hc-h3">{t('Jak powstaje')}</h3>
-      <ol className="hc-steps">{tea.how.map(h => <li key={h}><p>{h}</p></li>)}</ol>
-      <h3 className="hc-h3">{t('Dlaczego tak smakuje')}</h3><p>{tea.why}</p>
+      <ol className="hc-steps">{tea.how.map(h => <li key={h}><p>{t(h)}</p></li>)}</ol>
+      <h3 className="hc-h3">{t('Dlaczego tak smakuje')}</h3><p>{t(tea.why)}</p>
       <dl className="hc-facts">
-        <div><dt>{t('Pochodzenie')}</dt><dd>{tea.origin}</dd></div>
-        <div><dt>{t('Smak')}</dt><dd>{tea.taste}</dd></div>
+        <div><dt>{t('Pochodzenie')}</dt><dd>{t(tea.origin)}</dd></div>
+        <div><dt>{t('Smak')}</dt><dd>{t(tea.taste)}</dd></div>
         <div><dt>{t('Kofeina')}</dt><dd>{t(tea.caffeine)}</dd></div>
       </dl>
       <h3 className="hc-h3">{t('Ciekawostki')}</h3>
-      <ul className="hc-ing">{tea.trivia.map(x => <li key={x}>{x}</li>)}</ul>
-      {tea.tips.map(x => <p key={x} className="hc-tip">{x}</p>)}
+      <ul className="hc-ing">{tea.trivia.map(x => <li key={x}>{t(x)}</li>)}</ul>
+      {tea.tips.map(x => <p key={x} className="hc-tip">{t(x)}</p>)}
     </div>}
   </details>;
 }
@@ -53,7 +53,7 @@ function TeaCard({ tea, ml, onTimer }: { tea: Tea; ml: number; onTimer: () => vo
 export function TeaScreen({ onTimer }: { onTimer: () => void }) {
   const [cat, setCat] = useState<string>('Wszystkie'), [q, setQ] = useState(''), [ml, setMl] = useState(250), [guide, setGuide] = useState(false);
   const nq = norm(q.trim());
-  const list = TEAS.filter(x => (cat === 'Wszystkie' || x.c === cat) && (!nq || norm(`${x.n} ${x.c} ${x.taste} ${x.origin}`).includes(nq)));
+  const list = TEAS.filter(x => (cat === 'Wszystkie' || x.c === cat) && (!nq || norm([x.n,x.c,x.taste,x.origin].map(value=>t(value)).join(' ')).includes(nq)));
   const catInfo = cat !== 'Wszystkie' ? TEA_CATEGORY_INFO[cat as keyof typeof TEA_CATEGORY_INFO] : null;
   return <section className="screen" aria-label={t('Herbata')}>
     <p className="subtle">{t('Rodzaje herbat i naparów: jak powstają, czym się różnią i jak je zaparzyć. Dotknij czasu, żeby ustawić go w minutniku.')}</p>

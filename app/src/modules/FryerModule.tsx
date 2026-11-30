@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { t } from './en';
+import { t, moduleLanguage } from './en';
 import { CookingTimeline } from './CookingTimeline';
 import { dishTimeline } from './timeline-data';
 import { DISHES, FRYER_PREHEAT_SECONDS, FRYER_CATEGORIES, FRYER_RULES, MODES, MODE_ORDER, SAFE_TEMPS, fmtMin, norm, type Dish } from './fryer-data';
@@ -64,7 +64,8 @@ export function FryerModule({ active, tab, onTab, onPlan }: { active: boolean; t
   const main = useRef<HTMLElement>(null);
   useEffect(() => { if (active) { main.current?.scrollTo(0, 0); main.current?.querySelector('h1')?.focus({preventScroll:true}); } }, [active]);
   const toggleFav = (id: string) => setFavs(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); try { localStorage.setItem(favKey, JSON.stringify([...n])); } catch { /* ignore */ } return n; });
-  const list = useMemo(() => { const nq = norm(q.trim()); return DISHES.filter(d => (cat === 'Wszystkie' || d.c === cat) && (!favOnly || favs.has(d.id)) && (!nq || norm(d.n + ' ' + d.c).includes(nq))); }, [cat, q, favOnly, favs]);
+  const language = moduleLanguage();
+  const list = useMemo(() => { const nq = norm(q.trim()); return DISHES.filter(d => (cat === 'Wszystkie' || d.c === cat) && (!favOnly || favs.has(d.id)) && (!nq || norm([d.n,d.c].map(value=>t(value)).join(' ')).includes(nq))); }, [cat, q, favOnly, favs, language]);
   const dish = open ? DISHES.find(d => d.id === open) : undefined;
   useEffect(() => { if (!active) setOpen(null); }, [active]);
   const heading = tab === 'dishes' ? [device.short.toUpperCase(), 'Air Fryer'] : tab === 'timers' ? ['TIMERY', 'Czas na potrząśnięcie'] : ['ZASADY', 'Zasady używania'];

@@ -1,0 +1,32 @@
+name: Localization Audit
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate recipe coverage report
+        run: node --experimental-strip-types tests/recipe-localization-audit.mjs > audit-report.json
+      - name: Summarize coverage
+        run: |
+          node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync('audit-report.json','utf8'));
+          for (const [lang,r] of Object.entries(report)) {
+            console.log('### '+lang.toUpperCase()+' — '+r.coveragePercent.toFixed(2)+'%');
+            console.log('Complete recipes: '+r.completeRecipes+'/600; missing fields: '+r.missing+'; distinct exceptions: '+r.exceptions.length+'; number differences: '+r.numberMismatches.length);
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: localization-audit
+          path: audit-report.json
+          if-no-files-found: error
