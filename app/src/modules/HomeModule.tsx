@@ -1,4 +1,5 @@
 import { RobotPicker, RobotNotice, useRobot } from './RobotDevice';
+import { robotClassicRecipes } from './robot-classic-recipes';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from './en';
 import { cToF, convert, EGG_BOIL, EGG_OTHER, EGG_SIZES, EGG_START, EGG_STEAM, EGG_TIPS, eggSeconds, fToC, FOODS, FOOD_CATEGORIES, INGREDIENTS, kitchenGrams, METHODS, ML, num, OVEN_C, OVEN_NOTES, UNITS, type EggMethod, type MethodId, type Unit } from './home-data';
@@ -105,7 +106,7 @@ function Thermomix({ onTimer, view, onView }: { onTimer: () => void; view: Therm
   const robot=useRobot();
   const nq = norm(q.trim());
   const list = TM_RECIPES.filter(r => (cat === 'Wszystkie' || r.c === cat) && (!nq || norm(r.n + ' ' + r.c + ' ' + r.ing.join(' ')).includes(nq)));
-  if(robot.id!=='tm6')return <section className="screen" aria-label={t('Robot kuchenny')}><RobotPicker/>{view==='timers'?<TimersScreen/>:<RobotNotice/>}</section>;
+  if(robot.id!=='tm6')return <section className="screen" aria-label={t('Robot kuchenny')}><RobotPicker/>{view==='timers'?<TimersScreen/>:view==='recipes'&&robotClassicRecipes.some(r=>r.robotId===robot.id)?<ClassicRobotRecipes robotId={robot.id}/>:<RobotNotice/>}</section>;
   return <section className="screen" aria-label={t('Thermomix')}><RobotPicker/>
     {view === 'timers' && <div aria-label={t('Timery Thermomix')}><TimersScreen /></div>}
     {view === 'rules' && <div aria-label={t('Zasady używania')} className="hc-card"><h3 className="hc-h3">{t('Zasady używania')}</h3><table className="hc-table"><tbody>{TM_RULES.map(([a, b]) => <tr key={a}><td>{t(a)}</td><td className="left">{t(b)}</td></tr>)}</tbody></table></div>}
@@ -197,4 +198,10 @@ export function HomeModule({ active, tab, thermomixView, onThermomixView, onTab,
       {tab === 'timers' && active && <section className="screen" aria-label={t('Timery')}><button className="hc-book-entry" onClick={() => onTab('recipes')}><span>📖</span><span><b>{t('Książka kucharska')}</b><small>{t('600 przepisów, diety, ulubione i kcal na porcję')}</small></span><span>→</span></button>{onPlan && <PlanCta onOpen={onPlan} />}<TimersScreen /></section>}
     </main>
   </>;
+}
+
+function ClassicRobotRecipes({robotId}:{robotId:string}){
+ const lang=document.documentElement.lang==='uk'?'uk':document.documentElement.lang==='en'?'en':'pl';
+ const labels={pl:{warning:'Przepisy ogólne — nastawy modelu niezweryfikowane. Stosuj instrukcję producenta, nie przekraczaj limitów naczynia i zachowaj ostrożność przy gorących płynach.',ingredients:'Składniki',steps:'Przygotowanie',servings:'porcji'},en:{warning:'General recipes — model settings not verified. Follow the manufacturer manual, observe fill limits and take care with hot liquids.',ingredients:'Ingredients',steps:'Preparation',servings:'servings'},uk:{warning:'Загальні рецепти — налаштування моделі не перевірені. Дотримуйтеся інструкції виробника, меж наповнення та обережності з гарячими рідинами.',ingredients:'Інгредієнти',steps:'Приготування',servings:'порцій'}}[lang];
+ return <div><p className="subtle">{labels.warning}</p>{robotClassicRecipes.filter(r=>r.robotId===robotId).map(r=><details className="hc-card" key={r.id}><summary><strong>{r.title[lang]}</strong> · {r.minutes} min · {r.servings} {labels.servings}</summary><h3 className="hc-h3">{labels.ingredients}</h3><ul>{r.ingredients[lang].split('; ').map(x=><li key={x}>{x}</li>)}</ul><h3 className="hc-h3">{labels.steps}</h3><p>{r.instructions[lang]}</p></details>)}</div>;
 }
