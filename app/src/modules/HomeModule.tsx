@@ -75,7 +75,7 @@ function Eggs({ onTimer }: { onTimer: () => void }) {
 function Cooking({ onTimer }: { onTimer: () => void }) {
   const [method, setMethod] = useState<MethodId | 'all'>('all'), [cat, setCat] = useState('Wszystkie'), [q, setQ] = useState('');
   const nq = norm(q.trim());
-  const list = FOODS.filter(f => (cat === 'Wszystkie' || f.c === cat) && (method === 'all' || f.ways[method]) && (!nq || norm(f.n + ' ' + f.c).includes(nq)));
+  const list = FOODS.filter(f => (cat === 'Wszystkie' || f.c === cat) && (method === 'all' || f.ways[method]) && (!nq || norm([f.n,f.c].map(value=>t(value)).join(' ')).includes(nq)));
   const hint = METHODS.find(m => m.id === method)?.hint;
   return <section className="screen" aria-label={t('Gotowanie')}>
     <input className="hc-input" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t('Szukaj: ryż, brokuł, kasza…')} aria-label={t('Szukaj produktu')} autoComplete="off" />
@@ -105,7 +105,7 @@ function Thermomix({ onTimer, view, onView }: { onTimer: () => void; view: Therm
   const [cat, setCat] = useState<string>('Wszystkie'), [q, setQ] = useState('');
   const robot=useRobot();
   const nq = norm(q.trim());
-  const list = TM_RECIPES.filter(r => (cat === 'Wszystkie' || r.c === cat) && (!nq || norm(r.n + ' ' + r.c + ' ' + r.ing.join(' ')).includes(nq)));
+  const list = TM_RECIPES.filter(r => (cat === 'Wszystkie' || r.c === cat) && (!nq || norm([r.n,r.c,...r.ing].map(value=>t(value)).join(' ')).includes(nq)));
   if(robot.id!=='tm6')return <section className="screen" aria-label={t('Robot kuchenny')}><RobotPicker/>{view==='timers'?<TimersScreen/>:view==='recipes'&&isClassicRobot(robot.id)?<ClassicRobotRecipes robotId={robot.id}/>:<RobotNotice/>}</section>;
   return <section className="screen" aria-label={t('Thermomix')}><RobotPicker/>
     {view === 'timers' && <div aria-label={t('Timery Thermomix')}><TimersScreen /></div>}
@@ -138,7 +138,7 @@ function Measures() {
   const value = parseFloat(amount.replace(',', '.'));
   const out = Number.isFinite(value) && value >= 0 ? convert(item, value, unit) : null;
   const nq = norm(q.trim());
-  const rows = INGREDIENTS.filter(i => !nq || norm(i.n).includes(nq));
+  const rows = INGREDIENTS.filter(i => !nq || norm(t(i.n)).includes(nq));
   const [celsius, setCelsius] = useState('180');
   const c = parseFloat(celsius.replace(',', '.'));
   return <section className="screen" aria-label={t('Miarki')}>
