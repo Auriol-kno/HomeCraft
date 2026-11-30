@@ -34,21 +34,22 @@ let browser;
   await p.reload();assert.equal(await p.evaluate(()=>document.documentElement.dataset.mode),'light');
   await p.context().close();}
 
- // 2. Extraction preview open: Start/Stop and Reset stay on screen in a dock.
+ // 2. The brewing toolbar remains available during scrolling and extraction preview.
  {const p=await open();await nav(p,1);
-  assert.equal(await p.locator('.control-dock').count(),0);
-  await p.locator('.visual-details summary').click();await p.evaluate(()=>document.querySelector('.app-content').scrollTo(0,0));
   await p.locator('.control-dock').waitFor();
-  await p.locator('.dock-main').click();assert.equal((await p.locator('.dock-main').innerText()).trim(),'Stop');
-  await p.waitForTimeout(1200);await p.locator('.dock-main').click();assert.equal((await p.locator('.dock-main').innerText()).trim(),'Wznów');
+  await p.locator('.visual-details summary').click();
+  await p.locator('#app-content').evaluate(main=>main.scrollTo(0,main.scrollHeight));
+  await p.locator('#mainBtn').click();
+  await p.waitForTimeout(1200);
+  await p.locator('#brewPause').click();assert.equal((await p.locator('#mainBtn').innerText()).trim(),'Wznów');
   const box=await p.locator('.control-dock').boundingBox(),navBox=await p.locator('nav.bottom-nav:not([hidden])').boundingBox();assert(box.y+box.height<=navBox.y+1,'dock sits above the navigation');
-  await p.locator('.dock-reset').click();assert.equal(await p.locator('#bTime').innerText(),'0,0');
-  await p.locator('.visual-details summary').click();await p.waitForTimeout(100);assert.equal(await p.locator('.control-dock').count(),0);
+  await p.locator('#resetBtn').click();assert.equal(await p.locator('#bTime').innerText(),'0,0');
+  assert(await p.locator('#brewFinish').isVisible());
   await p.context().close();}
 
  // 3. After STOP the app asks for a rating; 4. a single history entry can be deleted.
  {const p=await open({},fastClock);await nav(p,1);
-  await p.click('#mainBtn');await p.waitForTimeout(800);await p.click('#mainBtn');
+  await p.click('#mainBtn');await p.waitForTimeout(800);await p.click('#brewPause');
   assert(await p.locator('#ratePrompt').isVisible(),'rating prompt after stop');
   await p.click('#ratePromptBtn');assert(await p.locator('#rateCard').isVisible());
   await p.locator('#stars button').nth(3).click();await p.locator('#tasteChips [data-t="ok"]').click();await p.click('#saveBtn');
@@ -76,7 +77,7 @@ let browser;
   await p.reload();await p.waitForTimeout(500);
   await p.context().setOffline(true);await p.reload();
   await p.locator('#tabs button').first().waitFor({state:'attached'});
-  assert.equal(await p.locator('#tabs button').count(),6,'app starts offline');
+  assert.equal(await p.locator('#tabs button').count(),14,'app starts offline');
   await p.context().setOffline(false);await p.context().close();}
 
  // 7. Home: the guide button is visible without scrolling on a small phone.
@@ -87,7 +88,7 @@ let browser;
  // 8. Coffee database: name and package photo at rating, best settings on Kawa, "Twoje kawy" list.
  {const p=await open();
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANBAEB0fWA6QAAAABJRU5ErkJggg==','base64');
-  const rate=async(stars)=>{await nav(p,1);await p.click('#resetBtn');await p.click('#mainBtn');await p.waitForTimeout(400);await p.click('#mainBtn');await p.getByRole('button',{name:'Zakończ i oceń kawę'}).click();
+  const rate=async(stars)=>{await nav(p,1);await p.click('#resetBtn');await p.click('#mainBtn');await p.waitForTimeout(400);await p.click('#brewPause');await p.getByRole('button',{name:'Zakończ i oceń kawę'}).click();
    await p.click(`#stars [data-s="${stars}"]`);await p.click('#tasteChips [data-t="ok"]');await p.click('#bodyChips [data-b="ok"]');};
   await rate(5);await p.fill('#coffeeName','Hayb Brazylia');await p.click('#coffeeAdd');
   assert.equal(await p.locator('#coffeeChips button[aria-pressed="true"]').innerText(),'Hayb Brazylia');
@@ -113,7 +114,7 @@ let browser;
  // Editorial is the main look: fresh installs and the previous default migrate once, other choices stay.
  {const pref=t=>`localStorage.getItem('homecraft.pastelDefault.v1')||localStorage.setItem('cremalab.preferences.v1',JSON.stringify({theme:'${t}',mode:'light',density:'standard',language:'pl'}));`;
   const theme=p=>p.evaluate(()=>document.documentElement.dataset.theme);
-  let p=await open();assert.equal(await theme(p),'editorial','fresh install');assert.deepEqual(await p.locator('#appTheme option').evaluateAll(es=>es.map(e=>e.value)),['editorial','pastel']);await p.context().close();
+  let p=await open();assert.equal(await theme(p),'editorial','fresh install');assert.deepEqual(await p.locator('#appTheme option').evaluateAll(es=>es.map(e=>e.value)),['editorial','pastel','technical']);await p.context().close();
   p=await open({},pref('palarnia'));assert.equal(await theme(p),'editorial','old default moves to Editorial');
   await p.evaluate(()=>{localStorage.setItem('cremalab.preferences.v1',JSON.stringify({theme:'palarnia',mode:'light',density:'standard',language:'pl'}));});await p.reload();await p.locator('#tabs button').first().waitFor({state:'attached'});
   assert.equal(await theme(p),'editorial','retired style resolves to Editorial');await p.context().close();

@@ -1,8 +1,9 @@
+import { coffeeText as ct } from './coffee-lab-language';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KEvent, type PointerEvent as PEvent } from 'react';
 import { t } from './en';
 import { actOn, addTimer, clearPreset, clock, peekPreset, remaining, unlockAudio, useTick, useTimers, type KTimer } from './timers';
 
-const R = 112, C = 2 * Math.PI * R;
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const MAX = 99 * 60 + 59;
 
@@ -44,11 +45,12 @@ function Dial({ value, onChange, children }: { value: number; onChange: (sec: nu
     if (id === 's') onChange(clampSec(value + step));
     else onChange(clampSec(value + step * 60));
   };
-  return <div className="hc-dial">
+  return <div className="hc-dial editable-clock">
     <svg ref={svg} viewBox="0 0 280 280" role="group" aria-label={t('Pokrętło czasu')}
       onPointerDown={e => { active.current = pick(e); (e.target as Element).setPointerCapture?.(e.pointerId); drag(e, active.current, true); }}
       onPointerMove={e => { if (active.current) drag(e, active.current); }} onPointerUp={() => { active.current = null; }} onPointerCancel={() => { active.current = null; }}>
-      <circle cx="140" cy="140" r="138" className="d-face" />
+      <circle cx="140" cy="140" r="137" className="d-face" />
+      <circle cx="140" cy="140" r="135" className="dial-detail" />
       {RINGS.map(ring => {
         const val = p[ring.id], frac = (ring.id === 'm' ? val % 60 : val) / 60, C2 = 2 * Math.PI * ring.r, [kx, ky] = polar(ring.r, frac);
         return <g key={ring.id} className={'d-ring d-' + ring.id} role="slider" tabIndex={0} aria-label={t(ring.label)} aria-valuemin={0} aria-valuemax={ring.max} aria-valuenow={val} aria-valuetext={`${val} ${ring.unit}`} onKeyDown={e => key(e, ring.id)}>
@@ -91,6 +93,11 @@ function TimerCard({ tm }: { tm: KTimer }) {
   </div>;
 }
 
+const DIAL_TIMER_KEY = 'homecraft.dialTimer.v1';
+function readDialTimer() {
+  try { return sessionStorage.getItem(DIAL_TIMER_KEY); } catch { return null; }
+}
+
 const PRE = [0, 10, 30, 60, 120];
 const QUICK = [1, 3, 5, 10, 15, 20, 30, 45];
 
@@ -100,9 +107,15 @@ function Minutnik() {
   const [pre0] = useState(peekPreset);
   useEffect(() => { clearPreset(); }, []);
   const [sec, setSec] = useState(pre0 ? Math.min(MAX, pre0.sec) : 600), [name, setName] = useState(pre0?.name || ''), [err, setErr] = useState('');
-  const [runId, setRunId] = useState<string | null>(null);
+  const [runId, setRunId] = useState<string | null>(() => pre0 ? null : readDialTimer());
+  useEffect(() => {
+    try {
+      if (runId) sessionStorage.setItem(DIAL_TIMER_KEY, runId);
+      else sessionStorage.removeItem(DIAL_TIMER_KEY);
+    } catch { /* The shared timers still persist in local storage. */ }
+  }, [runId]);
   const cur = timers.find(x => x.id === runId);
-  const shown = cur ? Math.max(0, Math.ceil(remaining(cur))) : sec;
+  const shown = cur ? cur.done ? 0 : Math.max(0, Math.ceil(remaining(cur))) : sec;
   const [half, setHalf] = useState(false), [pre, setPre] = useState(0), [rep, setRep] = useState(1), [sound, setSound] = useState(true), [vib, setVib] = useState(true);
   const { m, s } = parts(shown);
   const adj = (d: number) => setSec(v => Math.min(MAX, Math.max(0, v + d)));
@@ -114,53 +127,63 @@ function Minutnik() {
     setRunId(id);
     setName('');
   };
+  const endTimer = () => {
+    if (cur) actOn(cur.id, cur.done ? 'ack' : 'del');
+    setRunId(null);
+  };
+  const reset = () => {
+    if (cur) setSec(Math.min(MAX, cur.total));
+    else setSec(0);
+    endTimer();
+    setErr('');
+  };
   return <div className="hc-stack">
-    <div className="hc-card hc-setter">
-      <Dial value={shown} onChange={v => { if (!cur) setSec(v); }}>
-        {!cur ? <>
-          <button type="button" className="hc-start-big" aria-label={t('Uruchom timer')} onClick={() => { unlockAudio(); start(); }}>
-            <b className="hc-dial-time">{pad(m)}:{pad(s)}</b>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-            <span>START</span>
-          </button>
-          <button type="button" className="hc-dc rst" aria-label={t('Zeruj')} onClick={() => { setSec(0); setErr(''); }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" /></svg></button>
-        </> : <>
-          <b className="hc-dial-time">{pad(m)}:{pad(s)}</b>
-          <span>{cur.done ? t('koniec') : cur.paused ? t('pauza') : t('odlicza')}</span>
-          <div className="hc-dial-ctl">
-            <button type="button" className="hc-dc" aria-label={t('Zeruj timer')} onClick={() => { actOn(cur.id, 'del'); setRunId(null); }}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" /></svg></button>
-            <button type="button" className="hc-dc main" aria-label={cur.done ? t('OK, wyłącz') : cur.paused ? t('Wznów') : t('Pauza')}
-              onClick={() => { unlockAudio(); if (cur.done) { actOn(cur.id, 'ack'); setRunId(null); } else actOn(cur.id, 'pause'); }}>
-              {!cur.done && !cur.paused
-                ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
-                : cur.done ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
-                : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" className="fill" /></svg>}
-            </button>
-          </div>
-        </>}
-      </Dial>
-      <div className="hc-legend" aria-hidden="true"><span><i style={{ background: 'var(--cool)' }} />{t('Sekundy')} ({t('zewnętrzny')})</span><span><i style={{ background: 'var(--accent)' }} />{t('Minuty')} ({t('wewnętrzny')})</span></div>
-      <div className="hc-fine" role="group" aria-label={t('Dokładny czas')}>
-        <button type="button" onClick={() => adj(-60)} aria-label="−1 min">−1m</button><button type="button" onClick={() => adj(-10)} aria-label="−10 s">−10s</button>
-        <button type="button" onClick={() => adj(10)} aria-label="+10 s">+10s</button><button type="button" onClick={() => adj(60)} aria-label="+1 min">+1m</button>
+    <div className="hc-card hc-setter kitchen-countdown">
+      <div className="technical-actions countdown-controls" role="group" aria-label={ct(['Sterowanie minutnikiem', 'Countdown controls', 'Керування таймером'])}>
+        <button type="button" className="btn ghost" aria-label={cur ? t('Zeruj timer') : t('Zeruj')}
+          onClick={reset}>{ct(['Zeruj', 'Reset', 'Скинути'])}</button>
+        <button type="button" className="btn main" aria-label={!cur ? t('Uruchom timer') : undefined}
+          disabled={!!cur && !cur.paused && !cur.done}
+          onClick={() => { unlockAudio(); if (!cur) start(); else if (cur.done) endTimer(); else actOn(cur.id, 'pause'); }}>
+          {cur?.done ? ct(['OK, wyłącz', 'OK, dismiss', 'Гаразд, вимкнути']) : cur?.paused ? ct(['Wznów', 'Resume', 'Продовжити']) : t('Start')}
+        </button>
+        <button type="button" className="btn ghost" disabled={!cur || !!cur.done || !!cur.paused}
+          onClick={() => { if (cur) actOn(cur.id, 'pause'); }}>{ct(['Pauza', 'Pause', 'Пауза'])}</button>
+        <button type="button" className="btn ghost" disabled={!cur}
+          onClick={endTimer}>{ct(['Zakończ', 'Finish', 'Завершити'])}</button>
       </div>
-      <div className="hc-quick">{QUICK.map(q => <button type="button" key={q} onClick={() => setSec(q * 60)} aria-pressed={sec === q * 60}>{q} min</button>)}</div>
-      <input className="hc-input" value={name} onChange={e => setName(e.target.value)} placeholder={t('Nazwa (np. Frytki)')} maxLength={40} aria-label={t('Nazwa timera')} />
-      <details className="hc-adv"><summary>{t('Opcje zaawansowane')}</summary>
-        <div className="hc-row wrap">
-          <label className="hc-field"><span>{t('Minuty')}</span><input className="hc-input hc-num" type="number" inputMode="numeric" min={0} max={99} value={m} onChange={e => setSec(clampSec(Math.max(0, parseInt(e.target.value) || 0) * 60 + s))} aria-label={t('Minuty')} /></label>
-          <label className="hc-field"><span>{t('Sekundy')}</span><input className="hc-input hc-num" type="number" inputMode="numeric" min={0} max={59} value={s} onChange={e => setSec(m * 60 + Math.min(59, Math.max(0, parseInt(e.target.value) || 0)))} aria-label={t('Sekundy')} /></label>
+      <Dial value={shown} onChange={v => { if (!cur) setSec(v); }}>
+        {cur ? <b className="hc-dial-time" role="timer">{pad(m)}:{pad(s)}</b> :
+          <button type="button" className="hc-start-big" onClick={start} aria-label={ct(['Uruchom ustawione odliczanie','Start the selected countdown','Запустити встановлений відлік'])}>
+            <b className="hc-dial-time">{pad(m)}:{pad(s)}</b><span>START</span>
+          </button>}
+        <span>{cur ? cur.done ? t('koniec') : cur.paused ? t('pauza') : t('odlicza') : t('Minutnik')}</span>
+      </Dial>
+      {cur && <div className="lab-buttons"><button type="button" onClick={() => setRunId(null)}>
+        {ct(['Ustaw kolejny minutnik', 'Set another timer', 'Налаштувати ще один таймер'])}
+      </button></div>}
+      {!cur && <div className="hc-legend" aria-hidden="true"><span><i style={{ background: 'var(--cool)' }} />{t('Sekundy')} ({t('zewnętrzny')})</span><span><i style={{ background: 'var(--accent)' }} />{t('Minuty')} ({t('wewnętrzny')})</span></div>}
+      {!cur && <>
+        <div className="hc-fine" role="group" aria-label={t('Dokładny czas')}>
+          <button type="button" onClick={() => adj(-60)} aria-label="−1 min">−1m</button><button type="button" onClick={() => adj(-10)} aria-label="−10 s">−10s</button>
+          <button type="button" onClick={() => adj(10)} aria-label="+10 s">+10s</button><button type="button" onClick={() => adj(60)} aria-label="+1 min">+1m</button>
         </div>
-        <div className="hc-field"><span>{t('Alert przed końcem')}</span>
-          <div className="hc-seg" role="group" aria-label={t('Alert przed końcem')}>{PRE.map(p => <button type="button" key={p} aria-pressed={pre === p} onClick={() => setPre(p)}>{p === 0 ? t('Brak') : p >= 60 ? p / 60 + ' min' : p + ' s'}</button>)}</div></div>
-        <div className="hc-field"><span>{t('Powtórzenia (rundy)')}</span>
-          <div className="hc-step"><button type="button" onClick={() => setRep(v => Math.max(1, v - 1))} aria-label={t('Mniej rund')}>−</button><b aria-live="polite">{rep}×</b><button type="button" onClick={() => setRep(v => Math.min(20, v + 1))} aria-label={t('Więcej rund')}>+</button></div></div>
-        <label className="hc-check"><input type="checkbox" checked={half} onChange={e => setHalf(e.target.checked)} /> {t('Przypomnij w połowie, żeby potrząsnąć / obrócić')}</label>
-        <label className="hc-check"><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> {t('Dźwięk')}</label>
-        <label className="hc-check"><input type="checkbox" checked={vib} onChange={e => setVib(e.target.checked)} /> {t('Wibracje')}</label>
-      </details>
+        <div className="hc-quick">{QUICK.map(q => <button type="button" key={q} onClick={() => setSec(q * 60)} aria-pressed={sec === q * 60}>{q} min</button>)}</div>
+        <input className="hc-input" value={name} onChange={e => setName(e.target.value)} placeholder={t('Nazwa (np. Frytki)')} maxLength={40} aria-label={t('Nazwa timera')} />
+        <details className="hc-adv"><summary>{t('Opcje zaawansowane')}</summary>
+          <div className="hc-row wrap">
+            <label className="hc-field"><span>{t('Minuty')}</span><input className="hc-input hc-num" type="number" inputMode="numeric" min={0} max={99} value={m} onChange={e => setSec(clampSec(Math.max(0, parseInt(e.target.value) || 0) * 60 + s))} aria-label={t('Minuty')} /></label>
+            <label className="hc-field"><span>{t('Sekundy')}</span><input className="hc-input hc-num" type="number" inputMode="numeric" min={0} max={59} value={s} onChange={e => setSec(m * 60 + Math.min(59, Math.max(0, parseInt(e.target.value) || 0)))} aria-label={t('Sekundy')} /></label>
+          </div>
+          <div className="hc-field"><span>{t('Alert przed końcem')}</span>
+            <div className="hc-seg" role="group" aria-label={t('Alert przed końcem')}>{PRE.map(p => <button type="button" key={p} aria-pressed={pre === p} onClick={() => setPre(p)}>{p === 0 ? t('Brak') : p >= 60 ? p / 60 + ' min' : p + ' s'}</button>)}</div></div>
+          <div className="hc-field"><span>{t('Powtórzenia (rundy)')}</span>
+            <div className="hc-step"><button type="button" onClick={() => setRep(v => Math.max(1, v - 1))} aria-label={t('Mniej rund')}>−</button><b aria-live="polite">{rep}×</b><button type="button" onClick={() => setRep(v => Math.min(20, v + 1))} aria-label={t('Więcej rund')}>+</button></div></div>
+          <label className="hc-check"><input type="checkbox" checked={half} onChange={e => setHalf(e.target.checked)} /> {t('Przypomnij w połowie, żeby potrząsnąć / obrócić')}</label>
+          <label className="hc-check"><input type="checkbox" checked={sound} onChange={e => setSound(e.target.checked)} /> {t('Dźwięk')}</label>
+          <label className="hc-check"><input type="checkbox" checked={vib} onChange={e => setVib(e.target.checked)} /> {t('Wibracje')}</label>
+        </details>
+      </>}
       {err && <p className="hc-err" role="alert">{err}</p>}
     </div>
     <div className="hc-stack">
@@ -171,6 +194,7 @@ function Minutnik() {
 }
 
 // ---- Stopwatch ---------------------------------------------------------------------------
+const R = 112, C = 2 * Math.PI * R;
 interface SW { start: number; acc: number; running: boolean; laps: number[] }
 const SWKEY = 'homecraft.stopwatch.v1';
 const loadSW = (): SW => {

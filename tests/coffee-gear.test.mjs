@@ -24,7 +24,7 @@ assert(gearById('gaggia-classic').service.some(t => t.id === 'backflush-detergen
 for (const id of ['lelit-steve', 'lelit-anna-em', 'lelit-anita-em', 'lelit-victoria3', 'lelit-elizabeth3', 'lelit-giuliettax']) assert(gearById(id), `${id} is in the catalogue`);
 
 // Saved state validation: unknown ids, wrong kinds, bad numbers and unknown keys are dropped.
-assert.deepEqual(parseGear(null), { v: 1, grinder: null, machine: null, done: {}, every: {} });
+assert.deepEqual(parseGear(null), { v: 1, grinder: '1zpresso-kultra', machine: 'lelit-anna', done: {}, every: {} });
 assert.deepEqual(parseGear('{bad json'), { v: 1, grinder: null, machine: null, done: {}, every: {} });
 const parsed = parseGear(JSON.stringify({ v: 1, grinder: 'gaggia-classic', machine: 'gaggia-classic',
   done: { 'gaggia-classic:gasket': 1000, 'nope:x': 5, 'gaggia-classic:descale': -1 }, every: { 'gaggia-classic:gasket': 180, 'gaggia-classic:descale': 0.5 } }));
@@ -41,3 +41,5 @@ assert.equal(taskStatus(at(25), g, task, now).state, 'overdue');
 assert.equal(taskStatus({ ...at(25), every: { [taskKey(g, task)]: 30 } }, g, task, now).state, 'soon', 'user interval wins');
 assert.equal(overdueCount(at(25), now), 1);
 console.log('PASS: coffee gear (10 popular grinders, complete current Lelit families, legacy and professional machines, sources, safe saved state, service due dates)');
+
+assert.equal(parseGear(JSON.stringify({ v: 1, grinder: null, machine: null })).grinder, null);

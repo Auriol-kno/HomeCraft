@@ -740,4 +740,9 @@ html:root .hc-profile-list .hc-ghost{padding:6px 12px;font-size:14px}
 :root[data-theme="technical"] .app-shell :is(#gMilk,#milkChips,#gGrinders,#gsel,.g-choice,.presets,.hc-chips,.hc-seg,.segment,.recipe .tabs) button:is([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],.active,.selected,.on){background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--accent)!important}
 :root[data-theme="technical"] .app-shell :is(#gMilk,#milkChips,#gGrinders,#gsel) button :is(b,small,span){color:inherit!important}
 
-:root:not([data-theme="technical"]) .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .nav-icon{border-width:1px!important;}
+:root:not([data-theme="technical"]) .app-shell .primary-nav:has(.dynamic-module-button) button.dynamic-module-button .nav-icon{
+  border:0!important;
+  background:linear-gradient(42deg,color-mix(in srgb,var(--accent),white 24%) 8%,var(--accent) 46%,color-mix(in srgb,var(--accent),black 20%) 100%)!important;
+  color:var(--on-accent,#fff)!important;
+  box-shadow:inset -1px 1px 1px #fff,inset 1px -1px 1px #d7d7d7,-1px 2px 2px #0002,-5px 7px 6px -2px #0003,-12px 16px 12px -4px #0003!important;
+}
