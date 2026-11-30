@@ -80,6 +80,14 @@ let browser;
   }
 
   await go('coffee-lab');
+  const tiles=lab.locator('.coffee-lab-menu button');
+  assert.equal(await tiles.first().innerText(),'Ocena i degustacja');
+  await label('Zmień kolejność').click();
+  await tiles.first().click();
+  await tiles.nth(3).click();
+  await label('Gotowe').click();
+  await page.reload();
+  assert.equal(await tiles.first().innerText(),'Przepisy kawowe');
   await label('Dodaj przepis').click();
   const form = lab.locator('form');
   await form.locator('[name=name]').fill('Test Chemex');
@@ -131,6 +139,11 @@ let browser;
   const before=Number(await axis.getAttribute('aria-valuenow'));
   await axis.press(before===10?'ArrowDown':'ArrowUp');
   assert.equal(Number(await axis.getAttribute('aria-valuenow')),before===10?9:before+1);
+  const radar=lab.locator('.lab-radar');
+  await radar.scrollIntoViewIfNeeded();
+  const bounds=await radar.boundingBox();
+  await page.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height*0.14);
+  assert.equal(await axis.getAttribute('aria-valuenow'),'9');
   assert.equal(await lab.locator('.lab-radar-b').count(), 1);
   assert.equal(await lab.locator('.lab-tasting-table tbody tr').count(), 9);
   await go('coffee-lab/journal');

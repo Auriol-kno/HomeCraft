@@ -117,7 +117,7 @@ function Minutnik() {
   const cur = timers.find(x => x.id === runId);
   const shown = cur ? cur.done ? 0 : Math.max(0, Math.ceil(remaining(cur))) : sec;
   const [half, setHalf] = useState(false), [pre, setPre] = useState(0), [rep, setRep] = useState(1), [sound, setSound] = useState(true), [vib, setVib] = useState(true);
-  const { m, s } = parts(sec);
+  const { m, s } = parts(shown);
   const adj = (d: number) => setSec(v => Math.min(MAX, Math.max(0, v + d)));
   const start = () => {
     if (sec <= 0) { setErr(t('Ustaw czas dłuższy niż 0 sekund')); return; }
