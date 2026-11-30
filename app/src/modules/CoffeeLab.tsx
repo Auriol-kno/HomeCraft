@@ -6,8 +6,10 @@ import { Icon, ICONS } from './ui';
 import { CoffeeAtlas, CoffeeReading } from './CoffeeLabReading';
 import { useSelectedGear } from './CoffeeGear';
 
+import { BaristaAcademy } from './BaristaAcademy';
 import { nav, type LabTab } from './coffee-lab-nav';
 const labIcons: Record<LabTab,string> = {
+ academy:'M2 9l10-5 10 5-10 5L2 9Zm4 2v5l6 3 6-3v-5m4-2v7',
  recipes: ICONS.book, journal:'M5 3h13v18H5zM8 3v18m3-13h4m-4 4h4',
  calendar:'M3 5h18v16H3zM3 10h18M7 3v4m10-4v4', tasting: ICONS.star,
  atlas:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
@@ -275,7 +277,7 @@ export function CoffeeLab({ onBrew, tab, onTab }: { tab: LabTab; onTab: (tab: La
   const [arrange,setArrange]=useState(false);
   const [picked,setPicked]=useState<LabTab|null>(null);
   const [order,setOrder]=useState<LabTab[]>(()=>{
-    const defaults:LabTab[]=['tasting','journal','calendar','recipes','atlas','reading'];
+    const defaults:LabTab[]=['tasting','journal','calendar','recipes','atlas','reading','academy'];
     try{const saved=JSON.parse(localStorage.getItem('homecraft.labMenu.v1')||'[]');
       return [...new Set([...saved.filter((id:LabTab)=>defaults.includes(id)),...defaults])] as LabTab[];
     }catch{return defaults;}
@@ -346,6 +348,7 @@ export function CoffeeLab({ onBrew, tab, onTab }: { tab: LabTab; onTab: (tab: La
       {tab === 'calendar' && <Calendar cups={cups} />}
       {tab === 'tasting' && <Tasting cups={cups} />}
       {tab === 'atlas' && <CoffeeAtlas />}
+      {tab === 'academy' && <BaristaAcademy />}
       {tab === 'reading' && <CoffeeReading />}
     </>}
   </div>;
