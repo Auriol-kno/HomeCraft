@@ -1,5 +1,5 @@
 import { coffeeText as ct } from './coffee-lab-language';
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KEvent, type PointerEvent as PEvent } from 'react';
+import { useLayoutEffect, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KEvent, type PointerEvent as PEvent } from 'react';
 import { t } from './en';
 import { actOn, addTimer, clearPreset, clock, peekPreset, remaining, unlockAudio, useTick, useTimers, type KTimer } from './timers';
 
@@ -137,17 +137,19 @@ function Minutnik() {
     endTimer();
     setErr('');
   };
+  const action = cur?.done ? 'finish' : cur?.paused ? 'resume' : cur ? 'pause' : 'start';
+  useLayoutEffect(() => { window.dispatchEvent(new Event('homecraft:timer-control')); }, [action]);
   return <div className="hc-stack">
     <div className="hc-card hc-setter kitchen-countdown">
       <div className="technical-actions countdown-controls" role="group" aria-label={ct(['Sterowanie minutnikiem', 'Countdown controls', 'Керування таймером'])}>
         <button type="button" className="btn ghost" aria-label={cur ? t('Zeruj timer') : t('Zeruj')}
           onClick={reset}>{ct(['Zeruj', 'Reset', 'Скинути'])}</button>
-        <button type="button" className="btn main" aria-label={!cur ? t('Uruchom timer') : undefined}
+        <button type="button" className="btn main" data-timer-control={action === 'pause' ? undefined : action} aria-label={!cur ? t('Uruchom timer') : undefined}
           disabled={!!cur && !cur.paused && !cur.done}
           onClick={() => { unlockAudio(); if (!cur) start(); else if (cur.done) endTimer(); else actOn(cur.id, 'pause'); }}>
           {cur?.done ? ct(['OK, wyłącz', 'OK, dismiss', 'Гаразд, вимкнути']) : cur?.paused ? ct(['Wznów', 'Resume', 'Продовжити']) : t('Start')}
         </button>
-        <button type="button" className="btn ghost" disabled={!cur || !!cur.done || !!cur.paused}
+        <button type="button" className="btn ghost" data-timer-control={action === 'pause' ? action : undefined} disabled={!cur || !!cur.done || !!cur.paused}
           onClick={() => { if (cur) actOn(cur.id, 'pause'); }}>{ct(['Pauza', 'Pause', 'Пауза'])}</button>
         <button type="button" className="btn ghost" disabled={!cur}
           onClick={endTimer}>{ct(['Zakończ', 'Finish', 'Завершити'])}</button>
@@ -214,6 +216,8 @@ function Stoper() {
   const toggle = () => { unlockAudio(); setSw(v => v.running ? { ...v, running: false, acc: v.acc + Date.now() - v.start } : { ...v, running: true, start: Date.now() }); };
   const lap = () => setSw(v => v.running ? { ...v, laps: [...v.laps, v.acc + Date.now() - v.start] } : v);
   const reset = () => setSw({ start: 0, acc: 0, running: false, laps: [] });
+  const action = sw.running ? 'pause' : ms > 0 ? 'resume' : 'start';
+  useLayoutEffect(() => { window.dispatchEvent(new Event('homecraft:timer-control')); }, [action]);
   const splits = sw.laps.map((l, i) => l - (sw.laps[i - 1] || 0));
   const best = splits.length > 1 ? Math.min(...splits) : -1, worst = splits.length > 1 ? Math.max(...splits) : -1;
   return <div className="hc-stack">
@@ -235,7 +239,7 @@ function Stoper() {
       <div className="hc-sw-ctrl">
         <button type="button" onClick={sw.running ? lap : reset} disabled={!sw.running && ms === 0}>{sw.running ? t('Okrążenie') : t('Zeruj')}</button>
         {/* While running, the button fills with a second colour through the current minute, in step with the ring. */}
-        <button type="button" className={'hc-primary' + (sw.running ? ' hc-fill' : '')} style={sw.running ? { '--fill': `${(ms % 60000) / 600}%` } as CSSProperties : undefined} onClick={toggle}>{sw.running ? t('Pauza') : ms > 0 ? t('Wznów') : t('Start')}</button>
+        <button type="button" data-timer-control={action} className={'hc-primary' + (sw.running ? ' hc-fill' : '')} style={sw.running ? { '--fill': `${(ms % 60000) / 600}%` } as CSSProperties : undefined} onClick={toggle}>{sw.running ? t('Pauza') : ms > 0 ? t('Wznów') : t('Start')}</button>
       </div>
     </div>
     {splits.length > 0 && <div className="hc-card"><table className="hc-table hc-laps"><thead><tr><th>#</th><th>{t('Okrążenie')}</th><th>{t('Łącznie')}</th></tr></thead><tbody>
