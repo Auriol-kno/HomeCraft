@@ -11,7 +11,7 @@ export const BOOK_DEVICES = ['Air Fryer','Thermomix','Bez urządzenia','Piekarni
 const panko: CookbookInfo = {cuisine:'Międzynarodowa',category:'Obiady',diets:['Wysokobiałkowa'],devices:['Air Fryer'],tested:false,allergens:['gluten','jaja','mleko','gorczyca'],sources:['https://cosori.com/pages/air-fryer-recipes'],nutrition:[
  {n:'Pierś z kurczaka',grams:500,kcal100:120},{n:'Jajka',grams:110,kcal100:143},{n:'Panko',grams:80,kcal100:350},{n:'Mąka',grams:30,kcal100:364},{n:'Przyprawy',grams:5,kcal100:100},{n:'Ziemniaki',grams:700,kcal100:77},{n:'Olej (łyżka i spray)',grams:20,kcal100:884},{n:'Sałata',grams:150,kcal100:15},{n:'Pomidor',grams:170,kcal100:18},{n:'Ogórek',grams:150,kcal100:15},{n:'Oliwa',grams:20,kcal100:884},{n:'Sok z cytryny',grams:25,kcal100:22},{n:'Miód',grams:7,kcal100:304},{n:'Musztarda',grams:5,kcal100:66},
 ]};
-export const bookInfo = (recipe: Recipe): CookbookInfo => 'book' in recipe ? (recipe as CookbookRecipe).book : panko;
+export const bookInfo = (recipe: Recipe): CookbookInfo => 'book' in recipe ? (recipe as CookbookRecipe).book : recipe.id.startsWith('user-') ? {...panko,devices:[],allergens:[],sources:[],diets:[],nutrition:[]} : panko;
 export const recipeKcal = (recipe: Recipe) => Math.round(bookInfo(recipe).nutrition.reduce((sum,i)=>sum+i.grams*i.kcal100/100,0)/recipe.servings);
 export const normalizeBook = (s: string) => s.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
 export type RecipeFeedback = {rating:number; count:number; last:number};

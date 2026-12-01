@@ -161,3 +161,24 @@ html:root[data-theme="editorial"] .app-shell[data-editorial-section="coffee-lab"
 html:root[data-theme="editorial"] .app-shell[data-editorial-section="coffee-lab"] .screen-heading::after{display:none}
 .lab-hero-subtitle{margin:8px 0 0;font-weight:600;font-size:15px;color:var(--ed-hero-text,var(--ink))}
 .lab-hero-subtitle span{display:block;margin-top:5px;font-size:11px;font-weight:400;color:var(--ed-hero-sub,var(--muted))}
+
+
+/* Keep the guided-brew CTA on the recipe card, without a dark sticky strip. */
+html:root[data-theme="editorial"] .app-shell .recipe .brew-choices {
+  position: static;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
+html:root[data-theme="editorial"] .app-shell .recipe .brew-choices .guide-cta {
+  background: #f2c3a5;
+  border-color: #f2c3a5;
+  color: #382419;
+}
+html:root[data-theme="editorial"] .app-shell .recipe .brew-choices .guide-cta :is(small,em) {
+  color: #382419;
+}
+html:root[data-theme="editorial"] .app-shell .recipe .brew-choices .guide-cta svg {
+  fill: currentColor;
+}

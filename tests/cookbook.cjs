@@ -50,7 +50,7 @@ let browser,pageForFailure;
  assert.equal(await p.evaluate(()=>document.activeElement.textContent),'Kurczak teriyaki z ryżem');
  await p.getByRole('group',{name:'Twoja ocena'}).getByRole('button',{name:'5 / 5',exact:true}).click();await p.reload();assert.equal(await p.getByRole('group',{name:'Twoja ocena'}).getByRole('button',{name:'5 / 5',exact:true}).getAttribute('aria-pressed'),'true');
  await shot('03-detail-390');await layout('detail 390');
- await p.reload();assert(await p.getByRole('button',{name:'Usuń z ulubionych: Kurczak teriyaki z ryżem',exact:true}).isVisible());
+ await p.reload();await p.getByRole('button',{name:'Usuń z ulubionych: Kurczak teriyaki z ryżem',exact:true}).waitFor({state:'visible'});
  await p.getByRole('button',{name:/Zaplanuj ten przepis/}).click();
  await p.waitForURL('**/#plan/plan');assert.match(await p.locator('.hc-k-recipe').innerText(),/Kurczak teriyaki/);
  await p.getByRole('button',{name:/Gotuję teraz: podanie o/}).click();
